@@ -1265,13 +1265,14 @@
     const drugCache = {};
     let drugTimer = null, drugLast = '', drugReq = 0;
     const DRUG_SKIP = new Set(['salaan', 'waxaad', 'waxaa', 'maalintii', 'markii', 'kadib', 'hadda', 'fadlan', 'mahadsanid', 'bukaan', 'daawo', 'dawo', 'cabbo', 'qaado', 'subax', 'habeen', 'galab', 'hospital', 'doctor', 'thanks', 'hello', 'please']);
+    const DRUG_FORM = new Set(['inj', 'injection', 'tab', 'tabs', 'tablet', 'tablets', 'cap', 'caps', 'capsule', 'capsules', 'syp', 'syrup', 'susp', 'amp', 'ampoule', 'vial', 'iv', 'im', 'sc', 'po', 'bid', 'tds', 'qid', 'od', 'prn', 'stat', 'daily', 'cream', 'oint', 'drops', 'drop', 'gel', 'sachet', 'supp', 'bd']);
     const DRUG_TYPES = ['tablet', 'capsule', 'syrup', 'injection', 'cream', 'drops'];
     const DRUG_BAD = /structure|formula|skeletal|chemical|molecule|3d|ball|stick|logo|diagram|chart|graph|synthesis|map|plant|flower/i;
 
     function drugCandidate(text) {
       const line = String(text || '').split('\n').pop();
       const tokens = line.split(/[\s,;:+\/()]+/).filter(Boolean)
-        .filter((t) => !/^\d+([.,]\d+)?(mg|g|ml|mcg|iu|%)?$/i.test(t));   // ka tuur qiyaasaha (500mg, 2, ...)
+        .filter((t) => !/^\d+([.,]\d+)?(mg|g|ml|mcg|iu|%)?$/i.test(t) && !DRUG_FORM.has(t.toLowerCase()));   // ka tuur qiyaasaha (500mg, 2, ...)
       const last = tokens[tokens.length - 1] || '';
       return /^[A-Za-z][A-Za-z-]{3,}$/.test(last) && !DRUG_SKIP.has(last.toLowerCase()) ? last.toLowerCase() : '';
     }
@@ -1284,14 +1285,14 @@
       if (term === drugLast) return;                    // isla ereyga mar dambe ha soo raadin
       drugTimer = setTimeout(() => searchDrug(term), 900);
     }
-    async function commonsSearch(query, term) {
+    async function commonsSearch(query, term, loose) {
       const u = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|mime&iiurlwidth=600&gsrsearch=' + encodeURIComponent(query);
       const r = await fetch(u);
       const d = await r.json();
       return Object.values((d.query && d.query.pages) || {}).sort((x, y) => x.index - y.index).map((pg) => {
         const i = pg.imageinfo && pg.imageinfo[0];
         const title = String(pg.title || '').replace(/^File:/, '').replace(/\.\w+$/, '');
-        if (!i || !/^image\/(jpeg|png)$/.test(i.mime) || DRUG_BAD.test(title) || !title.toLowerCase().includes(term)) return null;
+        if (!i || !/^image\/(jpeg|png)$/.test(i.mime) || DRUG_BAD.test(title) || (!loose && !title.toLowerCase().includes(term))) return null;
         const src = i.thumburl || i.url;
         return { url: src, thumb: src, title: title.slice(0, 80) };
       }).filter(Boolean);
@@ -1318,6 +1319,9 @@
               break;
             }
           });
+          if (!items.length) {                                           // magac ganacsi oo yar: aqbal natiijada ugu sarreysa
+            try { items = (await commonsSearch(term, term, true)).slice(0, 3).map((it) => ({ ...it, type: 'other' })); } catch (e) { items = []; }
+          }
           items = drugCache[term] = items.slice(0, 6);
         }
         if (id !== drugReq || drugCandidate($('message-input').value) !== term) return;
