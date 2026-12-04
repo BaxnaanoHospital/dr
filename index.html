@@ -189,9 +189,9 @@
     #relay-message .rl-codsi .rl-tag { color: var(--danger); }
     #relay-message .rl-codsi .rl-text { font-weight: 500; color: var(--text); font-size: 13.5px; }
 
-    /* Clinic sheet: .o_form_sheet */
+    /* Xogta bukaanka: compact, sida qaabkii hore */
     #clinic { flex: 0 0 auto; margin: 0 16px; border: 1px solid var(--line-dark); background: #fff; }
-    #clinic summary { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 7px 12px; cursor: pointer; list-style: none; font-weight: 500; background: var(--g100); }
+    #clinic summary { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 10px; cursor: pointer; list-style: none; font-weight: 500; background: var(--g100); }
     #clinic summary::-webkit-details-marker { display: none; }
     #clinic[open] summary { border-bottom: 1px solid var(--line); }
     #clinic .cl-title { white-space: nowrap; }
@@ -199,24 +199,34 @@
     #clinic .cl-sum .cl-chip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #clinic .cl-arrow { color: var(--muted); transition: transform .15s; }
     #clinic[open] .cl-arrow { transform: rotate(180deg); }
-    #clinic .cl-body { padding: 12px; display: grid; gap: 10px; }
-    #clinic .cl-pt { font-size: 14px; font-weight: 500; }
-    #clinic .cl-visit { border: 1px solid var(--line); padding: 10px 12px; display: grid; gap: 8px; }
-    #clinic .cl-old > summary { background: transparent; padding: 4px 0; min-height: 0; font-size: 12.5px; color: var(--muted); }
-    #clinic .cl-old[open] > summary { border-bottom: 0; }
-    #clinic .cl-head { color: var(--muted); font-size: 12px; }
-    #clinic .cl-sec { display: grid; grid-template-columns: 132px 1fr; gap: 2px 10px; align-items: start; }
+    #clinic .cl-body { padding: 9px 11px; display: grid; gap: 8px; }
+    #clinic .cl-patient { display: grid; gap: 6px; min-width: 0; padding: 3px 0 9px; border-bottom: 1px solid var(--g200); }
+    #clinic .cl-patient:last-of-type { border-bottom: 0; }
+    #clinic .cl-patient-head { display: grid; gap: 4px; min-width: 0; }
+    #clinic .cl-pt { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+    #clinic .cl-meta, #clinic .cl-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    #clinic .cl-section { display: grid; gap: 6px; min-width: 0; }
+    #clinic .cl-section-title { font-size: 11px; font-weight: 700; color: var(--link); border-bottom: 1px solid var(--g200); padding-bottom: 3px; }
+    #clinic .cl-visit { border: 1px solid var(--line); padding: 8px 9px; display: grid; gap: 6px; min-width: 0; }
+    #clinic .cl-current-visit { border-left: 3px solid var(--primary); }
+    #clinic .cl-old > summary { background: var(--g100); padding: 5px 7px; min-height: 0; font-size: 12px; color: var(--text); font-weight: 500; }
+    #clinic .cl-old[open] > summary { border-bottom: 1px solid var(--line); }
+    #clinic .cl-head { color: var(--muted); font-size: 11px; font-weight: 600; }
+    #clinic .cl-sec { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 2px 8px; align-items: start; min-width: 0; }
     #clinic .cl-lbl { font-weight: 500; color: #495057; }
-    #clinic .cl-text { white-space: pre-wrap; overflow-wrap: anywhere; direction: ltr; }
-    #clinic .cl-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-    #clinic .cl-chip { display: inline-block; padding: 2px 8px; border-radius: 10rem; background: var(--g200); color: var(--text); font-size: 11.5px; font-weight: 500; }
+    #clinic .cl-text { white-space: pre-wrap; overflow-wrap: anywhere; direction: auto; min-width: 0; }
+    #clinic .cl-chip { display: inline-block; padding: 2px 7px; border-radius: 10rem; background: var(--g200); color: var(--text); font-size: 11px; font-weight: 500; }
     #clinic .cl-chip.warn { background: #fde3df; color: #8a2a1d; }
-    #clinic table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
-    #clinic th { text-align: left; padding: 5px 6px; font-weight: 500; color: var(--text); border-bottom: 1px solid var(--line); }
-    #clinic td { padding: 5px 6px; border-bottom: 1px solid var(--g200); vertical-align: top; }
-    #clinic .cl-note { color: var(--muted); }
+    #clinic .cl-chip.good { background: #e5f4eb; color: #176b3b; }
+    #clinic .cl-note { color: var(--muted); font-size: 11.5px; }
+    #clinic .cl-match-warning { padding: 7px 9px; border: 1px solid var(--warn-border); background: var(--warn-bg); color: var(--warn-text); line-height: 1.4; }
+    #clinic .cl-table-wrap { overflow-x: auto; max-width: 100%; }
+    #clinic table { border-collapse: collapse; width: 100%; min-width: 320px; font-size: 11.5px; }
+    #clinic th { text-align: left; padding: 5px; font-weight: 600; color: var(--text); background: var(--g100); border-bottom: 1px solid var(--line); }
+    #clinic td { padding: 5px; border-bottom: 1px solid var(--g200); vertical-align: top; overflow-wrap: anywhere; }
     #clinic .cl-search { display: flex; gap: 6px; margin-top: 2px; }
     #clinic .cl-search .form-control { flex: 1; min-width: 0; }
+    #scroll-area > .alert, #scroll-area > #clinic { margin-top: 0; margin-bottom: 0; }
 
     /* Messages: .o_thread_message */
     #scroll-area { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 14px 0 6px; }
@@ -243,14 +253,8 @@
     .o_message_meta { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
     .o_author { font-weight: 500; color: var(--text); }
     .o_message.dr .o_author { color: var(--link); }
-    .o_message.bot .o_author { color: var(--muted, #6b7280); }
-    .o_message.bot .o_message_text { opacity: .85; font-style: italic; }
     .o_time { font-size: 11px; color: var(--muted); }
     .o_pending { font-size: 11px; color: var(--warning); }
-    .o_message_copy { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; min-height: 23px; border: 1px solid var(--line); border-radius: 3px; background: #fff; color: var(--muted); font: inherit; font-size: 11px; line-height: 1.2; cursor: pointer; }
-    .o_message_copy:hover { border-color: var(--primary); color: var(--primary); background: #f7ffff; }
-    .o_message_copy:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-    .o_message_copy.copied { border-color: #b9e3e2; color: #087b56; background: #f1fbf7; }
     .o_message_text { margin-top: 1px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); font-size: 13.5px; }
     .o_message img, .o_message video { display: block; max-width: min(100%, 420px); max-height: 330px; height: auto; object-fit: contain; margin-top: 8px; border: 1px solid var(--line); }
     .audio-box { display: grid; gap: 6px; margin-top: 8px; width: min(100%, 360px); }
@@ -279,18 +283,6 @@
     .qr-chip.add { border-style: dashed; color: var(--muted); }
     .qr-chip .qr-x { margin-left: 2px; color: var(--muted); font-size: 13px; line-height: 1; }
     .qr-chip .qr-x:hover { color: var(--danger); }
-    /* Drug image picker: no Google key; uses the existing Supabase drug-image function, then Wikimedia fallback */
-    .drug-strip { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 2px 0 9px; scrollbar-width: thin; }
-    .drug-strip.hidden { display: none; }
-    .drug-label { flex: 0 0 auto; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
-    .drug-note { flex: 0 0 auto; font-size: 11.5px; color: var(--muted); }
-    .drug-note.error { color: var(--danger); }
-    .drug-opt { flex: 0 0 auto; position: relative; width: 74px; height: 74px; padding: 0; border: 1px solid var(--line-dark); background: #fff; cursor: pointer; overflow: hidden; }
-    .drug-opt img { width: 100%; height: 100%; object-fit: contain; display: block; }
-    .drug-opt:hover { border-color: var(--primary); box-shadow: var(--focus-ring); }
-    .drug-opt .dt { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.55); color: #fff; font-size: 9.5px; text-align: center; text-transform: capitalize; }
-    .drug-opt.loading { opacity: .5; pointer-events: none; }
-    .drug-x { flex: 0 0 auto; }
     /* Composer: .o_composer */
     .o_composer { flex: 0 0 auto; padding: 10px 16px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: #fff; }
     .o_file_chip { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 4px 6px 4px 10px; border: 1px solid var(--line); background: var(--g100); font-size: 12px; max-width: 100%; }
@@ -306,6 +298,23 @@
     #send-button { min-height: 32px; padding: 5px 16px; }
     .file-label { cursor: pointer; }
     .file-label input { display: none; }
+    .medicine-toolbar { display: flex; justify-content: flex-end; gap: 8px; padding: 0 0 8px; }
+    .medicine-toolbar .btn { min-height: 30px; font-size: 11px; }
+    .medicine-photo-wrap { display: grid; justify-items: start; gap: 5px; max-width: min(100%, 360px); }
+    .medicine-photo-wrap > a { display: inline-block; max-width: 100%; }
+    .medicine-photo-wrap img { display: block; max-width: 100%; max-height: 300px; object-fit: contain; border: 1px solid var(--line); }
+    .medicine-save-photo { min-height: 26px; padding: 3px 8px; font-size: 10px; }
+    #medicine-library-dialog { width: min(94vw, 620px); max-height: 88vh; overflow: auto; }
+    #medicine-library-list { display: grid; gap: 8px; max-height: 34vh; overflow: auto; margin: 10px 0 16px; }
+    .medicine-item { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); padding: 8px; min-width: 0; }
+    .medicine-item img { width: 58px; height: 58px; object-fit: cover; border: 1px solid var(--line); flex: 0 0 auto; }
+    .medicine-item-info { min-width: 0; flex: 1; }
+    .medicine-item-info strong { display: block; overflow-wrap: anywhere; }
+    .medicine-item-info small { color: var(--muted); display: block; overflow-wrap: anywhere; }
+    .medicine-item-actions { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+    .medicine-item-actions .btn { min-height: 28px; padding: 4px 7px; font-size: 10px; }
+    .medicine-divider { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+    #medicine-library-dialog .form-control { margin-top: 3px; }
 
     /* Notifications: .o_notification */
     .o_notification_manager { position: fixed; top: 54px; right: 12px; z-index: 1055; width: 320px; max-width: calc(100% - 24px); display: grid; gap: 8px; pointer-events: none; }
@@ -446,7 +455,7 @@
         </div>
         <div class="o_composer hidden" id="composer">
           <div class="o_file_chip hidden" id="file-chip"><span id="file-status"></span><button class="o_icon_btn" id="remove-file" type="button" aria-label="Faylka ka saar"><svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
-          <div class="drug-strip hidden" id="drug-strip" aria-label="Sawirada dawada"></div>
+          <div class="medicine-toolbar"><button class="btn btn-secondary" id="medicine-library-open" type="button">💊 Maktabadda daawooyinka</button></div>
           <div class="quick-replies" id="quick-replies" aria-label="Fariimo diyaarsan"></div>
           <div class="o_composer_box">
             <textarea id="message-input" rows="1" placeholder="Qor fariinta bukaanka…" aria-label="Qoraalka fariinta"></textarea>
@@ -488,6 +497,22 @@
     </form>
   </dialog>
 
+  <dialog id="medicine-library-dialog" aria-labelledby="medicine-library-title">
+    <div class="modal-header"><h3 id="medicine-library-title">💊 Maktabadda daawooyinka</h3><button class="o_icon_btn" id="medicine-library-close-x" type="button" aria-label="Xir">×</button></div>
+    <div class="modal-body">
+      <p class="sub">Keydi magaca daawada, xooggeeda iyo sawirkeeda. Sawirrada aad halkan geliso waxaa lagu kaydinayaa Supabase Dr. Chat. Link-ga Google Photos waa furitaan keliya; si sawirka bukaanka loogu lifaaqo, marka hore ka soo dejiso Google Photos.</p>
+      <div class="field"><label class="o_form_label" for="medicine-library-search">Raadi magaca daawada</label><input class="form-control" id="medicine-library-search" placeholder="Tusaale: Panadol, Amoxicillin 500mg" autocomplete="off"></div>
+      <div id="medicine-library-list" aria-live="polite"></div>
+      <hr class="medicine-divider">
+      <div class="field"><label class="o_form_label" for="medicine-name">Magaca daawada</label><input class="form-control" id="medicine-name" maxlength="120" placeholder="Magaca ku qoran baakadka"></div>
+      <div class="field"><label class="o_form_label" for="medicine-detail">Xoogga / faahfaahin (ikhtiyaari)</label><input class="form-control" id="medicine-detail" maxlength="180" placeholder="Tusaale: 500mg · tablet"></div>
+      <div class="field"><label class="o_form_label" for="medicine-image">Sawirka daawada (ikhtiyaari)</label><input class="form-control" id="medicine-image" type="file" accept="image/*"></div>
+      <div class="field"><label class="o_form_label" for="medicine-google-link">Google Photos share link (ikhtiyaari)</label><input class="form-control" id="medicine-google-link" type="url" placeholder="https://photos.app.goo.gl/..."></div>
+      <p id="medicine-library-error" class="dlg-error" role="alert"></p>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" id="medicine-library-close" type="button">Xir</button><button class="btn btn-primary" id="medicine-library-save" type="button">Keydi daawada</button></div>
+  </dialog>
+
   <script>
     'use strict';
 
@@ -521,6 +546,9 @@
     let hiddenCount = 0;
     let pin = null;
     const patientCache = {};    // number -> last known patient object (keeps the open chat usable after it auto-hides)
+    // The same requested number was supplied twice; store it once and hide it in the existing Dr Chat hidden list.
+    const AUTO_HIDE_NUMBERS = new Set(['252617647263']);
+    const autoHideDone = new Set();
     let sending = false;
     let loadingPromise = null;
     let pollTimer = null;
@@ -649,7 +677,7 @@
       if (!token || loadingPromise) return loadingPromise;
       loadingPromise = (async () => {
         try {
-          const result = await rpc('dr_patients', { p_token: token, p_pin: pin || null });
+          let result = await rpc('dr_patients', { p_token: token, p_pin: pin || null });
           let visible, hidden = [], count = 0;
           if (Array.isArray(result)) { visible = result; }                       // older server shape
           else if (result && Array.isArray(result.patients)) {
@@ -657,9 +685,29 @@
             if (pin && result.pin_ok) hidden = Array.isArray(result.hidden) ? result.hidden : [];
             else if (pin && !result.pin_ok) { lockHidden(false); notify('PIN-ka waa la beddelay; bukaanada qarsoon waa la xiray.', 'warn'); }
           } else throw new Error('Liiska bukaanada lama akhrin karin.');
-          patients = visible.filter((p) => p && p.number != null);
+          // Persist the requested hidden state via the current Supabase RPC; repeated entries resolve to one normalized number.
+          let hideChanged = false;
+          for (const number of AUTO_HIDE_NUMBERS) {
+            const hideKey = String(doctorKey || '') + ':' + number;
+            if (autoHideDone.has(hideKey)) continue;
+            try { await rpc('dr_hide', { p_token: token, p_number: number, p_hide: true }); autoHideDone.add(hideKey); hideChanged = true; }
+            catch (hideError) { /* client-side filtering below still keeps this contact out of the visible list */ }
+          }
+          if (hideChanged) {
+            try {
+              result = await rpc('dr_patients', { p_token: token, p_pin: pin || null });
+              if (Array.isArray(result)) visible = result;
+              else if (result && Array.isArray(result.patients)) {
+                visible = result.patients; count = Number(result.hidden_count || 0);
+                if (pin && result.pin_ok) hidden = Array.isArray(result.hidden) ? result.hidden : [];
+              }
+            } catch (refreshError) { /* use the first valid result and local hide filter */ }
+          }
+          // Use client-side hiding only if the persistent Supabase hide RPC was unavailable; successful hides remain unhideable with the existing PIN flow.
+          const forceHidden = new Set([...AUTO_HIDE_NUMBERS].filter(number => !autoHideDone.has(String(doctorKey || '') + ':' + number)));
+          patients = visible.filter((p) => p && p.number != null && !forceHidden.has(normalizeNumber(p.number)));
           hiddenPatients = hidden.filter((p) => p && p.number != null);
-          hiddenCount = count;
+          hiddenCount = Math.max(count, count + (visible.some(p => p && AUTO_HIDE_NUMBERS.has(normalizeNumber(p.number))) ? 1 : 0));
           [...patients, ...hiddenPatients].forEach((p) => { patientCache[String(p.number)] = p; });
           getExtraNumbers().forEach((number) => {
             if (!patients.some((p) => String(p.number) === number) && !hiddenPatients.some((p) => String(p.number) === number)) patients.push({ number, name: '', open: false });
@@ -793,7 +841,6 @@
       $('composer').classList.remove('hidden');
       clearSelectedFile();
       $('message-input').value = ''; autoGrow();
-      hideDrugStrip(); drugLast = '';
       $('app').classList.add('chatting');
       updateHeader();
       renderPatientList();
@@ -855,36 +902,6 @@
     function toggleHiddenButton() { if (pin) lockHidden(true); else openPinDialog(); }
 
     // ---- thread ----
-    async function copyMessageContent(message, button) {
-      const parts = [];
-      if (message && message.text) parts.push(String(message.text));
-      if (message && message.file_url) parts.push(String(message.file_url));
-      const value = parts.join(parts.length > 1 ? '\n' : '').trim();
-      if (!value) { notify('Fariintan wax qoraal ah ama lifaaq ah ma leh.', 'warn'); return; }
-      const oldMarkup = button.innerHTML;
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(value);
-        } else {
-          const area = document.createElement('textarea');
-          area.value = value;
-          area.setAttribute('readonly', '');
-          area.style.position = 'fixed';
-          area.style.left = '-9999px';
-          area.style.top = '0';
-          document.body.append(area);
-          area.focus(); area.select();
-          const ok = document.execCommand('copy');
-          area.remove();
-          if (!ok) throw new Error('Copy lama oggolaan browser-ka.');
-        }
-        button.classList.add('copied');
-        button.textContent = '✓ La koobiyeeyay';
-        window.setTimeout(() => { if (button.isConnected) { button.innerHTML = oldMarkup; button.classList.remove('copied'); } }, 1600);
-      } catch (error) {
-        notify('Fariinta lama koobiyeeyn: ' + String(error && error.message || error), 'error');
-      }
-    }
     function dayLabel(date) {
       const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
       const now = new Date(); const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -901,9 +918,13 @@
       const url = String(message.file_url);
       if (!/^https:\/\//i.test(url)) return null;
       if (mime.startsWith('image/')) {
+        const wrap = el('div', 'medicine-photo-wrap');
         const link = document.createElement('a'); link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer';
-        const image = document.createElement('img'); image.src = url; image.alt = 'Sawirka la soo diray'; image.loading = 'lazy';
-        link.append(image); return link;
+        const image = document.createElement('img'); image.src = url; image.alt = 'Sawirka bukaanku soo diray'; image.loading = 'lazy';
+        link.append(image);
+        const saveButton = el('button', 'btn btn-secondary medicine-save-photo', '💊 Ku keydi maktabadda');
+        saveButton.type = 'button'; saveButton.addEventListener('click', () => savePatientMedicinePhoto(message));
+        wrap.append(link, saveButton); return wrap;
       }
       if (mime.startsWith('audio/')) {
         const audio = document.createElement('audio'); audio.controls = true; audio.preload = 'metadata'; audio.setAttribute('playsinline', ''); audio.src = url;
@@ -919,941 +940,61 @@
       return link;
     }
 
-    // ---------- Xogta bukaanka: local cache + Local Storage (ma wacdo Odoo) ----------
     const clinicCache = {};
+    const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 
-    const el = (tag, cls, text) => {
-      const n = document.createElement(tag);
-      if (cls) n.className = cls;
-      if (text != null) n.textContent = text;
-      return n;
-    };
-
-    const fmtD = (v) => String(v || '').slice(0, 10);
-
-    function clinicPick(obj, keys) {
-      for (const key of keys) {
-        const value = obj && obj[key];
-        if (value !== undefined && value !== null && value !== '') return value;
-      }
-      return '';
+    // Read-only access to the hospital's existing Local Storage records on the same Baxnaano origin.
+    // Keys and field mapping match the hospital system: patients, appointments, prescriptions and follow-ups.
+    function clinicStorageArray(key) {
+      try { const raw = localStorage.getItem(key); const value = raw == null ? [] : JSON.parse(raw); return Array.isArray(value) ? value : []; }
+      catch { return []; }
     }
-
     function clinicPhone(value) {
-      let n = String(value || '').replace(/\D/g, '');
-      if (n.startsWith('00')) n = n.slice(2);
-      if (n.startsWith('252')) n = n.slice(3);
-      if (n.startsWith('0')) n = n.slice(1);
-      return n;
+      let d = String(value || '').replace(/\D/g, '');
+      if (d.startsWith('00')) d = d.slice(2);
+      if (d.startsWith('0')) d = '252' + d.slice(1);
+      else if (d.length === 9 && !d.startsWith('252')) d = '252' + d;
+      return d.length >= 11 && d.length <= 15 ? d : '';
     }
-
-    function clinicArray(value) {
-      if (Array.isArray(value)) return value;
-      return value == null || value === '' ? [] : [value];
+    function clinicNameKey(value) {
+      return String(value || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
     }
-
-    function clinicVisit(v) {
-      v = v && typeof v === 'object' ? v : {};
-      const medicines = clinicArray(clinicPick(v, ['meds', 'medicines', 'medications', 'prescriptions', 'drugs']));
-      const labs = clinicArray(clinicPick(v, ['labs', 'lab_tests', 'tests', 'investigations']));
-      let diseases = clinicArray(clinicPick(v, ['diseases', 'diagnoses', 'diagnosis', 'disease']));
-
-      diseases = diseases.map((x) => typeof x === 'object'
-        ? String(x.name || x.diagnosis || x.title || '')
-        : String(x)).filter(Boolean);
-
-      return {
-        date: clinicPick(v, ['date', 'visit_date', 'created_at', 'appointment_date']),
-        doctor: clinicPick(v, ['doctor', 'doctor_name', 'physician']),
-        speciality: clinicPick(v, ['speciality', 'specialty', 'department']),
-        complaint: clinicPick(v, ['complaint', 'chief_complaint', 'symptoms', 'reason']),
-        diseases,
-        custom: clinicPick(v, ['custom', 'other_diagnosis']),
-        assessment: clinicPick(v, ['assessment', 'clinical_assessment']),
-        diagnosis: clinicPick(v, ['diagnosis_notes', 'notes']),
-        past: clinicPick(v, ['past', 'past_history', 'medical_history', 'history']),
-        drugs_history: clinicPick(v, ['drugs_history', 'medication_history']),
-        allergies: clinicPick(v, ['allergies', 'allergy']),
-        meds: medicines.map((m) => typeof m === 'object' ? ({
-          name: m.name || m.drug || m.medicine || '',
-          dose: m.dose || m.strength || '',
-          freq: m.freq || m.frequency || m.dosage || '',
-          dur: m.dur || m.duration || ''
-        }) : ({ name: String(m), dose: '', freq: '', dur: '' })),
-        labs: labs.map((l) => typeof l === 'object' ? ({
-          test: l.test || l.name || l.title || '',
-          state: l.state || l.status || '',
-          result: l.result || l.value || '',
-          abnormal: clinicArray(l.abnormal)
-        }) : ({ test: String(l), state: '', result: '', abnormal: [] })),
-        next: clinicPick(v, ['next', 'next_appointment', 'followup', 'follow_up'])
-      };
-    }
-
-    function clinicRecord(obj, matchedBy) {
-      obj = obj && typeof obj === 'object' ? obj : {};
-      const medical = obj.medical || obj.clinical || obj.medical_record || obj.patient_data || {};
-      const rawVisits = clinicPick(obj, ['visits', 'appointments', 'consultations', 'medical_visits', 'clinical_visits', 'visit_history'])
-        || clinicPick(medical, ['visits', 'appointments', 'consultations', 'records']);
-      let visits = clinicArray(rawVisits).map(clinicVisit);
-
-      if (!visits.length) {
-        const clinicalKeys = ['complaint', 'chief_complaint', 'diagnosis', 'diseases', 'meds', 'medications', 'prescriptions', 'labs', 'allergies'];
-        const hasClinicalData = clinicalKeys.some((k) => obj[k] != null || medical[k] != null);
-        if (hasClinicalData) visits = [clinicVisit({ ...obj, ...medical })];
-      }
-
-      return {
-        name: String(clinicPick(obj, ['name', 'patient_name', 'full_name']) || ''),
-        code: String(clinicPick(obj, ['code', 'patient_id', 'hospital_id', 'mrn', 'patient_code', 'id']) || ''),
-        age: clinicPick(obj, ['age']),
-        gender: clinicPick(obj, ['gender', 'sex']),
-        phone: clinicPick(obj, ['phone', 'mobile', 'number', 'whatsapp', 'phone_number', 'mobile_number', 'patient_phone', 'msisdn', 'jid']),
-        matched_by: matchedBy,
-        visits
-      };
-    }
-
-    function readLocalClinic(number, query = '') {
-      const targetPhone = clinicPhone(number);
-      const q = String(query || '').trim().toLowerCase();
-      const qDigits = q.replace(/\D/g, '');
-      const found = [];
-      const seen = new WeakSet();
-      let scanned = 0;
-
-      function walk(value, depth = 0, storageKey = '') {
-        if (!value || typeof value !== 'object' || depth > 9 || seen.has(value)) return;
-        seen.add(value);
-
-        if (Array.isArray(value)) {
-          for (const item of value) walk(item, depth + 1, storageKey);
-          return;
-        }
-
-        scanned++;
-        const phone = clinicPick(value, ['phone', 'mobile', 'number', 'whatsapp', 'phone_number', 'mobile_number', 'patient_phone', 'patientPhone', 'msisdn', 'jid']);
-        const name = String(clinicPick(value, ['name', 'patient_name', 'full_name']) || '');
-        const code = String(clinicPick(value, ['code', 'patient_id', 'hospital_id', 'mrn', 'patient_code', 'id']) || '');
-        const normalizedPhone = clinicPhone(phone);
-        const phoneMatch = Boolean(targetPhone && normalizedPhone && normalizedPhone === targetPhone);
-        const nameMatch = Boolean(q && name && name.toLowerCase().includes(q));
-        const idMatch = Boolean(qDigits && code && code.replace(/\D/g, '') === qDigits);
-        const searchPhoneMatch = Boolean(qDigits && normalizedPhone && normalizedPhone.includes(qDigits));
-
-        if (phoneMatch || nameMatch || idMatch || searchPhoneMatch) {
-          const exactName = knownPatient(number) && knownPatient(number).name;
-          const matchedBy = idMatch ? 'id' : nameMatch ? 'name' : searchPhoneMatch ? 'phone' : 'phone';
-          found.push({
-            raw: value,
-            matchedBy,
-            exactName: Boolean(exactName && name.toLowerCase() === String(exactName).toLowerCase()),
-            identity: code || name || normalizedPhone,
-            storageKey
-          });
-        }
-
-        for (const [key, child] of Object.entries(value)) {
-          if (child && typeof child === 'object') walk(child, depth + 1, storageKey || key);
-        }
-      }
-
-      const cached = knownPatient(number);
-      if (cached) walk(cached, 0, 'dr-patient-cache');
-
-      try {
-        for (let i = 0; i < localStorage.length; i++) {
-          const key = localStorage.key(i);
-          if (!key) continue;
-          try {
-            const raw = localStorage.getItem(key);
-            if (!raw || raw.length > 15 * 1024 * 1024) continue;
-            walk(JSON.parse(raw), 0, key);
-          } catch (_) {
-            // Ka bood xog aan JSON ahayn
-          }
-        }
-      } catch (_) {
-        return { patients: [], message: 'Browser-ku ma oggola akhrinta Local Storage-ka.' };
-      }
-
-      const unique = [];
-      const identities = new Set();
-      for (const item of found) {
-        const key = String(item.identity || '').toLowerCase();
-        if (!key || identities.has(key)) continue;
-        identities.add(key);
-        unique.push(item);
-      }
-
-      let selected = unique;
-      if (q) {
-        selected = unique.filter((x) => x.matchedBy === 'id' || x.matchedBy === 'name' || x.matchedBy === 'phone');
-      } else {
-        const exact = unique.filter((x) => x.exactName);
-        if (exact.length) selected = exact;
-        else if (unique.length > 1) {
-          return {
-            patients: [],
-            message: 'Bukaan badan ayaa lambarkan ku diiwaangashan. Ku raadi ID-ga ama magaca saxda ah si aan xogtooda la isugu qasin.'
-          };
-        }
-      }
-
-      return {
-        search: query,
-        patients: selected.map((x) => clinicRecord(x.raw, x.matchedBy)),
-        source: 'local-storage',
-        scanned
-      };
-    }
-
-    function renderClinic(data) {
-      const box = $('clinic-body');
-      const sum = $('clinic-sum');
-      box.textContent = '';
-      sum.textContent = '';
-      const pts = (data && data.patients) || [];
-
-      if (!pts.length) {
-        const message = data && data.message
-          ? data.message
-          : data && data.search
-            ? `“${data.search}” lagama helin xogta browser-kan. Hubi ID-ga ama magaca.`
-            : 'Xog caafimaad oo bukaankan ah lagama helin kaydka browser-kan.';
-        box.append(el('div', 'cl-note', message));
-        box.append(searchRow(data && data.search));
-        sum.append(el('span', 'cl-note', 'Xogta system-ka'));
-        return;
-      }
-
-      const first = pts[0].visits && pts[0].visits[0];
-      if (first) {
-        (first.diseases || []).slice(0, 2).forEach((d) => sum.append(el('span', 'cl-chip', d)));
-        if (first.allergies) sum.append(el('span', 'cl-chip warn', '⚠️ ' + first.allergies));
-      }
-
-      pts.forEach((p) => {
-        box.append(el('div', 'cl-pt', `${p.name || 'Magac lama hayo'}${p.code ? ' · ID ' + p.code : ''}${p.age ? ' · ' + p.age : ''}${p.gender ? ' · ' + p.gender : ''}`));
-        const matchedText = p.matched_by === 'id' ? 'Waxaa lagu helay ID-ga bukaanka.'
-          : p.matched_by === 'name' ? 'Waxaa lagu helay magaca bukaanka.'
-          : 'Waxaa lagu helay lambarka diiwaangashan.';
-        box.append(el('div', 'cl-note', matchedText));
-
-        if (!p.visits.length) box.append(el('div', 'cl-note', 'Booqasho caafimaad oo diiwaangashan lama helin.'));
-
-        p.visits.forEach((v, vi) => {
-          const old = vi > 0;
-          const c = old ? el('details', 'cl-visit cl-old') : el('div', 'cl-visit');
-          const head = `${fmtD(v.date)} · ${String(v.doctor || '').replace(/\s*\(.*\)\s*$/, '')}${v.speciality ? ' · ' + v.speciality : ''}`;
-          const body = old ? el('div') : c;
-          if (old) {
-            c.append(el('summary', null, '📅 ' + head));
-            c.append(body);
-            body.style.display = 'grid';
-            body.style.gap = '8px';
-            body.style.paddingTop = '6px';
-          } else {
-            body.append(el('div', 'cl-head', '📅 ' + head));
-          }
-
-          const add = (label, value) => {
-            if (value === '' || value == null) return;
-            const g = el('div', 'cl-sec');
-            g.append(el('div', 'cl-lbl', label));
-            g.append(el('div', 'cl-text', String(value)));
-            body.append(g);
-          };
-
-          add('Cabashada bukaanka', v.complaint);
-          if (v.diseases.length) {
-            const g = el('div', 'cl-sec');
-            g.append(el('div', 'cl-lbl', 'Diagnosis'));
-            const chips = el('div', 'cl-chips');
-            v.diseases.forEach((d) => chips.append(el('span', 'cl-chip', d)));
-            g.append(chips);
-            body.append(g);
-          }
-          add('Qiimeynta dhakhtarka', v.assessment);
-          add('Faahfaahinta ogaanshaha', v.diagnosis);
-          add('Taariikhda caafimaadka', v.past);
-          add('Taariikhda daawooyinka', v.drugs_history);
-
-          if (v.allergies) {
-            const g = el('div', 'cl-sec');
-            g.append(el('div', 'cl-lbl', 'Xasaasiyadda'));
-            g.append(el('div', 'cl-chips', v.allergies));
-            body.append(g);
-          }
-
-          if (v.meds.length) {
-            const g = el('div');
-            g.append(el('div', 'cl-lbl', 'Daawooyinka'));
-            const table = el('table');
-            const header = el('tr');
-            ['Daawo', 'Qiyaas', 'Marar', 'Muddo'].forEach((x) => header.append(el('th', null, x)));
-            table.append(header);
-            v.meds.forEach((m) => {
-              const row = el('tr');
-              [m.name, m.dose, m.freq, m.dur].forEach((x) => row.append(el('td', null, x == null ? '' : String(x))));
-              table.append(row);
-            });
-            g.append(table);
-            body.append(g);
-          }
-
-          if (v.labs.length) {
-            const g = el('div');
-            g.append(el('div', 'cl-lbl', 'Baaritaannada'));
-            v.labs.forEach((l) => {
-              g.append(el('div', 'cl-text', `• ${l.test}${l.state ? ' (' + l.state + ')' : ''}${l.result ? ': ' + l.result : ''}`));
-              l.abnormal.forEach((a) => g.append(el('span', 'cl-chip warn', String(a))));
-            });
-            body.append(g);
-          }
-          add('Ballanta xigta', fmtD(v.next));
-          box.append(c);
-        });
-      });
-
-      box.append(searchRow(data && data.search));
-    }
-
-    function searchRow(previous) {
-      const form = el('form', 'cl-search');
-      const input = el('input', 'form-control');
-      input.placeholder = 'Raadi ID-ga isbitaalka, magaca ama telefoonka';
-      input.value = previous || '';
-      input.setAttribute('aria-label', 'Raadi xogta bukaanka');
-      const button = el('button', 'btn btn-secondary', 'Raadi');
-      button.type = 'submit';
-      form.append(input, button);
-      form.addEventListener('submit', (event) => {
-        event.preventDefault();
-        const query = input.value.trim();
-        if (query.length >= 2 && selectedNumber) loadClinic(selectedNumber, query);
-      });
-      return form;
-    }
-
-    function loadClinic(number, query = '') {
-      const wrap = $('clinic');
-      if (!number) { wrap.classList.add('hidden'); return; }
-      wrap.classList.remove('hidden');
-      if (!query && clinicCache[number] && Date.now() - clinicCache[number].at < 5000) {
-        renderClinic(clinicCache[number].data);
-        return;
-      }
-      $('clinic-body').textContent = 'Xogta browser-ka waa la baarayaa…';
-      $('clinic-sum').textContent = '';
-      if (selectedNumber !== number) return;
-      const data = readLocalClinic(number, query);
-      if (selectedNumber !== number) return;
-      if (!query) clinicCache[number] = { at: Date.now(), data };
-      renderClinic(data);
-      if (query) wrap.open = true;
-    }
-
-    let clinicFor = null;
-    let lastThreadSig = '';
-    async function loadThread(forceScroll = false) {
-      const number = selectedNumber;
-      if (!number || !token) return;
-      const requestId = ++threadRequestId;
-      const thread = $('thread'); const sa = $('scroll-area');
-      const wasAtBottom = sa.scrollTop + sa.clientHeight >= sa.scrollHeight - 45;
-      try {
-        let messages = await rpc('dr_thread', { p_token: token, p_number: number });
-        if (requestId !== threadRequestId || selectedNumber !== number) return;
-        if (!Array.isArray(messages)) throw new Error('Fariimaha lama akhrin karin.');
-
-        const patient = knownPatient(number) || {};
-        updateHeader();
-        {
-          const lines = String(patient.relay || '').split('\n').map((x) => x.replace(/^[\s—-]+/, '').trim()).filter(Boolean);
-          const rm = $('relay-message'); rm.textContent = '';
-          lines.forEach((ln) => {
-            const m = ln.match(/^(Xaalad|Codsi)\s*:\s*(.*)$/i);
-            const row = document.createElement('div'); row.className = 'rl-row' + (m ? ' rl-' + m[1].toLowerCase() : '');
-            if (m) { const tag = document.createElement('span'); tag.className = 'rl-tag'; tag.textContent = m[1].toLowerCase() === 'codsi' ? 'Waxa uu rabo' : 'Xaalad'; const tx = document.createElement('span'); tx.className = 'rl-text'; tx.textContent = m[2]; row.append(tag, tx); }
-            else { const tx = document.createElement('span'); tx.className = 'rl-text'; tx.textContent = lines.length > 1 ? '• ' + ln : ln; row.append(tx); }
-            rm.append(row);
-          });
-          rm.classList.toggle('hidden', !patient.relay);
-        }
-        if (clinicFor !== number) { clinicFor = number; loadClinic(number); }
-
-        const chatter = /^\s*(asc|salaan|salaam|wcs|hi|hello|hey|wll|wllo|waryaa|haye|hayee|ok|okay|haa|waa ok|waa hagaag|mahadsanid|thanks|thank you|aamiin|inshaallah)[\s.!?]*$/i;
-        messages = messages.filter((m) => m.dir === 'out' || m.dir === 'bot' || (m.dir === 'in' && (m.file_url || /^🎤/.test(m.text || '') || ((m.text || '').replace(/\W/g, '').length >= 4 && !chatter.test(m.text || '')))));
-        const sig = number + '|' + messages.map((m) => (m.id || '') + ':' + (m.at || '') + ':' + String(m.text || '').length + ':' + (m.file_url || '')).join(',');
-        if (!forceScroll && sig === lastThreadSig) return;
-        if (!forceScroll && [...thread.querySelectorAll('audio,video')].some((m) => !m.paused && !m.ended)) return;   // never rebuild while a voice note is playing
-        lastThreadSig = sig;
-
-        const fragment = document.createDocumentFragment();
-        if (!messages.length) {
-          fragment.append(el('div', 'empty-state', 'Wadahadalkan wali fariin kuma jirto.'));
+    function buildClinicLocalSnapshot() {
+      const rawPatients = clinicStorageArray('bax_hosp_patients');
+      const rawAppts = clinicStorageArray('bax_hosp_appts');
+      const rawRx = clinicStorageArray('bax_hosp_rx');
+      const rawFollowups = clinicStorageArray('bax_hosp_followups');
+      const patients = [], visits = [], bySourceId = new Map(), byPhoneName = new Map(), byPhone = new Map();
+      const clean = v => String(v == null ? '' : v).trim();
+      const stable = (kind, value) => kind + '-' + encodeURIComponent(clean(value) || 'unknown').slice(0, 150);
+      const addPatient = (src) => {
+        src = src && typeof src === 'object' ? src : {};
+        const mobile = clinicPhone(src.mobile || src.phone || src.number);
+        if (!mobile) return null;
+        const nm = clean(src.name || src.patientName);
+        if (!nm) return null;
+        const key = mobile + '|' + clinicNameKey(nm);
+        let row = (src.id && bySourceId.get(String(src.id))) || byPhoneName.get(key);
+        if (!row) {
+          const code = clean(src.code || src.patientCode || src.hospitalId || src.patientNumber || src.regNumber || '');
+          row = [stable('local-p', src.id || key), code, nm, mobile, mobile, clean(src.age || src.patientAge), clean(src.sex || src.gender), clean(src.address || src.city), clean(src.createdAt || src.created || ''), clean(src.history || src.notes || src.patientNotes || ''), clean(src.dob || src.patientDob || ''), clinicPhone(src.emergencyContactPhone || '')];
+          patients.push(row); byPhoneName.set(key, row);
         } else {
-          const patientName = String(patient.name || number);
-          const drName = doctorNames[doctorKey] || 'Dr.';
-          let lastDay = '';
-          messages.forEach((message) => {
-            const when = new Date(message.at);
-            const valid = !Number.isNaN(when.getTime());
-            const day = valid ? dayLabel(when) : '';
-            if (day && day !== lastDay) { fragment.append(el('div', 'o_date_sep', day)); lastDay = day; }
-            const isBot = message.dir === 'bot';
-            const isDr = message.dir === 'out' || isBot;
-            const row = el('article', 'o_message' + (isDr ? ' dr' : '') + (isBot ? ' bot' : ''));
-            const av = el('span', 'o_avatar', isBot ? '🤖' : isDr ? 'Dr' : (patientName.trim()[0] || '#'));
-            if (!isDr) av.style.background = colorFor(patientName);
-            if (isBot) av.style.background = '#8a8f98';
-            const core = el('div', 'o_message_core');
-            const meta = el('div', 'o_message_meta');
-            meta.append(el('span', 'o_author', isBot ? 'Bot (kaaliyaha)' : isDr ? drName : patientName));
-            if (valid) meta.append(el('span', 'o_time', timeLabel(when)));
-            if (isDr && !isBot && message.sent === false) meta.append(el('span', 'o_pending', '⏳ sugaya dirista'));
-            const copyButton = document.createElement('button');
-            copyButton.type = 'button';
-            copyButton.className = 'o_message_copy';
-            copyButton.title = 'Koobiyee fariintan';
-            copyButton.setAttribute('aria-label', 'Koobiyee fariintan');
-            copyButton.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>Copy</span>';
-            copyButton.addEventListener('click', () => copyMessageContent(message, copyButton));
-            meta.append(copyButton);
-            core.append(meta);
-            if (message.text) core.append(el('div', 'o_message_text', String(message.text)));
-            const media = buildMedia(message);
-            if (media) core.append(media);
-            row.append(av, core);
-            fragment.append(row);
-          });
+          if (!row[1]) row[1] = clean(src.code || src.patientCode || src.hospitalId || src.patientNumber || src.regNumber || '');
+          if (!row[2] && nm) row[2] = nm; if (!row[3]) row[3] = mobile; if (!row[4]) row[4] = mobile;
+          if (!row[5]) row[5] = clean(src.age || src.patientAge); if (!row[6]) row[6] = clean(src.sex || src.gender);
+          if (!row[7]) row[7] = clean(src.address || src.city); if (!row[8]) row[8] = clean(src.createdAt || src.created || '');
+          if (!row[9]) row[9] = clean(src.history || src.notes || src.patientNotes || ''); if (!row[10]) row[10] = clean(src.dob || src.patientDob || '');
+          if (!row[11]) row[11] = clinicPhone(src.emergencyContactPhone || '');
         }
-        thread.replaceChildren(fragment);
-        if (forceScroll === 'open' && !$('relay-message').classList.contains('hidden')) sa.scrollTop = 0;   // a patient waiting for the doctor opens on his summary first
-        else if (forceScroll || wasAtBottom) sa.scrollTop = sa.scrollHeight;
-        requestAnimationFrame(updateToBottom);
-      } catch (error) {
-        if (requestId === threadRequestId && !offline) notify(error.message || 'Fariimaha lama soo bandhigi karin.', 'error');
-      }
-    }
-
-    function normalizeNumber(value) {
-      let number = String(value || '').replace(/\D/g, '');
-      if (number.length === 9 && number.startsWith('6')) number = `252${number}`;
-      else if (number.length === 10 && number.startsWith('0')) number = `252${number.slice(1)}`;
-      return /^[0-9]{10,15}$/.test(number) ? number : '';
-    }
-
-    // ---- contact dialog ----
-    let contactEditing = false;
-    function openContactDialog(number = '', name = '') {
-      contactEditing = Boolean(number);
-      $('contact-title').textContent = contactEditing ? 'Magac keydi' : 'Lambar cusub';
-      $('contact-number').value = number; $('contact-number').readOnly = contactEditing;
-      $('contact-name').value = name; $('contact-error').textContent = '';
-      const dialog = $('contact-dialog');
-      if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
-      window.setTimeout(() => $('contact-name').focus(), 50);
-    }
-    function closeContactDialog() { const d = $('contact-dialog'); if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
-    async function saveContact(event) {
-      event.preventDefault();
-      const number = normalizeNumber($('contact-number').value);
-      const name = $('contact-name').value.trim();
-      if (!number) { $('contact-error').textContent = 'Lambar sax ah geli. Tusaale: 0615551234 ama 252615551234.'; return; }
-      setBusy($('contact-save'), true, 'Waa la keydinayaa…', 'Keydi oo fur');
-      try {
-        await rpc('dr_contact_save', { p_token: token, p_number: number, p_name: name });
-        closeContactDialog();
-        selectedNumber = number;
-        await loadPatients();
-        openPatient(number);
-      } catch (error) { $('contact-error').textContent = error.message || 'Lama keydin karin.'; }
-      finally { setBusy($('contact-save'), false, 'Waa la keydinayaa…', 'Keydi oo fur'); }
-    }
-    function editSelectedName() {
-      if (!selectedNumber) return;
-      const patient = knownPatient(selectedNumber) || {};
-      openContactDialog(selectedNumber, patient.saved ? String(patient.name || '') : '');
-    }
-
-    // ---- composer ----
-    // ---------- bot status: 🟢 Bot-ku wuu shaqaynayaa / 🔴 Bot-ku wuu xiran yahay ----------
-    async function checkBot() {
-      if (!token) return;
-      try {
-        const st = await rpc('dr_bot_status', { p_token: token });
-        const el = $('bot-status'); el.classList.remove('hidden');
-        if (st && st.online) {
-          el.classList.remove('off');
-          $('bot-status-text').textContent = 'Bot-ku wuu shaqaynayaa';
-          el.title = 'Bot-ka WhatsApp-ku wuu shaqaynayaa' + (st.version ? ' · ' + st.version : '');
-        } else {
-          el.classList.add('off');
-          const m = st && st.age_min != null ? Number(st.age_min) : null;
-          const ago = m == null ? '' : m < 60 ? m + ' daqiiqo' : Math.round(m / 60) + ' saacadood';
-          $('bot-status-text').textContent = 'Bot-ku wuu xiran yahay' + (ago ? ' · ' + ago : '');
-          el.title = 'Bot-ka WhatsApp-ku ma shaqaynayo. Hubi telefoonka (Termux / internet / koronto).';
-        }
-      } catch (e) { /* network: keep the last state */ }
-    }
-    function startBotStatus() { clearInterval(botTimer); checkBot(); botTimer = setInterval(checkBot, 60000); }
-
-    // ---------- ready-made messages: learned from THIS doctor's own replies (AI-cleaned, no patient details) + ones he saves ----------
-    let templates = [], learning = false;
-    async function loadTemplates(learn) {
-      if (!token) return;
-      try {
-        const d = await rpc('dr_templates', { p_token: token });
-        templates = (d && d.templates) || [];
-        renderQuickReplies();
-        const old = !d.learned_at || (Date.now() - Date.parse(d.learned_at)) > 12 * 3600e3;
-        if (learn !== false && !learning && (old || Number(d.new_replies) >= 3)) {   // learn again from the doctor's newest replies, in the background
-          learning = true;
-          fetch(`${SUPABASE_URL}/functions/v1/dr-templates`, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) })
-            .then((r) => r.json()).then((j) => { learning = false; if (j && j.learned != null) loadTemplates(false); }).catch(() => { learning = false; });
-        }
-      } catch (e) { /* keep the last list */ }
-    }
-    function renderQuickReplies() {
-      const box = $('quick-replies'); box.textContent = '';
-      const lab = document.createElement('span'); lab.className = 'qr-label'; lab.textContent = 'Fariimo diyaarsan'; lab.title = 'Waxaa laga bartay jawaabahaaga hore. Riix mid: sanduuqa ayuu galayaa, wax ka beddel, kadib dir.';
-      box.appendChild(lab);
-      for (const t of templates) {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'qr-chip' + (t.source === 'saved' ? ' saved' : ''); b.title = t.text;
-        const tx = document.createElement('span'); tx.textContent = t.text; b.appendChild(tx);
-        const x = document.createElement('span'); x.className = 'qr-x'; x.textContent = '×'; x.title = 'Ka saar'; b.appendChild(x);
-        b.addEventListener('click', async (ev) => {
-          if (ev.target === x) { try { await rpc('dr_template_delete', { p_token: token, p_id: t.id }); templates = templates.filter((y) => y.id !== t.id); renderQuickReplies(); } catch (e) { notify(e.message, 'danger'); } return; }
-          const inp = $('message-input'); const cur = inp.value.trim();
-          inp.value = cur ? cur + (/[.!?]$/.test(cur) ? ' ' : '. ') + t.text : t.text;
-          autoGrow(); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
-        });
-        box.appendChild(b);
-      }
-      const plus = document.createElement('button'); plus.type = 'button'; plus.className = 'qr-chip add'; plus.textContent = '+ Keydi qoraalka';
-      plus.title = 'Qoraalka sanduuqa ku jira u keydi fariin diyaarsan';
-      plus.addEventListener('click', async () => {
-        const v = $('message-input').value.trim();
-        if (!v) { notify('Marka hore qoraalka ku qor sanduuqa, kadib riix "Keydi".'); return; }
-        try { await rpc('dr_template_save', { p_token: token, p_text: v }); notify('Fariinta waa la keydiyay.'); loadTemplates(false); } catch (e) { notify(e.message, 'danger'); }
-      });
-      box.appendChild(plus);
-      box.scrollLeft = 0;
-    }
-    // ↓ button: tells the doctor there is more below (messages under the summary / patient data)
-    function updateToBottom() {
-      const sa = $('scroll-area'), b = $('to-bottom');
-      const below = sa.scrollHeight - sa.scrollTop - sa.clientHeight;
-      const has = !!selectedNumber && $('thread').querySelector('.o_message');
-      if (has && below > 90) {
-        const lim = sa.getBoundingClientRect().bottom - 30;
-        const n = [...$('thread').querySelectorAll('.o_message')].filter((m) => m.getBoundingClientRect().top > lim).length;
-        $('to-bottom-label').textContent = n > 0 ? 'Hoos u eeg · ' + n + (n === 1 ? ' fariin' : ' fariimood') : 'Hoos u eeg';
-        if (b.classList.contains('hidden') && !tbTimer) tbTimer = setTimeout(() => {   // shows only after 5 s, so it never gets in the way while reading the summary
-          tbTimer = null;
-          const sa2 = $('scroll-area');
-          if (sa2.scrollHeight - sa2.scrollTop - sa2.clientHeight > 90 && selectedNumber) { b.classList.remove('hidden'); b.classList.add('pulse'); setTimeout(() => b.classList.remove('pulse'), 4000); }
-        }, 5000);
-      } else { b.classList.add('hidden'); clearTimeout(tbTimer); tbTimer = null; }
-    }
-    let tbTimer = null;
-    $('scroll-area').addEventListener('scroll', () => requestAnimationFrame(updateToBottom), { passive: true });
-    window.addEventListener('resize', () => requestAnimationFrame(updateToBottom));
-    $('to-bottom').addEventListener('click', () => { const sa = $('scroll-area'); sa.scrollTo({ top: sa.scrollHeight, behavior: 'smooth' }); });
-    // opening "Xogta bukaanka": scroll so the whole patient data is in view at once
-    $('clinic').addEventListener('toggle', () => {
-      if (!$('clinic').open) return;
-      setTimeout(() => {
-        const sa = $('scroll-area'), c = $('clinic');
-        const top = sa.scrollTop + (c.getBoundingClientRect().top - sa.getBoundingClientRect().top) - 8;
-        sa.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-      }, 60);
-    });
-    // a photo that finishes loading after the scroll keeps the newest message in view
-    document.getElementById('scroll-area').addEventListener('load', (e) => {
-      if (e.target && e.target.tagName === 'IMG') { const sa = $('scroll-area'); if (sa.scrollHeight - sa.scrollTop - sa.clientHeight < e.target.clientHeight + 120) sa.scrollTop = sa.scrollHeight; }
-    }, true);
-    function autoGrow() { const t = $('message-input'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 170) + 'px'; }
-    function clearSelectedFile() {
-      selectedFile = null;
-      $('file-input').value = '';
-      $('file-status').textContent = '';
-      $('file-chip').classList.add('hidden');
-    }
-    function showFile(label) { $('file-status').textContent = label; $('file-chip').classList.remove('hidden'); }
-    function chooseFile(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      if (file.size > MAX_FILE_SIZE) { notify('Faylku wuu ka weyn yahay 15MB.', 'error'); event.target.value = ''; return; }
-      selectedFile = file;
-      showFile(`📎 ${file.name}`);
-      event.target.value = '';
-    }
-    function stopRecording() {
-      if (mediaRecorder && mediaRecorder.state !== 'inactive') { try { mediaRecorder.stop(); } catch { /* already stopped */ } }
-      if (recordingStream) recordingStream.getTracks().forEach((track) => track.stop());
-      recordingStream = null;
-    }
-    async function toggleRecording() {
-      const button = $('record-button');
-      if (mediaRecorder && mediaRecorder.state === 'recording') { mediaRecorder.stop(); return; }
-      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') { notify('Browser-kan ma taageerayo duubista codka.', 'error'); return; }
-      try {
-        recordingStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const chunks = [];
-        mediaRecorder = new MediaRecorder(recordingStream);
-        mediaRecorder.addEventListener('dataavailable', (event) => { if (event.data && event.data.size) chunks.push(event.data); });
-        mediaRecorder.addEventListener('stop', () => {
-          const type = mediaRecorder?.mimeType || 'audio/webm';
-          const blob = new Blob(chunks, { type });
-          if (blob.size) { selectedFile = new File([blob], 'cod.webm', { type: blob.type || 'audio/webm' }); showFile('🎤 Cod diyaar ah — riix Dir'); }
-          if (recordingStream) recordingStream.getTracks().forEach((track) => track.stop());
-          recordingStream = null; mediaRecorder = null;
-          button.classList.remove('recording'); button.title = 'Duub cod';
-        }, { once: true });
-        mediaRecorder.start();
-        button.classList.add('recording'); button.title = 'Jooji duubista';
-        notify('Duubista waa socotaa — riix mar kale si aad u joojiso.');
-      } catch (error) {
-        stopRecording(); mediaRecorder = null;
-        button.classList.remove('recording');
-        notify(`Makarafoonka lama furi karo: ${error.message || 'Oggolaansho ma jiro.'}`, 'error');
-      }
-    }
-    function randomObjectId() {
-      if (crypto.randomUUID) return crypto.randomUUID().replace(/-/g, '');
-      const bytes = new Uint8Array(16); crypto.getRandomValues(bytes);
-      return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
-    }
-    async function uploadFile(file) {
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, '_').slice(-60) || 'file';
-      const objectPath = `${randomObjectId()}/${safeName}`;
-      const response = await fetch(`${SUPABASE_URL}/storage/v1/object/dr-files/${objectPath.split('/').map(encodeURIComponent).join('/')}`, {
-        method: 'POST',
-        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': file.type || 'application/octet-stream' },
-        body: file
-      });
-      if (!response.ok) { const result = await response.json().catch(() => null); throw new Error(result?.message || `Faylka lama gelin (HTTP ${response.status}).`); }
-      return `${SUPABASE_URL}/storage/v1/object/public/dr-files/${objectPath.split('/').map(encodeURIComponent).join('/')}`;
-    }
-    async function sendMessage() {
-      if (!selectedNumber || sending) return;
-      const text = $('message-input').value.trim();
-      const fileToSend = selectedFile;
-      if (!text && !fileToSend) return;
-      sending = true;
-      setBusy($('send-button'), true, 'Diraya…', 'Dir');
-      $('record-button').disabled = true;
-      try {
-        let fileUrl = null, fileMime = null, fileName = null;
-        if (fileToSend) { notify('Faylka ayaa la gelinayaa…'); fileUrl = await uploadFile(fileToSend); fileMime = fileToSend.type || 'application/octet-stream'; fileName = fileToSend.name; }
-        await rpc('dr_send', { p_token: token, p_number: selectedNumber, p_text: text, p_url: fileUrl, p_mime: fileMime, p_name: fileName });
-        $('message-input').value = ''; autoGrow();
-        clearSelectedFile();
-        hideDrugStrip(); drugLast = '';
-        notify('Fariinta waa la gudbiyay.');
-        loadTemplates();
-        await loadPatients();
-        await loadThread(true);
-      } catch (error) {
-        notify(`Lama diri karin: ${error.message || 'Khalad ayaa dhacay.'}`, 'error');
-      } finally {
-        sending = false;
-        setBusy($('send-button'), false, 'Diraya…', 'Dir');
-        $('record-button').disabled = false;
-      }
-    }
-
-    // ---------- Sawirka dawada: Bing function (API key la'aan) + Wikimedia fallback ----------
-    const drugCache = Object.create(null);
-    let drugTimer = null, drugLast = '', drugReq = 0;
-    const DRUG_SKIP = new Set([
-      'salaan','waxaad','waxaa','maalintii','maalin','markii','kadib','hadda','fadlan','mahadsanid','bukaan','bukaanka',
-      'daawo','dawo','dawada','cabbo','qaado','subax','habeen','galab','hospital','doctor','thanks','hello','please',
-      'take','give','start','stop','use','administer','patient','medicine','medication','drug','for','the','and','with',
-      'once','twice','daily','day','days','week','weeks','hour','hours','every','morning','evening','night','before','after',
-      'then','now','one','two','three','times','of','to','by','or','in','on','is','are','was','be','a','an','today',
-      'tomorrow','stable','normal','well','good','pain','fever','review','continue','repeat','followup','follow-up'
-    ]);
-    const DRUG_FORM = new Set([
-      'inj','injection','tab','tabs','tablet','tablets','cap','caps','capsule','capsules','syp','syrup','susp','suspension',
-      'amp','ampoule','vial','iv','im','sc','po','bid','bd','tds','qid','od','prn','stat','daily','cream','oint','ointment',
-      'drops','drop','gel','sachet','supp','suppository','solution','infusion','spray','patch','inhaler','neb','nebulizer'
-    ]);
-    const DRUG_TYPES = ['tablet','capsule','syrup','injection','cream','drops'];
-    const DRUG_BAD = /structure|formula|skeletal|chemical|molecule|3d|ball|stick|logo|diagram|chart|graph|synthesis|map|plant|flower|clipart|cartoon|vector|illustration/i;
-
-    function drugCandidate(text) {
-      const value = String(text || '');
-      const input = $('message-input');
-      const pos = input && Number.isInteger(input.selectionStart) ? input.selectionStart : value.length;
-      const before = value.slice(0, pos);
-      const activeLine = before.slice(before.lastIndexOf('\n') + 1) + value.slice(pos, value.indexOf('\n', pos) < 0 ? value.length : value.indexOf('\n', pos));
-      const lines = value.split('\n');
-      const activeIndex = Math.max(0, before.split('\n').length - 1);
-      const ordered = [];
-      if (activeLine.trim()) ordered.push(activeLine);
-      for (let i = activeIndex - 1; i >= 0; i--) ordered.push(lines[i]);
-      for (let i = activeIndex + 1; i < lines.length; i++) ordered.push(lines[i]);
-      if (!ordered.length) ordered.push(value);
-
-      for (const line of ordered) {
-        const raw = line.replace(/^\s*(?:rx\.?|tab\.?|cap\.?|syp\.?|inj\.?|\d+[.)-])\s*/i, '');
-        const tokens = raw.split(/[\s,;:+/()]+/).map((t) => t.trim().replace(/^[^A-Za-z0-9-]+|[^A-Za-z0-9-]+$/g, '')).filter(Boolean);
-        const names = tokens.filter((t) => {
-          const low = t.toLowerCase();
-          if (DRUG_FORM.has(low) || DRUG_SKIP.has(low)) return false;
-          if (/^\d+(?:[.,]\d+)?(?:\/\d+(?:[.,]\d+)?)*(?:mg|g|ml|mcg|µg|iu|unit|units|%)?$/i.test(t)) return false;
-          if (/^(mg|mcg|µg|g|ml|iu|units?|%)$/i.test(t)) return false;
-          if (/^\d+(?:\.\d+)?x\d+(?:\.\d+)?$/i.test(t)) return false;
-          return /^[A-Za-z][A-Za-z0-9-]{1,}$/.test(t);
-        });
-        if (!names.length || names.length > 3) continue;
-        const hasMedicineCue = tokens.some((t) => DRUG_FORM.has(t.toLowerCase()) || /\d+(?:[.,]\d+)?(?:mg|g|ml|mcg|µg|iu|%)?/i.test(t));
-        if (!hasMedicineCue && names.length > 2) continue;
-        const medicineName = names.join(' ').toLowerCase();
-        const strength = tokens.find((t) => /^\d+(?:[.,]\d+)?(?:mg|g|ml|mcg|µg|iu|%)$/i.test(t));
-        const form = tokens.find((t) => DRUG_FORM.has(t.toLowerCase()));
-        return [medicineName, strength, form].filter(Boolean).join(' ').slice(0, 60);
-      }
-      return '';
-    }
-
-    function hideDrugStrip() {
-      const box = $('drug-strip');
-      box.classList.add('hidden');
-      box.replaceChildren();
-    }
-    function showDrugStatus(term, message, isError = false) {
-      const box = $('drug-strip');
-      box.replaceChildren();
-      box.append(el('span', 'drug-label', '💊 ' + term));
-      box.append(el('span', 'drug-note' + (isError ? ' error' : ''), message));
-      box.classList.remove('hidden');
-    }
-
-    function scheduleDrugSearch() {
-      clearTimeout(drugTimer);
-      const term = drugCandidate($('message-input').value);
-      if (!term || !token || !selectedNumber) {
-        drugReq++;
-        drugLast = '';
-        hideDrugStrip();
-        return;
-      }
-      if (term === drugLast) return;
-      drugReq++;
-      const requestId = drugReq;
-      drugTimer = setTimeout(() => searchDrug(term, requestId), 850);
-    }
-
-    async function drugFunctionRequest(payload) {
-      const response = await fetch(`${SUPABASE_URL}/functions/v1/drug-image`, {
-        method: 'POST',
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ token, ...payload }),
-        cache: 'no-store'
-      });
-      if (!response.ok) {
-        const details = await response.json().catch(() => null);
-        throw new Error(details?.error || details?.message || `HTTP ${response.status}`);
-      }
-      return response;
-    }
-
-    async function bingDrugSearch(term) {
-      const response = await drugFunctionRequest({ q: term });
-      const data = await response.json();
-      if (data?.error) throw new Error(data.error);
-      return Array.isArray(data?.items) ? data.items : [];
-    }
-
-    async function commonsSearch(query, term, loose = false) {
-      const u = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=10&prop=imageinfo&iiprop=url|mime&iiurlwidth=600&gsrsearch=' + encodeURIComponent(query);
-      const response = await fetch(u, { cache: 'no-store' });
-      if (!response.ok) throw new Error(`Wikimedia HTTP ${response.status}`);
-      const data = await response.json();
-      return Object.values((data.query && data.query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0)).map((page) => {
-        const info = page.imageinfo && page.imageinfo[0];
-        const title = String(page.title || '').replace(/^File:/i, '').replace(/\.\w+$/, '');
-        if (!info || !/^image\/(jpeg|png|webp)$/i.test(info.mime || '') || DRUG_BAD.test(title) || (!loose && !title.toLowerCase().includes(term.toLowerCase()))) return null;
-        const src = info.thumburl || info.url;
-        if (!src || !/^https:\/\//i.test(src)) return null;
-        return { url: src, thumb: src, title: title.slice(0, 80), type: 'other' };
-      }).filter(Boolean);
-    }
-
-    function uniqueDrugItems(primary, secondary = []) {
-      const result = [], seenUrls = new Set(), seenTitles = new Set(), seenTypes = new Set();
-      let otherCount = 0;
-      for (const raw of [...(primary || []), ...(secondary || [])]) {
-        const url = String(raw?.url || '').trim();
-        const thumb = String(raw?.thumb || url).trim();
-        if (!/^https:\/\//i.test(url) || !/^https:\/\//i.test(thumb)) continue;
-        let host = '';
-        try { host = new URL(url).hostname.toLowerCase(); } catch { continue; }
-        const title = String(raw?.title || 'Sawirka dawada').replace(/[\u0000-\u001f]/g, '').slice(0, 90);
-        const type = DRUG_TYPES.includes(String(raw?.type || '').toLowerCase()) ? String(raw.type).toLowerCase() : 'other';
-        const key = url.split('?')[0].toLowerCase();
-        const titleKey = title.toLowerCase();
-        if (seenUrls.has(key) || seenTitles.has(titleKey)) continue;
-        if (type !== 'other' && seenTypes.has(type)) continue;
-        if (type === 'other' && otherCount >= 2) continue;
-        seenUrls.add(key); seenTitles.add(titleKey);
-        if (type !== 'other') seenTypes.add(type); else otherCount++;
-        result.push({ url, thumb, title, type, host });
-        if (result.length >= 6) break;
-      }
-      return result;
-    }
-
-    function knownDrugImages(term) {
-      const normalized = String(term || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-      if (normalized.includes('methypro') || normalized.includes('methylpro')) {
-        // Product page confirms Methylpro-40 by Protech: methylprednisolone sodium succinate 40 mg injection.
-        // This local result is immediate and does not depend on the image-search function returning results.
-        const image = 'https://cdn.shopify.com/s/files/1/0639/2079/9823/files/METHYLPRO40.jpg?v=1791877241&width=600';
-        return [{ url: image, thumb: image, title: 'Methylpro-40 · Protech · Methylprednisolone 40 mg injection', type: 'injection' }];
-      }
-      return [];
-    }
-
-    async function searchDrug(term, requestId = ++drugReq) {
-      if (requestId !== drugReq) return;
-      const knownItems = knownDrugImages(term);
-      // Show a known exact product match immediately while remote search continues.
-      if (knownItems.length) renderDrugStrip(term, knownItems, '');
-      else showDrugStatus(term, 'Raadinaya sawirrada…');
-      try {
-        let items = drugCache[term];
-        if (!items) {
-          let bingItems = [], commonsItems = [], bingError = '';
-          try { bingItems = await bingDrugSearch(term); }
-          catch (error) { bingError = String(error?.message || error).slice(0, 100); }
-
-          // Wikimedia waa kaabaha bilaashka ah haddii Bing uusan keenin natiijooyin ku filan.
-          if (bingItems.length < 4) {
-            const queries = DRUG_TYPES.map((type) => commonsSearch(`${term} ${type}`, term, false));
-            const results = await Promise.allSettled(queries);
-            for (const result of results) {
-              if (result.status === 'fulfilled') commonsItems.push(...result.value);
-            }
-            if (!commonsItems.length) {
-              try { commonsItems = await commonsSearch(term, term, true); } catch { /* fallback is optional */ }
-            }
-          }
-          items = drugCache[term] = uniqueDrugItems([...knownItems, ...bingItems], commonsItems);
-          if (!items.length && bingError) drugCache[term] = [];
-        }
-        if (requestId !== drugReq || drugCandidate($('message-input').value) !== term) return;
-        drugLast = term;
-        renderDrugStrip(term, items, items.length ? '' : 'Sawir lama helin. Hubi magaca dawada ama isku day magac kale.');
-      } catch (error) {
-        if (requestId !== drugReq) return;
-        drugLast = term;
-        if (knownItems.length) renderDrugStrip(term, knownItems, '');
-        else showDrugStatus(term, `Raadintu way fashilantay: ${String(error?.message || error).slice(0, 90)}`, true);
-      }
-    }
-
-    function renderDrugStrip(term, items, emptyMessage = '') {
-      const box = $('drug-strip');
-      box.replaceChildren();
-      box.append(el('span', 'drug-label', '💊 ' + term));
-      if (!items.length) {
-        box.append(el('span', 'drug-note', emptyMessage || 'Sawir lama helin.'));
-      } else {
-        box.append(el('span', 'drug-note', 'Dooro sawirka saxda ah · xaqiiji baakadka iyo qiyaasta.'));
-        items.forEach((item) => {
-          const button = el('button', 'drug-opt');
-          button.type = 'button';
-          button.title = `${item.title} — dooro sawirkan`;
-          const img = document.createElement('img');
-          img.src = item.thumb;
-          img.alt = item.title;
-          img.loading = 'lazy';
-          img.referrerPolicy = 'no-referrer';
-          img.addEventListener('error', () => {
-            button.remove();
-            if (!box.querySelector('.drug-opt')) box.append(el('span', 'drug-note', 'Sawirrada lama soo bandhigi karin.'));
-          });
-          button.append(img);
-          if (item.type !== 'other') button.append(el('span', 'dt', item.type));
-          button.addEventListener('click', () => pickDrugImage(item, button));
-          box.append(button);
-        });
-      }
-      const close = el('button', 'o_icon_btn drug-x', '×');
-      close.type = 'button'; close.title = 'Xir';
-      close.addEventListener('click', hideDrugStrip);
-      box.append(close);
-      box.classList.remove('hidden');
-    }
-
-    async function pickDrugImage(item, button) {
-      button.classList.add('loading');
-      try {
-        let blob, directError;
-        // CDN image URLs may allow browser download directly; if not, use the authenticated Edge Function proxy.
-        try {
-          const direct = await fetch(item.thumb || item.url, { mode: 'cors', cache: 'no-store' });
-          if (!direct.ok) throw new Error(`HTTP ${direct.status}`);
-          blob = await direct.blob();
-        } catch (error) { directError = error; }
-        if (!blob || !blob.type.startsWith('image/')) {
-          try {
-            const proxied = await drugFunctionRequest({ action: 'get', url: item.url, thumb: item.thumb });
-            blob = await proxied.blob();
-          } catch (proxyError) {
-            throw new Error(`Sawirka waa muuqday, laakiin lama soo dejin karin. ${String(proxyError?.message || directError?.message || '')}`);
-          }
-        }
-        if (!blob || !blob.type.startsWith('image/')) throw new Error('Natiijadu ma ahayn sawir sax ah.');
-        const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
-        selectedFile = new File([blob], `${drugLast || 'dawo'}.${ext}`, { type: blob.type });
-        showFile(`💊 ${drugLast} — riix Dir`);
-        hideDrugStrip();
-      } catch (error) {
-        button.classList.remove('loading');
-        notify(`Sawirka lama dooran karo: ${String(error?.message || error).slice(0, 100)}`, 'error');
-      }
-    }
-
-    $('message-input').addEventListener('input', scheduleDrugSearch);
-
-    // ---- wiring ----
-    $('login-form').addEventListener('submit', login);
-    $('logout-button').addEventListener('click', logout);
-    $('brand-home').addEventListener('click', (e) => { e.preventDefault(); goBackToPatients(); });
-    $('menu-chat').addEventListener('click', goBackToPatients);
-    $('crumb-root').addEventListener('click', goBackToPatients);
-    $('add-number-button').addEventListener('click', () => openContactDialog());
-    $('edit-name-button').addEventListener('click', editSelectedName);
-    $('hide-button').addEventListener('click', () => { if (!selectedNumber) return; if (isHiddenNumber(selectedNumber)) unhidePatient(selectedNumber); else hidePatient(selectedNumber); });
-    $('hidden-button').addEventListener('click', toggleHiddenButton);
-    $('contact-form').addEventListener('submit', saveContact);
-    $('contact-cancel').addEventListener('click', closeContactDialog);
-    $('contact-cancel-2').addEventListener('click', closeContactDialog);
-    $('pin-form').addEventListener('submit', submitPin);
-    $('pin-cancel').addEventListener('click', closePinDialog);
-    $('pin-cancel-2').addEventListener('click', closePinDialog);
-    $('back-button').addEventListener('click', goBackToPatients);
-    $('patient-search').addEventListener('input', renderPatientList);
-    $('file-input').addEventListener('change', chooseFile);
-    $('remove-file').addEventListener('click', clearSelectedFile);
-    $('record-button').addEventListener('click', toggleRecording);
-    $('send-button').addEventListener('click', sendMessage);
-    $('message-input').addEventListener('input', autoGrow);
-    $('message-input').addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(); } });
-
-    if (token && doctorKey) startApp();
-    else clearSession();
-  </script>
-</body>
-</html>
+        if (src.id) bySourceId.set(String(src.id), row);
+        const group = byPhone.get(mobile) || []; if (!group.includes(row)) group.push(row); byPhone.set(mobile, group);
+        return row;
+      };
+      rawPatients.forEach(addPatient);
+      const matchPatient = (a) => {
+        const mobile = clinicPhone(a.mobile || a.phone), nm = clinicNameKey(a.patientName || a.name);
+        if (a.patientId && bySourceId.has(String(a.patientId))) return bySourceId.get(String(a.patientId));
+        if (mobile && nm && byPhoneName.has(mobile + '|' + nm)) return byPhoneName.get(mobile + '|' + nm);
+        const same = mobile ? (byPhone.get(mobile) || []) : [];
+        if (same.length === 1) return same[0];
