@@ -998,3 +998,713 @@
         if (mobile && nm && byPhoneName.has(mobile + '|' + nm)) return byPhoneName.get(mobile + '|' + nm);
         const same = mobile ? (byPhone.get(mobile) || []) : [];
         if (same.length === 1) return same[0];
+        return addPatient({ id: a.patientId || '', name: a.patientName || a.name, mobile, sex: a.sex, age: a.patientAge, dob: a.patientDob, address: a.patientAddress, history: a.patientNotes || a.patientHistory, createdAt: a.createdAt });
+      };
+      rawAppts.forEach((a, i) => {
+        if (!a || typeof a !== 'object') return;
+        const patient = matchPatient(a); if (!patient) return;
+        const list = v => Array.isArray(v) ? v : [];
+        const meds = list(a.medicines || a.medications || a.prescriptions).map(m => Array.isArray(m) ? [clean(m[0]), clean(m[1]), clean(m[2])] : [clean(m.name || m.medication), clean(m.dose || m.dosage), clean(m.duration || m.quantity)]).filter(m => m[0]);
+        const labs = list(a.labs || a.labTests || a.tests).map(l => Array.isArray(l) ? [clean(l[0]), clean(l[1]), clean(l[2])] : [clean(l.name || l.test), clean(l.state || l.status), clean(l.date)]).filter(l => l[0]);
+        const apptId = clean(a.id || a.apptNum || ('row-' + i));
+        visits.push([stable('local-v', apptId), clean(a.apptNum || a.queueNum), patient[0], clean(a.doctor), clean(a.apptDate || a.visitDate || a.createdAt).slice(0, 10), clean(a.state), clean(a.queueNum), clean(a.apptType || a.type), clean(a.complaint || a.chiefComplaint || a.patientComplaint || a.symptoms), clean(a.patientNotes || a.patientHistory || a.history), clean(a.diagnosis || a.disease), clean(a.assessment || a.clinicalAssessment), clean(a.nextAppointmentDate || a.nextVisitDate || a.nextDate), clean(a.comment || a.notes), meds, labs]);
+      });
+      const byName = new Map(); patients.forEach(row => { const k = clinicNameKey(row[2]); if (k) { const a = byName.get(k) || []; a.push(row); byName.set(k, a); } });
+      patients.forEach(row => { row[13] = []; row[12] = []; });
+      rawRx.forEach(rx => {
+        const matches = byName.get(clinicNameKey(rx && rx.patientName)) || []; if (matches.length !== 1) return;
+        const row = matches[0]; row[13].push({ date: clean(rx.date), doctor: clean(rx.doctor), medication: clean(rx.medication), dosage: clean(rx.dosage), duration: clean(rx.duration), instructions: clean(rx.instructions) });
+      });
+      rawFollowups.forEach(f => {
+        if (!f || typeof f !== 'object') return;
+        const mobile = clinicPhone(f.phone || f.mobile), nm = clinicNameKey(f.patientName || f.name);
+        let row = f.patientId ? (bySourceId.get(String(f.patientId)) || null) : null;
+        if (!row && mobile && nm) row = byPhoneName.get(mobile + '|' + nm) || null;
+        if (!row && mobile) { const same = byPhone.get(mobile) || []; if (same.length === 1) row = same[0]; }
+        if (row) row[12].push({ date: clean(f.visitDate || f.dueDate), dueDate: clean(f.dueDate), doctor: clean(f.doctor), status: clean(f.status) });
+      });
+      return { patients, visits };
+    }
+    function localClinicData(number, q = '') {
+      const snap = buildClinicLocalSnapshot(), q0 = String(q || '').trim(), qd = q0.replace(/\D/g, ''), nq = clinicNameKey(q0);
+      let found = [];
+      if (q0) {
+        if (qd.length >= 9) found = snap.patients.filter(p => [p[3], p[4]].some(x => clinicPhone(x) === clinicPhone(q0)));
+        else if (qd.length >= 4) found = snap.patients.filter(p => String(p[1] || '').replace(/\D/g, '').replace(/^0+/, '') === qd.replace(/^0+/, ''));
+        if (!found.length && nq) { const words = nq.split(' ').filter(x => x.length > 1); if (words.length) found = snap.patients.filter(p => { const name = ' ' + clinicNameKey(p[2]) + ' '; return words.every(w => name.includes(' ' + w + ' ')); }); }
+      }
+      if (!q0) { const n = clinicPhone(number); found = snap.patients.filter(p => [p[3], p[4]].some(x => clinicPhone(x) === n)); }
+      const unique = []; found.forEach(p => { if (!unique.some(x => String(x[0]) === String(p[0]))) unique.push(p); });
+      const result = unique.map(p => {
+        const vs = snap.visits.filter(v => String(v[2]) === String(p[0])).sort((a, b) => String(b[4]).localeCompare(String(a[4]))).slice(0, 8);
+        const phone = clinicPhone(p[3] || p[4]);
+        return {
+          name: p[2] || '', code: p[1] || '', gender: p[6] || '', age: String(p[5] || '').trim(), phone: phone ? '0' + phone.slice(3) : '', address: p[7] || '', dob: p[10] || '', matched_by: q0 ? 'search' : 'phone',
+          history: p[9] || '',
+          rx_history: (p[13] || []).slice(0, 12).map(x => [x.medication, x.dosage, x.duration, x.doctor, x.date, x.instructions].filter(Boolean).join(' · ')).join(' | '),
+          followups: (p[12] || []).slice(0, 10).map(x => [x.date, x.dueDate, x.doctor, x.status].filter(Boolean).join(' · ')).join(' | '),
+          visits: vs.map(v => ({ date: v[4] || '', doctor: v[3] || '', speciality: '', type: v[7] || '', complaint: v[8] || '', assessment: v[11] || '', diagnosis: v[10] || '', diseases: v[10] ? String(v[10]).split(/;\s*/) : [], custom: '', past: v[9] || '', drugs_history: '', allergies: '', next: v[12] || '', meds: (v[14] || []).map(m => ({ name: m[0], dose: m[1], freq: '', dur: m[2] })), labs: (v[15] || []).map(l => ({ test: l[0], state: l[1], result: l[2] })) }))
+        };
+      });
+      return { source: 'localStorage', search: q0, total: result.length, patients: result };
+    }
+    function gatewayPatientFile(number, q = '') {
+      let cfg = {};
+      try { cfg = JSON.parse(localStorage.getItem('bax_wa_gw') || '{}') || {}; } catch { cfg = {}; }
+      const url = String(cfg.url || (location.hostname.endsWith('github.io') ? '' : location.origin)).replace(/\/+$/, ''), gwToken = String(cfg.token || '');
+      if (!url) return Promise.resolve(null);
+      const qs = new URLSearchParams({ number: String(number), q: String(q || '') });
+      const headers = gwToken ? { Authorization: 'Bearer ' + gwToken } : {};
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? window.setTimeout(() => controller.abort(), 8000) : null;
+      return fetch(url + '/api/patient-file?' + qs.toString(), { headers, cache: 'no-store', credentials: 'same-origin', signal: controller ? controller.signal : undefined }).then(async r => {
+        const data = await r.json().catch(() => ({})); if (!r.ok) throw new Error(data.error || 'HTTP ' + r.status); return data;
+      }).finally(() => { if (timer !== null) window.clearTimeout(timer); });
+    }
+    const fmtD = (v) => String(v || '').slice(0, 10);
+    function renderClinic(data) {
+      const box = $('clinic-body'); box.textContent = '';
+      const sum = $('clinic-sum'); sum.textContent = '';
+      const pts = (data && data.patients) || [];
+      if (!pts.length) {
+        box.append(el('div', 'cl-note', data && data.search
+          ? `“${data.search}” lagama helin diiwaanka bukaanka. Hubi magaca ama ID-ga, kadib mar kale raadi.`
+          : 'Xogta bukaanka lagama helin diiwaanka system-ka.'));
+        box.append(searchRow(data && data.search));
+        sum.append(el('span', 'cl-note', 'xog lama helin'));
+        return;
+      }
+
+      const cleanText = v => Array.isArray(v)
+        ? v.filter(x => x != null && String(x).trim()).map(x => String(x).trim()).join(' · ')
+        : (v == null ? '' : String(v).trim());
+      const addField = (parent, label, value, warn = false) => {
+        const txt = cleanText(value); if (!txt) return;
+        const row = el('div', 'cl-sec');
+        row.append(el('div', 'cl-lbl', label));
+        const valueBox = el('div', warn ? 'cl-chips' : 'cl-text');
+        if (warn) valueBox.append(el('span', 'cl-chip warn', txt));
+        else valueBox.textContent = txt;
+        row.append(valueBox); parent.append(row);
+      };
+      const addSection = (parent, title) => {
+        const section = el('section', 'cl-section');
+        section.append(el('div', 'cl-section-title', title));
+        parent.append(section);
+        return section;
+      };
+      const addTable = (parent, headers, rows) => {
+        if (!rows.length) return;
+        const wrap = el('div', 'cl-table-wrap');
+        const table = el('table');
+        const head = el('tr');
+        headers.forEach(h => head.append(el('th', null, h)));
+        table.append(head);
+        rows.forEach(cells => {
+          const tr = el('tr');
+          cells.forEach(v => tr.append(el('td', null, cleanText(v))));
+          table.append(tr);
+        });
+        wrap.append(table); parent.append(wrap);
+      };
+
+      if (pts.length > 1) {
+        box.append(el('div', 'cl-match-warning',
+          `Fiiro gaar ah: ${pts.length} diiwaan ayaa la helay. Ka xaqiiji magaca, telefoonka iyo ID-ga ka hor intaadan xog caafimaad adeegsan.`));
+        sum.append(el('span', 'cl-chip warn', `${pts.length} diiwaan`));
+      } else {
+        const p = pts[0];
+        const firstVisit = Array.isArray(p.visits) ? p.visits[0] : null;
+        const quick = [p.code ? 'ID ' + p.code : '', p.age, p.gender,
+          firstVisit && (firstVisit.diagnosis || firstVisit.disease)].filter(Boolean);
+        quick.slice(0, 4).forEach(v => sum.append(el('span', 'cl-chip', cleanText(v))));
+        const allergy = p.allergies || p.allergy || (firstVisit && firstVisit.allergies);
+        if (allergy) sum.append(el('span', 'cl-chip warn', '⚠ ' + cleanText(allergy)));
+      }
+
+      pts.forEach((p) => {
+        const card = el('section', 'cl-patient');
+        const name = p.name || 'Magac lama hayo';
+        card.append(el('div', 'cl-patient-head'));
+        const head = card.lastChild;
+        head.append(el('div', 'cl-pt', name));
+        const identity = [p.code ? 'ID ' + p.code : '', p.phone ? 'Tel. ' + p.phone : '',
+          p.age ? 'Da\'da ' + p.age : '', p.gender || ''].filter(Boolean);
+        if (identity.length) {
+          const meta = el('div', 'cl-meta');
+          identity.forEach(v => meta.append(el('span', 'cl-chip', v)));
+          head.append(meta);
+        }
+
+        const matchText = {
+          id: 'Waxaa lagu xaqiijiyey ID-ga bukaanka.',
+          phone: 'Waxaa lagu helay lambarka bukaanka; hubi magaca haddii lambarka qoys wadaago.',
+          name: 'Waxaa lagu helay magaca bukaanka.',
+          'name?': 'Magac isu eg ayaa jira; xaqiiji qofka saxda ah.',
+          search: 'Waxaa lagu helay raadinta aad gelisay.',
+          registry: 'Waxaa laga helay diiwaanka bot-ka.',
+          system: 'Waxaa laga helay diiwaanka isbitaalka.'
+        }[p.matched_by];
+        if (matchText) card.append(el('div', 'cl-note', matchText));
+
+        // Show only recorded profile values; never invent or fill missing patient details.
+        addField(card, 'Cinwaan', p.address);
+        addField(card, 'Dhalasho', p.dob || p.dateOfBirth);
+        addField(card, 'Xiriir degdeg', p.emergencyPhone);
+        addField(card, 'Taariikh caafimaad', p.history || p.patientHistory || p.notes);
+        addField(card, 'Xasaasiyad', p.allergies || p.allergy, true);
+
+        const visits = Array.isArray(p.visits) ? p.visits : [];
+        if (visits.length) {
+          visits.forEach((v, vi) => {
+            const latest = vi === 0;
+            const date = fmtD(v.date || v.visitDate || v.createdAt);
+            const doctor = cleanText(v.doctor || v.doctorName);
+            const speciality = cleanText(v.speciality || v.specialty);
+            const title = [date, doctor, speciality].filter(Boolean).join(' · ') || `Booqasho ${vi + 1}`;
+            const visit = latest ? el('section', 'cl-visit cl-current-visit') : el('details', 'cl-visit cl-old');
+            const body = latest ? visit : el('div');
+            if (latest) body.append(el('div', 'cl-head', 'BOOQASHADII UGU DAMBEYSAY · ' + title));
+            else {
+              visit.append(el('summary', null, 'BOOQASHO HORE · ' + title));
+              body.style.display = 'grid'; body.style.gap = '6px'; body.style.paddingTop = '7px';
+              visit.append(body);
+            }
+
+            addField(body, 'Cabashada', v.complaint || v.chiefComplaint || v.symptoms);
+            const dx = Array.isArray(v.diseases) ? v.diseases.slice() : [];
+            const diagnosis = v.diagnosis || v.disease;
+            if (diagnosis && !dx.some(d => String(d).toLowerCase() === String(diagnosis).toLowerCase())) {
+              dx.unshift(...String(diagnosis).split(/;\s*|,\s*/).filter(Boolean));
+            }
+            if (v.custom && !dx.some(d => String(d).toLowerCase() === String(v.custom).toLowerCase())) dx.push(v.custom);
+            if (dx.length) {
+              const row = el('div', 'cl-sec');
+              row.append(el('div', 'cl-lbl', 'Cudur / ogaansho'));
+              const chips = el('div', 'cl-chips');
+              dx.filter(Boolean).forEach(d => chips.append(el('span', 'cl-chip', cleanText(d))));
+              row.append(chips); body.append(row);
+            }
+            addField(body, 'Qiimeynta dhakhtarka', v.assessment || v.clinicalAssessment);
+            addField(body, 'Qoraal', v.diagnosisNotes || v.comment || v.notes);
+            addField(body, 'Taariikh hore', v.past || v.history);
+            addField(body, 'Daawooyin hore', v.drugs_history || v.drugHistory);
+            if (v.allergies) addField(body, 'Xasaasiyad', v.allergies, true);
+
+            const meds = Array.isArray(v.meds) ? v.meds : (Array.isArray(v.medicines) ? v.medicines : []);
+            if (meds.length) {
+              const sec = addSection(body, 'DAAWOOYINKA LOO QORAY');
+              addTable(sec, ['Daawo', 'Qiyaas', 'Inta jeer', 'Muddada'], meds.map(m => Array.isArray(m)
+                ? [m[0], m[1], '', m[2]]
+                : [m.name || m.medication, m.dose || m.dosage, m.freq || m.frequency || m.instructions, m.dur || m.duration || m.qty || m.quantity]));
+            }
+            const labs = Array.isArray(v.labs) ? v.labs : (Array.isArray(v.tests) ? v.tests : []);
+            if (labs.length) {
+              const sec = addSection(body, 'BAARITAANNADA');
+              addTable(sec, ['Baaritaan', 'Xaalad', 'Natiijo'], labs.map(l => Array.isArray(l)
+                ? [l[0], l[1], l[2]]
+                : [l.test || l.name || l.labName, l.state || l.status, l.result || l.results || l.date]));
+            }
+            addField(body, 'Ballanta xigta', v.next || v.nextAppointmentDate || v.nextVisitDate);
+            card.append(visit);
+          });
+        } else {
+          card.append(el('div', 'cl-note', 'Booqasho caafimaad oo hore lama helin.'));
+        }
+
+        // Previous prescriptions and follow-ups stay available but collapsed to keep the chat short.
+        const extras = [];
+        if (p.rx_history) extras.push(['Daawooyinkii hore', p.rx_history]);
+        if (p.followups) extras.push(['La socodka / ballamaha', Array.isArray(p.followups)
+          ? p.followups.map(f => [f.date, f.dueDate, f.doctor, f.status].filter(Boolean).join(' · ')).filter(Boolean).join(' | ')
+          : p.followups]);
+        if (extras.length) {
+          const more = el('details', 'cl-visit cl-old');
+          more.append(el('summary', null, 'FAAHFAAHINTA DHEERAADKA AH'));
+          const body = el('div'); body.style.display = 'grid'; body.style.gap = '6px'; body.style.paddingTop = '7px';
+          extras.forEach(([label, value]) => addField(body, label, value));
+          more.append(body); card.append(more);
+        }
+        box.append(card);
+      });
+      box.append(searchRow(data && data.search));
+    }
+    function searchRow(prev) {
+      const f = el('form', 'cl-search');
+      const inp = el('input', 'form-control'); inp.placeholder = 'Raadi system-ka: ID, lambar ama magac'; inp.value = prev || ''; inp.setAttribute('aria-label', 'Raadi xogta bukaanka ee system-ka');
+      const b = el('button', 'btn btn-secondary', 'Raadi'); b.type = 'submit';
+      f.append(inp, b);
+      f.addEventListener('submit', (e) => { e.preventDefault(); const v = inp.value.trim(); if (v.length >= 4 && selectedNumber) loadClinic(selectedNumber, v); });
+      return f;
+    }
+    async function loadClinic(number, q = '') {
+      const wrap = $('clinic'); if (!number || !token) { wrap.classList.add('hidden'); return; }
+      wrap.classList.remove('hidden');
+      if (!q) wrap.open = false;
+      if (!q && clinicCache[number] && Date.now() - clinicCache[number].at < 300000) { renderClinic(clinicCache[number].data); return; }
+      $('clinic-body').textContent = 'Xogta bukaanka ee system-ka ayaa la soo akhrinayaa…'; $('clinic-sum').textContent = '';
+      try {
+        let data = null;
+        // The gateway's in-memory patient index is the bot's canonical source; the same-origin
+        // hospital Local Storage is a read-only fallback when the gateway is not configured here.
+        try { data = await gatewayPatientFile(number, q); } catch (gatewayError) { /* use the browser's existing hospital records below */ }
+        if (selectedNumber !== number) return;
+        if (!data || !Array.isArray(data.patients) || !data.patients.length) {
+          const local = localClinicData(number, q);
+          if (local.patients.length || !data || !data.patients || !data.patients.length) data = local;
+        }
+        if (!data || !Array.isArray(data.patients)) data = { source: 'system', search: q, patients: [] };
+        if (!q || data.patients.length) clinicCache[number] = { at: Date.now(), data };
+        renderClinic(data);
+        if (q) $('clinic').open = true;
+      } catch (e) {
+        if (selectedNumber === number) {
+          const local = localClinicData(number, q);
+          renderClinic(local);
+          $('clinic').open = !!q;
+        }
+      }
+    }
+
+    let clinicFor = null;
+    let lastThreadSig = '';
+    async function loadThread(forceScroll = false) {
+      const number = selectedNumber;
+      if (!number || !token) return;
+      const requestId = ++threadRequestId;
+      const thread = $('thread'); const sa = $('scroll-area');
+      const wasAtBottom = sa.scrollTop + sa.clientHeight >= sa.scrollHeight - 45;
+      try {
+        let messages = await rpc('dr_thread', { p_token: token, p_number: number });
+        if (requestId !== threadRequestId || selectedNumber !== number) return;
+        if (!Array.isArray(messages)) throw new Error('Fariimaha lama akhrin karin.');
+
+        const patient = knownPatient(number) || {};
+        updateHeader();
+        {
+          const lines = String(patient.relay || '').split('\n').map((x) => x.replace(/^[\s—-]+/, '').trim()).filter(Boolean);
+          const rm = $('relay-message'); rm.textContent = '';
+          lines.forEach((ln) => {
+            const m = ln.match(/^(Xaalad|Codsi)\s*:\s*(.*)$/i);
+            const row = document.createElement('div'); row.className = 'rl-row' + (m ? ' rl-' + m[1].toLowerCase() : '');
+            if (m) { const tag = document.createElement('span'); tag.className = 'rl-tag'; tag.textContent = m[1].toLowerCase() === 'codsi' ? 'Waxa uu rabo' : 'Xaalad'; const tx = document.createElement('span'); tx.className = 'rl-text'; tx.textContent = m[2]; row.append(tag, tx); }
+            else { const tx = document.createElement('span'); tx.className = 'rl-text'; tx.textContent = lines.length > 1 ? '• ' + ln : ln; row.append(tx); }
+            rm.append(row);
+          });
+          rm.classList.toggle('hidden', !patient.relay);
+        }
+        if (clinicFor !== number) { clinicFor = number; loadClinic(number); }
+
+        const chatter = /^\s*(asc|salaan|salaam|wcs|hi|hello|hey|wll|wllo|waryaa|haye|hayee|ok|okay|haa|waa ok|waa hagaag|mahadsanid|thanks|thank you|aamiin|inshaallah)[\s.!?]*$/i;
+        messages = messages.filter((m) => m.dir === 'out' || (m.dir === 'in' && (m.file_url || /^🎤/.test(m.text || '') || ((m.text || '').replace(/\W/g, '').length >= 4 && !chatter.test(m.text || '')))));
+        const sig = number + '|' + messages.map((m) => (m.id || '') + ':' + (m.at || '') + ':' + String(m.text || '').length + ':' + (m.file_url || '')).join(',');
+        if (!forceScroll && sig === lastThreadSig) return;
+        if (!forceScroll && [...thread.querySelectorAll('audio,video')].some((m) => !m.paused && !m.ended)) return;   // never rebuild while a voice note is playing
+        lastThreadSig = sig;
+
+        const fragment = document.createDocumentFragment();
+        if (!messages.length) {
+          fragment.append(el('div', 'empty-state', 'Wadahadalkan wali fariin kuma jirto.'));
+        } else {
+          const patientName = String(patient.name || number);
+          const drName = doctorNames[doctorKey] || 'Dr.';
+          let lastDay = '';
+          messages.forEach((message) => {
+            const when = new Date(message.at);
+            const valid = !Number.isNaN(when.getTime());
+            const day = valid ? dayLabel(when) : '';
+            if (day && day !== lastDay) { fragment.append(el('div', 'o_date_sep', day)); lastDay = day; }
+            const isDr = message.dir === 'out';
+            const row = el('article', 'o_message' + (isDr ? ' dr' : ''));
+            const av = el('span', 'o_avatar', isDr ? 'Dr' : (patientName.trim()[0] || '#'));
+            if (!isDr) av.style.background = colorFor(patientName);
+            const core = el('div', 'o_message_core');
+            const meta = el('div', 'o_message_meta');
+            meta.append(el('span', 'o_author', isDr ? drName : patientName));
+            if (valid) meta.append(el('span', 'o_time', timeLabel(when)));
+            if (isDr && message.sent === false) meta.append(el('span', 'o_pending', '⏳ sugaya dirista'));
+            core.append(meta);
+            if (message.text) core.append(el('div', 'o_message_text', String(message.text)));
+            const media = buildMedia(message);
+            if (media) core.append(media);
+            row.append(av, core);
+            fragment.append(row);
+          });
+        }
+        thread.replaceChildren(fragment);
+        if (forceScroll === 'open' && !$('relay-message').classList.contains('hidden')) sa.scrollTop = 0;   // a patient waiting for the doctor opens on his summary first
+        else if (forceScroll || wasAtBottom) sa.scrollTop = sa.scrollHeight;
+        requestAnimationFrame(updateToBottom);
+      } catch (error) {
+        if (requestId === threadRequestId && !offline) notify(error.message || 'Fariimaha lama soo bandhigi karin.', 'error');
+      }
+    }
+
+    function normalizeNumber(value) {
+      let number = String(value || '').replace(/\D/g, '');
+      if (number.length === 9 && number.startsWith('6')) number = `252${number}`;
+      else if (number.length === 10 && number.startsWith('0')) number = `252${number.slice(1)}`;
+      return /^[0-9]{10,15}$/.test(number) ? number : '';
+    }
+
+    // ---- contact dialog ----
+    let contactEditing = false;
+    function openContactDialog(number = '', name = '') {
+      contactEditing = Boolean(number);
+      $('contact-title').textContent = contactEditing ? 'Magac keydi' : 'Lambar cusub';
+      $('contact-number').value = number; $('contact-number').readOnly = contactEditing;
+      $('contact-name').value = name; $('contact-error').textContent = '';
+      const dialog = $('contact-dialog');
+      if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
+      window.setTimeout(() => $('contact-name').focus(), 50);
+    }
+    function closeContactDialog() { const d = $('contact-dialog'); if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
+    async function saveContact(event) {
+      event.preventDefault();
+      const number = normalizeNumber($('contact-number').value);
+      const name = $('contact-name').value.trim();
+      if (!number) { $('contact-error').textContent = 'Lambar sax ah geli. Tusaale: 0615551234 ama 252615551234.'; return; }
+      setBusy($('contact-save'), true, 'Waa la keydinayaa…', 'Keydi oo fur');
+      try {
+        await rpc('dr_contact_save', { p_token: token, p_number: number, p_name: name });
+        closeContactDialog();
+        selectedNumber = number;
+        await loadPatients();
+        openPatient(number);
+      } catch (error) { $('contact-error').textContent = error.message || 'Lama keydin karin.'; }
+      finally { setBusy($('contact-save'), false, 'Waa la keydinayaa…', 'Keydi oo fur'); }
+    }
+    function editSelectedName() {
+      if (!selectedNumber) return;
+      const patient = knownPatient(selectedNumber) || {};
+      openContactDialog(selectedNumber, patient.saved ? String(patient.name || '') : '');
+    }
+
+    // ---- composer ----
+    // ---------- bot status: 🟢 Bot-ku wuu shaqaynayaa / 🔴 Bot-ku wuu xiran yahay ----------
+    async function checkBot() {
+      if (!token) return;
+      try {
+        const st = await rpc('dr_bot_status', { p_token: token });
+        const el = $('bot-status'); el.classList.remove('hidden');
+        if (st && st.online) {
+          el.classList.remove('off');
+          $('bot-status-text').textContent = 'Bot-ku wuu shaqaynayaa';
+          el.title = 'Bot-ka WhatsApp-ku wuu shaqaynayaa' + (st.version ? ' · ' + st.version : '');
+        } else {
+          el.classList.add('off');
+          const m = st && st.age_min != null ? Number(st.age_min) : null;
+          const ago = m == null ? '' : m < 60 ? m + ' daqiiqo' : Math.round(m / 60) + ' saacadood';
+          $('bot-status-text').textContent = 'Bot-ku wuu xiran yahay' + (ago ? ' · ' + ago : '');
+          el.title = 'Bot-ka WhatsApp-ku ma shaqaynayo. Hubi telefoonka (Termux / internet / koronto).';
+        }
+      } catch (e) { /* network: keep the last state */ }
+    }
+    function startBotStatus() { clearInterval(botTimer); checkBot(); botTimer = setInterval(checkBot, 60000); }
+
+    // ---------- ready-made messages: learned from THIS doctor's own replies (AI-cleaned, no patient details) + ones he saves ----------
+    let templates = [], learning = false;
+    async function loadTemplates(learn) {
+      if (!token) return;
+      try {
+        const d = await rpc('dr_templates', { p_token: token });
+        templates = (d && d.templates) || [];
+        renderQuickReplies();
+        const old = !d.learned_at || (Date.now() - Date.parse(d.learned_at)) > 12 * 3600e3;
+        if (learn !== false && !learning && (old || Number(d.new_replies) >= 3)) {   // learn again from the doctor's newest replies, in the background
+          learning = true;
+          fetch(`${SUPABASE_URL}/functions/v1/dr-templates`, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) })
+            .then((r) => r.json()).then((j) => { learning = false; if (j && j.learned != null) loadTemplates(false); }).catch(() => { learning = false; });
+        }
+      } catch (e) { /* keep the last list */ }
+    }
+    function renderQuickReplies() {
+      const box = $('quick-replies'); box.textContent = '';
+      const lab = document.createElement('span'); lab.className = 'qr-label'; lab.textContent = 'Fariimo diyaarsan'; lab.title = 'Waxaa laga bartay jawaabahaaga hore. Riix mid: sanduuqa ayuu galayaa, wax ka beddel, kadib dir.';
+      box.appendChild(lab);
+      for (const t of templates) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'qr-chip' + (t.source === 'saved' ? ' saved' : ''); b.title = t.text;
+        const tx = document.createElement('span'); tx.textContent = t.text; b.appendChild(tx);
+        const x = document.createElement('span'); x.className = 'qr-x'; x.textContent = '×'; x.title = 'Ka saar'; b.appendChild(x);
+        b.addEventListener('click', async (ev) => {
+          if (ev.target === x) { try { await rpc('dr_template_delete', { p_token: token, p_id: t.id }); templates = templates.filter((y) => y.id !== t.id); renderQuickReplies(); } catch (e) { notify(e.message, 'danger'); } return; }
+          const inp = $('message-input'); const cur = inp.value.trim();
+          inp.value = cur ? cur + (/[.!?]$/.test(cur) ? ' ' : '. ') + t.text : t.text;
+          autoGrow(); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
+        });
+        box.appendChild(b);
+      }
+      const plus = document.createElement('button'); plus.type = 'button'; plus.className = 'qr-chip add'; plus.textContent = '+ Keydi qoraalka';
+      plus.title = 'Qoraalka sanduuqa ku jira u keydi fariin diyaarsan';
+      plus.addEventListener('click', async () => {
+        const v = $('message-input').value.trim();
+        if (!v) { notify('Marka hore qoraalka ku qor sanduuqa, kadib riix "Keydi".'); return; }
+        try { await rpc('dr_template_save', { p_token: token, p_text: v }); notify('Fariinta waa la keydiyay.'); loadTemplates(false); } catch (e) { notify(e.message, 'danger'); }
+      });
+      box.appendChild(plus);
+      box.scrollLeft = 0;
+    }
+    // ↓ button: tells the doctor there is more below (messages under the summary / patient data)
+    function updateToBottom() {
+      const sa = $('scroll-area'), b = $('to-bottom');
+      const below = sa.scrollHeight - sa.scrollTop - sa.clientHeight;
+      const has = !!selectedNumber && $('thread').querySelector('.o_message');
+      if (has && below > 90) {
+        const lim = sa.getBoundingClientRect().bottom - 30;
+        const n = [...$('thread').querySelectorAll('.o_message')].filter((m) => m.getBoundingClientRect().top > lim).length;
+        $('to-bottom-label').textContent = n > 0 ? 'Hoos u eeg · ' + n + (n === 1 ? ' fariin' : ' fariimood') : 'Hoos u eeg';
+        if (b.classList.contains('hidden') && !tbTimer) tbTimer = setTimeout(() => {   // shows only after 5 s, so it never gets in the way while reading the summary
+          tbTimer = null;
+          const sa2 = $('scroll-area');
+          if (sa2.scrollHeight - sa2.scrollTop - sa2.clientHeight > 90 && selectedNumber) { b.classList.remove('hidden'); b.classList.add('pulse'); setTimeout(() => b.classList.remove('pulse'), 4000); }
+        }, 5000);
+      } else { b.classList.add('hidden'); clearTimeout(tbTimer); tbTimer = null; }
+    }
+    let tbTimer = null;
+    $('scroll-area').addEventListener('scroll', () => requestAnimationFrame(updateToBottom), { passive: true });
+    window.addEventListener('resize', () => requestAnimationFrame(updateToBottom));
+    $('to-bottom').addEventListener('click', () => { const sa = $('scroll-area'); sa.scrollTo({ top: sa.scrollHeight, behavior: 'smooth' }); });
+    // opening "Xogta bukaanka": scroll so the whole patient data is in view at once
+    $('clinic').addEventListener('toggle', () => {
+      if (!$('clinic').open) return;
+      setTimeout(() => {
+        const sa = $('scroll-area'), c = $('clinic');
+        const top = sa.scrollTop + (c.getBoundingClientRect().top - sa.getBoundingClientRect().top) - 8;
+        sa.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      }, 60);
+    });
+    // a photo that finishes loading after the scroll keeps the newest message in view
+    document.getElementById('scroll-area').addEventListener('load', (e) => {
+      if (e.target && e.target.tagName === 'IMG') { const sa = $('scroll-area'); if (sa.scrollHeight - sa.scrollTop - sa.clientHeight < e.target.clientHeight + 120) sa.scrollTop = sa.scrollHeight; }
+    }, true);
+    function autoGrow() { const t = $('message-input'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 170) + 'px'; }
+    function clearSelectedFile() {
+      selectedFile = null;
+      $('file-input').value = '';
+      $('file-status').textContent = '';
+      $('file-chip').classList.add('hidden');
+    }
+    function showFile(label) { $('file-status').textContent = label; $('file-chip').classList.remove('hidden'); }
+    function chooseFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (file.size > MAX_FILE_SIZE) { notify('Faylku wuu ka weyn yahay 15MB.', 'error'); event.target.value = ''; return; }
+      selectedFile = file;
+      showFile(`📎 ${file.name}`);
+      event.target.value = '';
+    }
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') { try { mediaRecorder.stop(); } catch { /* already stopped */ } }
+      if (recordingStream) recordingStream.getTracks().forEach((track) => track.stop());
+      recordingStream = null;
+    }
+    async function toggleRecording() {
+      const button = $('record-button');
+      if (mediaRecorder && mediaRecorder.state === 'recording') { mediaRecorder.stop(); return; }
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') { notify('Browser-kan ma taageerayo duubista codka.', 'error'); return; }
+      try {
+        recordingStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const chunks = [];
+        mediaRecorder = new MediaRecorder(recordingStream);
+        mediaRecorder.addEventListener('dataavailable', (event) => { if (event.data && event.data.size) chunks.push(event.data); });
+        mediaRecorder.addEventListener('stop', () => {
+          const type = mediaRecorder?.mimeType || 'audio/webm';
+          const blob = new Blob(chunks, { type });
+          if (blob.size) { selectedFile = new File([blob], 'cod.webm', { type: blob.type || 'audio/webm' }); showFile('🎤 Cod diyaar ah — riix Dir'); }
+          if (recordingStream) recordingStream.getTracks().forEach((track) => track.stop());
+          recordingStream = null; mediaRecorder = null;
+          button.classList.remove('recording'); button.title = 'Duub cod';
+        }, { once: true });
+        mediaRecorder.start();
+        button.classList.add('recording'); button.title = 'Jooji duubista';
+        notify('Duubista waa socotaa — riix mar kale si aad u joojiso.');
+      } catch (error) {
+        stopRecording(); mediaRecorder = null;
+        button.classList.remove('recording');
+        notify(`Makarafoonka lama furi karo: ${error.message || 'Oggolaansho ma jiro.'}`, 'error');
+      }
+    }
+    function randomObjectId() {
+      if (crypto.randomUUID) return crypto.randomUUID().replace(/-/g, '');
+      const bytes = new Uint8Array(16); crypto.getRandomValues(bytes);
+      return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+    }
+    async function uploadFile(file) {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, '_').slice(-60) || 'file';
+      const objectPath = `${randomObjectId()}/${safeName}`;
+      const response = await fetch(`${SUPABASE_URL}/storage/v1/object/dr-files/${objectPath.split('/').map(encodeURIComponent).join('/')}`, {
+        method: 'POST',
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': file.type || 'application/octet-stream' },
+        body: file
+      });
+      if (!response.ok) { const result = await response.json().catch(() => null); throw new Error(result?.message || `Faylka lama gelin (HTTP ${response.status}).`); }
+      return `${SUPABASE_URL}/storage/v1/object/public/dr-files/${objectPath.split('/').map(encodeURIComponent).join('/')}`;
+    }
+    const MEDICINE_LIBRARY_KEY = 'baxnaano_dr_medicine_library_v1';
+    let medicineLibrary = readMedicineLibrary();
+    function readMedicineLibrary() {
+      try {
+        const value = JSON.parse(localStorage.getItem(MEDICINE_LIBRARY_KEY) || '[]');
+        return Array.isArray(value) ? value.filter(x => x && x.name) : [];
+      } catch { return []; }
+    }
+    function writeMedicineLibrary() {
+      try { localStorage.setItem(MEDICINE_LIBRARY_KEY, JSON.stringify(medicineLibrary.slice(0, 300))); return true; }
+      catch { notify('Maktabadda browser-ka boos kuma filna. Ka saar sawirro hore ama isticmaal qalab kale.', 'error'); return false; }
+    }
+    function openMedicineLibrary() {
+      medicineLibrary = readMedicineLibrary();
+      $('medicine-library-error').textContent = '';
+      $('medicine-library-search').value = '';
+      renderMedicineLibrary();
+      const d = $('medicine-library-dialog');
+      if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+    }
+    function closeMedicineLibrary() {
+      const d = $('medicine-library-dialog');
+      if (typeof d.close === 'function') d.close(); else d.removeAttribute('open');
+    }
+    function renderMedicineLibrary() {
+      const list = $('medicine-library-list');
+      list.textContent = '';
+      const q = String($('medicine-library-search').value || '').trim().toLowerCase();
+      const rows = medicineLibrary.filter(x => !q || [x.name, x.detail].join(' ').toLowerCase().includes(q)).slice(0, 80);
+      if (!rows.length) { list.append(el('p', 'sub', medicineLibrary.length ? 'Raadintaada wax natiijo ah ma helin.' : 'Weli daawo laguma keydin maktabaddan.')); return; }
+      rows.forEach(item => {
+        const row = el('div', 'medicine-item');
+        if (item.imageUrl) { const img = el('img'); img.src = item.imageUrl; img.alt = item.name; img.loading = 'lazy'; row.append(img); }
+        else row.append(el('div', 'medicine-item-placeholder', '💊'));
+        const info = el('div', 'medicine-item-info'); info.append(el('strong', '', item.name)); if (item.detail) info.append(el('small', '', item.detail));
+        const actions = el('div', 'medicine-item-actions');
+        if (item.imageUrl) {
+          const attach = el('button', 'btn btn-primary', 'Lifaaq'); attach.type = 'button'; attach.addEventListener('click', () => attachMedicineFromLibrary(item)); actions.append(attach);
+        }
+        if (item.googlePhotosUrl) {
+          const photo = el('button', 'btn btn-secondary', 'Google Photos'); photo.type = 'button'; photo.addEventListener('click', () => window.open(item.googlePhotosUrl, '_blank', 'noopener,noreferrer')); actions.append(photo);
+        }
+        const remove = el('button', 'btn btn-secondary', 'Ka saar'); remove.type = 'button'; remove.addEventListener('click', () => {
+          medicineLibrary = medicineLibrary.filter(x => x.id !== item.id); writeMedicineLibrary(); renderMedicineLibrary();
+        }); actions.append(remove);
+        row.append(info, actions); list.append(row);
+      });
+    }
+    async function saveMedicineLibraryEntry({ name, detail = '', imageUrl = '', googlePhotosUrl = '' }) {
+      const entry = { id: randomObjectId(), name: String(name || '').trim().slice(0, 120), detail: String(detail || '').trim().slice(0, 180), imageUrl: String(imageUrl || ''), googlePhotosUrl: String(googlePhotosUrl || ''), savedAt: Date.now() };
+      if (!entry.name) throw new Error('Magaca daawada geli.');
+      if (!entry.imageUrl && !entry.googlePhotosUrl) throw new Error('Ku dar sawir ama Google Photos link.');
+      medicineLibrary = [entry, ...medicineLibrary.filter(x => !(x.name.toLowerCase() === entry.name.toLowerCase() && x.detail.toLowerCase() === entry.detail.toLowerCase()))].slice(0, 300);
+      if (!writeMedicineLibrary()) throw new Error('Maktabadda lama keydin.');
+      return entry;
+    }
+    async function saveMedicineFromForm() {
+      const button = $('medicine-library-save'); button.disabled = true;
+      $('medicine-library-error').textContent = '';
+      try {
+        const name = $('medicine-name').value.trim();
+        const detail = $('medicine-detail').value.trim();
+        const googlePhotosUrl = $('medicine-google-link').value.trim();
+        if (googlePhotosUrl && !/^https:\/\/(?:photos\.app\.goo\.gl|photos\.google\.com)\//i.test(googlePhotosUrl)) throw new Error('Isticmaal Google Photos share link sax ah.');
+        const file = $('medicine-image').files?.[0];
+        let imageUrl = '';
+        if (file) {
+          if (!file.type.startsWith('image/')) throw new Error('Faylku waa inuu sawir noqdaa.');
+          if (file.size > MAX_FILE_SIZE) throw new Error('Sawirku wuu ka weyn yahay 15MB.');
+          notify('Sawirka daawada ayaa lagu kaydinayaa…'); imageUrl = await uploadFile(file);
+        }
+        await saveMedicineLibraryEntry({ name, detail, imageUrl, googlePhotosUrl });
+        $('medicine-name').value = ''; $('medicine-detail').value = ''; $('medicine-google-link').value = ''; $('medicine-image').value = '';
+        renderMedicineLibrary(); notify('Daawada waxaa lagu keydiyay maktabadda.');
+      } catch (error) { $('medicine-library-error').textContent = error.message || 'Daawada lama keydin.'; }
+      finally { button.disabled = false; }
+    }
+    async function attachMedicineFromLibrary(item) {
+      if (!selectedNumber) { notify('Marka hore fur wada-hadalka bukaanka.', 'warn'); return; }
+      if (!item.imageUrl) {
+        if (item.googlePhotosUrl) window.open(item.googlePhotosUrl, '_blank', 'noopener,noreferrer');
+        notify('Google Photos fur. Sawirka ka soo dejiso, kadibna warqadda lifaaqa ka dooro.', 'warn', 6000); return;
+      }
+      try {
+        const response = await fetch(item.imageUrl);
+        if (!response.ok) throw new Error('Sawirka lama soo qaadi karin.');
+        const blob = await response.blob();
+        const type = blob.type || 'image/jpeg';
+        const ext = type.includes('png') ? 'png' : type.includes('webp') ? 'webp' : 'jpg';
+        selectedFile = new File([blob], `${item.name.replace(/[^a-z0-9_-]+/gi, '_')}.${ext}`, { type });
+        showFile(`💊 ${item.name} — diyaar`); closeMedicineLibrary();
+        notify('Sawirka daawada wuxuu diyaar u yahay in bukaanka loo diro. Riix Dir si aad u xaqiijiso.');
+      } catch (error) {
+        if (item.googlePhotosUrl) window.open(item.googlePhotosUrl, '_blank', 'noopener,noreferrer');
+        notify('Sawirka si toos ah looma lifaaqin. Fur sawirka, soo deji, kadibna warqadda lifaaqa ka dooro.', 'warn', 7000);
+      }
+    }
+    async function savePatientMedicinePhoto(message) {
+      const name = window.prompt('Geli magaca daawada sida baakadka ugu qoran:');
+      if (!name || !name.trim()) return;
+      try {
+        await saveMedicineLibraryEntry({ name: name.trim(), detail: 'Sawir uu bukaan soo diray', imageUrl: String(message.file_url || '') });
+        notify('Sawirka daawada waa lagu keydiyay maktabadda.');
+      } catch (error) { notify(error.message || 'Sawirka lama keydin.', 'error'); }
+    }
+
+    async function sendMessage() {
+      if (!selectedNumber || sending) return;
+      const text = $('message-input').value.trim();
+      const fileToSend = selectedFile;
+      if (!text && !fileToSend) return;
+      sending = true;
+      setBusy($('send-button'), true, 'Diraya…', 'Dir');
+      $('record-button').disabled = true;
+      try {
+        let fileUrl = null, fileMime = null, fileName = null;
+        if (fileToSend) { notify('Faylka ayaa la gelinayaa…'); fileUrl = await uploadFile(fileToSend); fileMime = fileToSend.type || 'application/octet-stream'; fileName = fileToSend.name; }
+        await rpc('dr_send', { p_token: token, p_number: selectedNumber, p_text: text, p_url: fileUrl, p_mime: fileMime, p_name: fileName });
+        $('message-input').value = ''; autoGrow();
+        clearSelectedFile();
+        notify('Fariinta waa la gudbiyay.');
+        loadTemplates();
+        await loadPatients();
+        await loadThread(true);
+      } catch (error) {
+        notify(`Lama diri karin: ${error.message || 'Khalad ayaa dhacay.'}`, 'error');
+      } finally {
+        sending = false;
+        setBusy($('send-button'), false, 'Diraya…', 'Dir');
+        $('record-button').disabled = false;
+      }
+    }
+
+    // ---- wiring ----
+    $('login-form').addEventListener('submit', login);
+    $('logout-button').addEventListener('click', logout);
+    $('brand-home').addEventListener('click', (e) => { e.preventDefault(); goBackToPatients(); });
+    $('menu-chat').addEventListener('click', goBackToPatients);
+    $('crumb-root').addEventListener('click', goBackToPatients);
+    $('add-number-button').addEventListener('click', () => openContactDialog());
+    $('edit-name-button').addEventListener('click', editSelectedName);
+    $('hide-button').addEventListener('click', () => { if (!selectedNumber) return; if (isHiddenNumber(selectedNumber)) unhidePatient(selectedNumber); else hidePatient(selectedNumber); });
+    $('hidden-button').addEventListener('click', toggleHiddenButton);
+    $('contact-form').addEventListener('submit', saveContact);
+    $('contact-cancel').addEventListener('click', closeContactDialog);
+    $('contact-cancel-2').addEventListener('click', closeContactDialog);
+    $('pin-form').addEventListener('submit', submitPin);
+    $('pin-cancel').addEventListener('click', closePinDialog);
+    $('pin-cancel-2').addEventListener('click', closePinDialog);
+    $('back-button').addEventListener('click', goBackToPatients);
+    $('patient-search').addEventListener('input', renderPatientList);
+    $('file-input').addEventListener('change', chooseFile);
+    $('remove-file').addEventListener('click', clearSelectedFile);
+    $('record-button').addEventListener('click', toggleRecording);
+    $('send-button').addEventListener('click', sendMessage);
+    $('medicine-library-open').addEventListener('click', openMedicineLibrary);
+    $('medicine-library-close-x').addEventListener('click', closeMedicineLibrary);
+    $('medicine-library-close').addEventListener('click', closeMedicineLibrary);
+    $('medicine-library-save').addEventListener('click', saveMedicineFromForm);
+    $('medicine-library-search').addEventListener('input', renderMedicineLibrary);
+    $('message-input').addEventListener('input', autoGrow);
+    $('message-input').addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(); } });
+
+    if (token && doctorKey) startApp();
+    else clearSession();
+  </script>
+</body>
+</html>
