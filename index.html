@@ -275,6 +275,16 @@
     .qr-chip.add { border-style: dashed; color: var(--muted); }
     .qr-chip .qr-x { margin-left: 2px; color: var(--muted); font-size: 13px; line-height: 1; }
     .qr-chip .qr-x:hover { color: var(--danger); }
+    /* Drug images (Google) */
+    .drug-strip { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 0 0 8px; scrollbar-width: thin; }
+    .drug-strip.hidden { display: none; }
+    .drug-label { flex: 0 0 auto; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+    .drug-opt { flex: 0 0 auto; position: relative; width: 74px; height: 74px; padding: 0; border: 1px solid var(--line-dark); background: #fff; cursor: pointer; overflow: hidden; }
+    .drug-opt img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .drug-opt:hover { border-color: var(--primary); box-shadow: var(--focus-ring); }
+    .drug-opt .dt { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.55); color: #fff; font-size: 9.5px; text-align: center; text-transform: capitalize; }
+    .drug-opt.loading { opacity: .5; pointer-events: none; }
+    .drug-x { flex: 0 0 auto; }
     /* Composer: .o_composer */
     .o_composer { flex: 0 0 auto; padding: 10px 16px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: #fff; }
     .o_file_chip { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 4px 6px 4px 10px; border: 1px solid var(--line); background: var(--g100); font-size: 12px; max-width: 100%; }
@@ -430,6 +440,7 @@
         </div>
         <div class="o_composer hidden" id="composer">
           <div class="o_file_chip hidden" id="file-chip"><span id="file-status"></span><button class="o_icon_btn" id="remove-file" type="button" aria-label="Faylka ka saar"><svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+          <div class="drug-strip hidden" id="drug-strip" aria-label="Sawirada dawada"></div>
           <div class="quick-replies" id="quick-replies" aria-label="Fariimo diyaarsan"></div>
           <div class="o_composer_box">
             <textarea id="message-input" rows="1" placeholder="Qor fariinta bukaanka…" aria-label="Qoraalka fariinta"></textarea>
@@ -776,6 +787,7 @@
       $('composer').classList.remove('hidden');
       clearSelectedFile();
       $('message-input').value = ''; autoGrow();
+      hideDrugStrip(); drugLast = '';
       $('app').classList.add('chatting');
       updateHeader();
       renderPatientList();
@@ -1235,6 +1247,7 @@
         await rpc('dr_send', { p_token: token, p_number: selectedNumber, p_text: text, p_url: fileUrl, p_mime: fileMime, p_name: fileName });
         $('message-input').value = ''; autoGrow();
         clearSelectedFile();
+        hideDrugStrip(); drugLast = '';
         notify('Fariinta waa la gudbiyay.');
         loadTemplates();
         await loadPatients();
@@ -1247,6 +1260,101 @@
         $('record-button').disabled = false;
       }
     }
+
+    // ---------- Sawirka dawada (Wikimedia Commons: bilaash, API key la'aan) ----------
+    const drugCache = {};
+    let drugTimer = null, drugLast = '', drugReq = 0;
+    const DRUG_SKIP = new Set(['salaan', 'waxaad', 'waxaa', 'maalintii', 'markii', 'kadib', 'hadda', 'fadlan', 'mahadsanid', 'bukaan', 'daawo', 'dawo', 'cabbo', 'qaado', 'subax', 'habeen', 'galab', 'hospital', 'doctor', 'thanks', 'hello', 'please']);
+    const DRUG_TYPES = ['tablet', 'capsule', 'syrup', 'injection', 'cream', 'drops'];
+    const DRUG_BAD = /structure|formula|skeletal|chemical|molecule|3d|ball|stick|logo|diagram|chart|graph|synthesis|map|plant|flower/i;
+
+    function drugCandidate(text) {
+      const line = String(text || '').split('\n').pop();
+      const tokens = line.split(/[\s,;:+\/()]+/).filter(Boolean)
+        .filter((t) => !/^\d+([.,]\d+)?(mg|g|ml|mcg|iu|%)?$/i.test(t));   // ka tuur qiyaasaha (500mg, 2, ...)
+      const last = tokens[tokens.length - 1] || '';
+      return /^[A-Za-z][A-Za-z-]{3,}$/.test(last) && !DRUG_SKIP.has(last.toLowerCase()) ? last.toLowerCase() : '';
+    }
+    function hideDrugStrip() { $('drug-strip').classList.add('hidden'); $('drug-strip').textContent = ''; }
+
+    function scheduleDrugSearch() {
+      clearTimeout(drugTimer);
+      const term = drugCandidate($('message-input').value);
+      if (!term || !token || !selectedNumber) { drugLast = ''; hideDrugStrip(); return; }
+      if (term === drugLast) return;                    // isla ereyga mar dambe ha soo raadin
+      drugTimer = setTimeout(() => searchDrug(term), 900);
+    }
+    async function commonsSearch(query, term) {
+      const u = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|mime&iiurlwidth=600&gsrsearch=' + encodeURIComponent(query);
+      const r = await fetch(u);
+      const d = await r.json();
+      return Object.values((d.query && d.query.pages) || {}).sort((x, y) => x.index - y.index).map((pg) => {
+        const i = pg.imageinfo && pg.imageinfo[0];
+        const title = String(pg.title || '').replace(/^File:/, '').replace(/\.\w+$/, '');
+        if (!i || !/^image\/(jpeg|png)$/.test(i.mime) || DRUG_BAD.test(title) || !title.toLowerCase().includes(term)) return null;
+        const src = i.thumburl || i.url;
+        return { url: src, thumb: src, title: title.slice(0, 80) };
+      }).filter(Boolean);
+    }
+    async function searchDrug(term) {
+      const id = ++drugReq;
+      try {
+        let items = drugCache[term];
+        if (!items) {
+          const queries = [...DRUG_TYPES.map((t) => [t, `${term} ${t}`]), ['other', term]];
+          const res = await Promise.allSettled(queries.map(([, q]) => commonsSearch(q, term)));
+          const seenUrl = new Set(), seenTitle = new Set(), seenType = new Set();
+          items = [];
+          res.forEach((r, k) => {
+            if (r.status !== 'fulfilled') return;
+            const qType = queries[k][0];
+            for (const it of r.value) {
+              const tk = it.title.toLowerCase();
+              if (seenUrl.has(it.url) || seenTitle.has(tk)) continue;
+              const type = qType !== 'other' ? qType : (DRUG_TYPES.find((t) => new RegExp(t, 'i').test(it.title)) || 'other');
+              if (type !== 'other' && seenType.has(type)) continue;     // nooc kasta hal sawir
+              seenUrl.add(it.url); seenTitle.add(tk); seenType.add(type);
+              items.push({ ...it, type });
+              break;
+            }
+          });
+          items = drugCache[term] = items.slice(0, 6);
+        }
+        if (id !== drugReq || drugCandidate($('message-input').value) !== term) return;
+        drugLast = term;
+        renderDrugStrip(term, items);
+      } catch (e) { hideDrugStrip(); }                  // si aamusnaan ah: dhakhtarku waa wadi karaa shaqadiisa
+    }
+    function renderDrugStrip(term, items) {
+      const box = $('drug-strip'); box.textContent = '';
+      if (!items.length) { box.classList.add('hidden'); return; }
+      box.append(el('span', 'drug-label', '💊 ' + term));
+      items.forEach((it) => {
+        const b = el('button', 'drug-opt'); b.type = 'button'; b.title = it.title;
+        const img = document.createElement('img'); img.src = it.thumb; img.alt = it.title; img.loading = 'lazy';
+        img.addEventListener('error', () => b.remove());
+        b.append(img);
+        if (it.type !== 'other') b.append(el('span', 'dt', it.type));
+        b.addEventListener('click', () => pickDrugImage(it, b));
+        box.append(b);
+      });
+      const x = el('button', 'o_icon_btn drug-x', '×'); x.type = 'button'; x.title = 'Xir'; x.addEventListener('click', hideDrugStrip);
+      box.append(x);
+      box.classList.remove('hidden');
+    }
+    async function pickDrugImage(it, btn) {
+      btn.classList.add('loading');
+      try {
+        const r = await fetch(it.url);
+        if (!r.ok) throw new Error('Sawirka lama soo dejin karo.');
+        const blob = await r.blob();
+        const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+        selectedFile = new File([blob], `${drugLast || 'dawo'}.${ext}`, { type: blob.type });
+        showFile(`💊 ${drugLast} — riix Dir`);
+        hideDrugStrip();
+      } catch (e) { btn.classList.remove('loading'); notify(e.message || 'Sawirka lama dooran karo.', 'error'); }
+    }
+    $('message-input').addEventListener('input', scheduleDrugSearch);
 
     // ---- wiring ----
     $('login-form').addEventListener('submit', login);
