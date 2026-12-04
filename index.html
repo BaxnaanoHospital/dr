@@ -919,78 +919,339 @@
       return link;
     }
 
+    // ---------- Xogta bukaanka: local cache + Local Storage (ma wacdo Odoo) ----------
     const clinicCache = {};
-    const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+    const el = (tag, cls, text) => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    };
+
     const fmtD = (v) => String(v || '').slice(0, 10);
+
+    function clinicPick(obj, keys) {
+      for (const key of keys) {
+        const value = obj && obj[key];
+        if (value !== undefined && value !== null && value !== '') return value;
+      }
+      return '';
+    }
+
+    function clinicPhone(value) {
+      let n = String(value || '').replace(/\D/g, '');
+      if (n.startsWith('00')) n = n.slice(2);
+      if (n.startsWith('252')) n = n.slice(3);
+      if (n.startsWith('0')) n = n.slice(1);
+      return n;
+    }
+
+    function clinicArray(value) {
+      if (Array.isArray(value)) return value;
+      return value == null || value === '' ? [] : [value];
+    }
+
+    function clinicVisit(v) {
+      v = v && typeof v === 'object' ? v : {};
+      const medicines = clinicArray(clinicPick(v, ['meds', 'medicines', 'medications', 'prescriptions', 'drugs']));
+      const labs = clinicArray(clinicPick(v, ['labs', 'lab_tests', 'tests', 'investigations']));
+      let diseases = clinicArray(clinicPick(v, ['diseases', 'diagnoses', 'diagnosis', 'disease']));
+
+      diseases = diseases.map((x) => typeof x === 'object'
+        ? String(x.name || x.diagnosis || x.title || '')
+        : String(x)).filter(Boolean);
+
+      return {
+        date: clinicPick(v, ['date', 'visit_date', 'created_at', 'appointment_date']),
+        doctor: clinicPick(v, ['doctor', 'doctor_name', 'physician']),
+        speciality: clinicPick(v, ['speciality', 'specialty', 'department']),
+        complaint: clinicPick(v, ['complaint', 'chief_complaint', 'symptoms', 'reason']),
+        diseases,
+        custom: clinicPick(v, ['custom', 'other_diagnosis']),
+        assessment: clinicPick(v, ['assessment', 'clinical_assessment']),
+        diagnosis: clinicPick(v, ['diagnosis_notes', 'notes']),
+        past: clinicPick(v, ['past', 'past_history', 'medical_history', 'history']),
+        drugs_history: clinicPick(v, ['drugs_history', 'medication_history']),
+        allergies: clinicPick(v, ['allergies', 'allergy']),
+        meds: medicines.map((m) => typeof m === 'object' ? ({
+          name: m.name || m.drug || m.medicine || '',
+          dose: m.dose || m.strength || '',
+          freq: m.freq || m.frequency || m.dosage || '',
+          dur: m.dur || m.duration || ''
+        }) : ({ name: String(m), dose: '', freq: '', dur: '' })),
+        labs: labs.map((l) => typeof l === 'object' ? ({
+          test: l.test || l.name || l.title || '',
+          state: l.state || l.status || '',
+          result: l.result || l.value || '',
+          abnormal: clinicArray(l.abnormal)
+        }) : ({ test: String(l), state: '', result: '', abnormal: [] })),
+        next: clinicPick(v, ['next', 'next_appointment', 'followup', 'follow_up'])
+      };
+    }
+
+    function clinicRecord(obj, matchedBy) {
+      obj = obj && typeof obj === 'object' ? obj : {};
+      const medical = obj.medical || obj.clinical || obj.medical_record || obj.patient_data || {};
+      const rawVisits = clinicPick(obj, ['visits', 'appointments', 'consultations', 'medical_visits', 'clinical_visits', 'visit_history'])
+        || clinicPick(medical, ['visits', 'appointments', 'consultations', 'records']);
+      let visits = clinicArray(rawVisits).map(clinicVisit);
+
+      if (!visits.length) {
+        const clinicalKeys = ['complaint', 'chief_complaint', 'diagnosis', 'diseases', 'meds', 'medications', 'prescriptions', 'labs', 'allergies'];
+        const hasClinicalData = clinicalKeys.some((k) => obj[k] != null || medical[k] != null);
+        if (hasClinicalData) visits = [clinicVisit({ ...obj, ...medical })];
+      }
+
+      return {
+        name: String(clinicPick(obj, ['name', 'patient_name', 'full_name']) || ''),
+        code: String(clinicPick(obj, ['code', 'patient_id', 'hospital_id', 'mrn', 'patient_code', 'id']) || ''),
+        age: clinicPick(obj, ['age']),
+        gender: clinicPick(obj, ['gender', 'sex']),
+        phone: clinicPick(obj, ['phone', 'mobile', 'number', 'whatsapp', 'phone_number', 'mobile_number', 'patient_phone', 'msisdn', 'jid']),
+        matched_by: matchedBy,
+        visits
+      };
+    }
+
+    function readLocalClinic(number, query = '') {
+      const targetPhone = clinicPhone(number);
+      const q = String(query || '').trim().toLowerCase();
+      const qDigits = q.replace(/\D/g, '');
+      const found = [];
+      const seen = new WeakSet();
+      let scanned = 0;
+
+      function walk(value, depth = 0, storageKey = '') {
+        if (!value || typeof value !== 'object' || depth > 9 || seen.has(value)) return;
+        seen.add(value);
+
+        if (Array.isArray(value)) {
+          for (const item of value) walk(item, depth + 1, storageKey);
+          return;
+        }
+
+        scanned++;
+        const phone = clinicPick(value, ['phone', 'mobile', 'number', 'whatsapp', 'phone_number', 'mobile_number', 'patient_phone', 'patientPhone', 'msisdn', 'jid']);
+        const name = String(clinicPick(value, ['name', 'patient_name', 'full_name']) || '');
+        const code = String(clinicPick(value, ['code', 'patient_id', 'hospital_id', 'mrn', 'patient_code', 'id']) || '');
+        const normalizedPhone = clinicPhone(phone);
+        const phoneMatch = Boolean(targetPhone && normalizedPhone && normalizedPhone === targetPhone);
+        const nameMatch = Boolean(q && name && name.toLowerCase().includes(q));
+        const idMatch = Boolean(qDigits && code && code.replace(/\D/g, '') === qDigits);
+        const searchPhoneMatch = Boolean(qDigits && normalizedPhone && normalizedPhone.includes(qDigits));
+
+        if (phoneMatch || nameMatch || idMatch || searchPhoneMatch) {
+          const exactName = knownPatient(number) && knownPatient(number).name;
+          const matchedBy = idMatch ? 'id' : nameMatch ? 'name' : searchPhoneMatch ? 'phone' : 'phone';
+          found.push({
+            raw: value,
+            matchedBy,
+            exactName: Boolean(exactName && name.toLowerCase() === String(exactName).toLowerCase()),
+            identity: code || name || normalizedPhone,
+            storageKey
+          });
+        }
+
+        for (const [key, child] of Object.entries(value)) {
+          if (child && typeof child === 'object') walk(child, depth + 1, storageKey || key);
+        }
+      }
+
+      const cached = knownPatient(number);
+      if (cached) walk(cached, 0, 'dr-patient-cache');
+
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (!key) continue;
+          try {
+            const raw = localStorage.getItem(key);
+            if (!raw || raw.length > 15 * 1024 * 1024) continue;
+            walk(JSON.parse(raw), 0, key);
+          } catch (_) {
+            // Ka bood xog aan JSON ahayn
+          }
+        }
+      } catch (_) {
+        return { patients: [], message: 'Browser-ku ma oggola akhrinta Local Storage-ka.' };
+      }
+
+      const unique = [];
+      const identities = new Set();
+      for (const item of found) {
+        const key = String(item.identity || '').toLowerCase();
+        if (!key || identities.has(key)) continue;
+        identities.add(key);
+        unique.push(item);
+      }
+
+      let selected = unique;
+      if (q) {
+        selected = unique.filter((x) => x.matchedBy === 'id' || x.matchedBy === 'name' || x.matchedBy === 'phone');
+      } else {
+        const exact = unique.filter((x) => x.exactName);
+        if (exact.length) selected = exact;
+        else if (unique.length > 1) {
+          return {
+            patients: [],
+            message: 'Bukaan badan ayaa lambarkan ku diiwaangashan. Ku raadi ID-ga ama magaca saxda ah si aan xogtooda la isugu qasin.'
+          };
+        }
+      }
+
+      return {
+        search: query,
+        patients: selected.map((x) => clinicRecord(x.raw, x.matchedBy)),
+        source: 'local-storage',
+        scanned
+      };
+    }
+
     function renderClinic(data) {
-      const box = $('clinic-body'); box.textContent = '';
-      const sum = $('clinic-sum'); sum.textContent = '';
+      const box = $('clinic-body');
+      const sum = $('clinic-sum');
+      box.textContent = '';
+      sum.textContent = '';
       const pts = (data && data.patients) || [];
-      if (!pts.length) { box.append(el('div', 'cl-note', data && data.search ? `“${data.search}” Odoo lagama helin. Isku day ID, lambar kale ama magaca saddexan.` : 'Lambarka WhatsApp-ka Odoo lagama helin. Ku raadi ID-ga isbitaalka, lambarka ama magaca:')); box.append(searchRow(data && data.search)); sum.append(el('span', 'cl-note', 'raadi')); return; }
+
+      if (!pts.length) {
+        const message = data && data.message
+          ? data.message
+          : data && data.search
+            ? `“${data.search}” lagama helin xogta browser-kan. Hubi ID-ga ama magaca.`
+            : 'Xog caafimaad oo bukaankan ah lagama helin kaydka browser-kan.';
+        box.append(el('div', 'cl-note', message));
+        box.append(searchRow(data && data.search));
+        sum.append(el('span', 'cl-note', 'Xogta system-ka'));
+        return;
+      }
+
       const first = pts[0].visits && pts[0].visits[0];
       if (first) {
-        const dx0 = [...(first.diseases || [])]; if (first.custom && !dx0.some((d) => d.toLowerCase() === String(first.custom).toLowerCase())) dx0.push(first.custom);
-        dx0.slice(0, 2).forEach((d) => sum.append(el('span', 'cl-chip', d)));
-        if (first.allergies) sum.append(el('span', 'cl-chip warn', '⚠ ' + first.allergies));
+        (first.diseases || []).slice(0, 2).forEach((d) => sum.append(el('span', 'cl-chip', d)));
+        if (first.allergies) sum.append(el('span', 'cl-chip warn', '⚠️ ' + first.allergies));
       }
+
       pts.forEach((p) => {
-        box.append(el('div', 'cl-pt', `${p.name}${p.code ? ' · ID ' + p.code : ''}${p.age ? ' · ' + String(p.age).replace(/\s+/g, ' ').trim() : ''}${p.gender ? ' · ' + p.gender : ''}`));
-        const mb = { id: 'Waxaa lagu helay ID-ga lagu sheegay wadahadalka.', phone: 'Waxaa lagu helay lambarka bukaanku sheegay' + (p.phone ? ' (' + p.phone + ')' : '') + '.', name: 'Waxaa lagu helay magaca bukaanku sheegay.', 'name?': 'Magac la mid ah ayaa la helay - hubi inuu yahay qofka saxda ah.', search: 'Natiijada raadintaada.' }[p.matched_by];
-        if (mb) box.append(el('div', 'cl-note', mb));
-        if (!p.visits.length) box.append(el('div', 'cl-note', 'Booqasho la diiwaangeliyay ma jirto.'));
+        box.append(el('div', 'cl-pt', `${p.name || 'Magac lama hayo'}${p.code ? ' · ID ' + p.code : ''}${p.age ? ' · ' + p.age : ''}${p.gender ? ' · ' + p.gender : ''}`));
+        const matchedText = p.matched_by === 'id' ? 'Waxaa lagu helay ID-ga bukaanka.'
+          : p.matched_by === 'name' ? 'Waxaa lagu helay magaca bukaanka.'
+          : 'Waxaa lagu helay lambarka diiwaangashan.';
+        box.append(el('div', 'cl-note', matchedText));
+
+        if (!p.visits.length) box.append(el('div', 'cl-note', 'Booqasho caafimaad oo diiwaangashan lama helin.'));
+
         p.visits.forEach((v, vi) => {
           const old = vi > 0;
           const c = old ? el('details', 'cl-visit cl-old') : el('div', 'cl-visit');
-          const headText = `${fmtD(v.date)} · ${String(v.doctor || '').replace(/\s*\(.*\)\s*$/, '')}${v.speciality ? ' · ' + v.speciality : ''}`;
+          const head = `${fmtD(v.date)} · ${String(v.doctor || '').replace(/\s*\(.*\)\s*$/, '')}${v.speciality ? ' · ' + v.speciality : ''}`;
           const body = old ? el('div') : c;
-          if (old) { c.append(el('summary', null, '📅 ' + headText + (v.diseases && v.diseases[0] ? ' — ' + v.diseases[0] : ''))); c.append(body); body.style.display = 'grid'; body.style.gap = '8px'; body.style.paddingTop = '6px'; }
-          else body.append(el('div', 'cl-head', '📅 ' + headText));
-          const add = (label, text) => { if (!text) return; const g = el('div', 'cl-sec'); g.append(el('div', 'cl-lbl', label), el('div', 'cl-text', text)); body.append(g); };
-          add('Chief complaint', v.complaint);
-          const dx = [...(v.diseases || [])]; if (v.custom && !dx.some((d) => d.toLowerCase() === String(v.custom).toLowerCase())) dx.push(v.custom);
-          if (dx.length) { const g = el('div', 'cl-sec'); g.append(el('div', 'cl-lbl', 'Diagnosis')); const w = el('div', 'cl-chips'); dx.forEach((d) => w.append(el('span', 'cl-chip', d))); g.append(w); body.append(g); }
-          add('Assessment', v.assessment); add('Diagnosis notes', v.diagnosis);
-          add('Past history', v.past); add('Drug history', v.drugs_history);
-          if (v.allergies) { const g = el('div', 'cl-sec'); g.append(el('div', 'cl-lbl', 'Allergies')); const w = el('div', 'cl-chips'); w.append(el('span', 'cl-chip warn', v.allergies)); g.append(w); body.append(g); }
-          if (v.meds && v.meds.length) {
-            const g = el('div'); g.append(el('div', 'cl-lbl', 'Daawooyinka'));
-            const t = el('table'); const h = el('tr'); ['Daawo', 'Qiyaas', 'Marar', 'Muddo'].forEach((x) => h.append(el('th', null, x))); t.append(h);
-            v.meds.forEach((m) => { const r = el('tr'); [String(m.name || '').replace(/^\[[^\]]*\]\s*/, ''), m.dose, m.freq, m.dur].forEach((x) => r.append(el('td', null, x == null ? '' : String(x)))); t.append(r); });
-            g.append(t); body.append(g);
+          if (old) {
+            c.append(el('summary', null, '📅 ' + head));
+            c.append(body);
+            body.style.display = 'grid';
+            body.style.gap = '8px';
+            body.style.paddingTop = '6px';
+          } else {
+            body.append(el('div', 'cl-head', '📅 ' + head));
           }
-          if (v.labs && v.labs.length) {
-            const g = el('div'); g.append(el('div', 'cl-lbl', 'Shabaradda'));
-            v.labs.forEach((l) => { g.append(el('div', 'cl-text', `• ${l.test}${l.state ? ' (' + l.state + ')' : ''}${l.result ? ': ' + l.result : ''}`)); (l.abnormal || []).forEach((a) => { const w = el('div', 'cl-chips'); w.append(el('span', 'cl-chip warn', a)); g.append(w); }); });
+
+          const add = (label, value) => {
+            if (value === '' || value == null) return;
+            const g = el('div', 'cl-sec');
+            g.append(el('div', 'cl-lbl', label));
+            g.append(el('div', 'cl-text', String(value)));
+            body.append(g);
+          };
+
+          add('Cabashada bukaanka', v.complaint);
+          if (v.diseases.length) {
+            const g = el('div', 'cl-sec');
+            g.append(el('div', 'cl-lbl', 'Diagnosis'));
+            const chips = el('div', 'cl-chips');
+            v.diseases.forEach((d) => chips.append(el('span', 'cl-chip', d)));
+            g.append(chips);
             body.append(g);
           }
-          add('Next appointment', fmtD(v.next));
+          add('Qiimeynta dhakhtarka', v.assessment);
+          add('Faahfaahinta ogaanshaha', v.diagnosis);
+          add('Taariikhda caafimaadka', v.past);
+          add('Taariikhda daawooyinka', v.drugs_history);
+
+          if (v.allergies) {
+            const g = el('div', 'cl-sec');
+            g.append(el('div', 'cl-lbl', 'Xasaasiyadda'));
+            g.append(el('div', 'cl-chips', v.allergies));
+            body.append(g);
+          }
+
+          if (v.meds.length) {
+            const g = el('div');
+            g.append(el('div', 'cl-lbl', 'Daawooyinka'));
+            const table = el('table');
+            const header = el('tr');
+            ['Daawo', 'Qiyaas', 'Marar', 'Muddo'].forEach((x) => header.append(el('th', null, x)));
+            table.append(header);
+            v.meds.forEach((m) => {
+              const row = el('tr');
+              [m.name, m.dose, m.freq, m.dur].forEach((x) => row.append(el('td', null, x == null ? '' : String(x))));
+              table.append(row);
+            });
+            g.append(table);
+            body.append(g);
+          }
+
+          if (v.labs.length) {
+            const g = el('div');
+            g.append(el('div', 'cl-lbl', 'Baaritaannada'));
+            v.labs.forEach((l) => {
+              g.append(el('div', 'cl-text', `• ${l.test}${l.state ? ' (' + l.state + ')' : ''}${l.result ? ': ' + l.result : ''}`));
+              l.abnormal.forEach((a) => g.append(el('span', 'cl-chip warn', String(a))));
+            });
+            body.append(g);
+          }
+          add('Ballanta xigta', fmtD(v.next));
           box.append(c);
         });
       });
+
       box.append(searchRow(data && data.search));
     }
-    function searchRow(prev) {
-      const f = el('form', 'cl-search');
-      const inp = el('input', 'form-control'); inp.placeholder = 'Raadi Odoo: ID (0050247), lambar ama magac'; inp.value = prev || ''; inp.setAttribute('aria-label', 'Raadi bukaan Odoo');
-      const b = el('button', 'btn btn-secondary', 'Raadi'); b.type = 'submit';
-      f.append(inp, b);
-      f.addEventListener('submit', (e) => { e.preventDefault(); const v = inp.value.trim(); if (v.length >= 4 && selectedNumber) loadClinic(selectedNumber, v); });
-      return f;
+
+    function searchRow(previous) {
+      const form = el('form', 'cl-search');
+      const input = el('input', 'form-control');
+      input.placeholder = 'Raadi ID-ga isbitaalka, magaca ama telefoonka';
+      input.value = previous || '';
+      input.setAttribute('aria-label', 'Raadi xogta bukaanka');
+      const button = el('button', 'btn btn-secondary', 'Raadi');
+      button.type = 'submit';
+      form.append(input, button);
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const query = input.value.trim();
+        if (query.length >= 2 && selectedNumber) loadClinic(selectedNumber, query);
+      });
+      return form;
     }
-    async function loadClinic(number, q = '') {
-      const wrap = $('clinic'); if (!number || !token) { wrap.classList.add('hidden'); return; }
+
+    function loadClinic(number, query = '') {
+      const wrap = $('clinic');
+      if (!number) { wrap.classList.add('hidden'); return; }
       wrap.classList.remove('hidden');
-      if (!q && clinicCache[number] && Date.now() - clinicCache[number].at < 300000) { renderClinic(clinicCache[number].data); return; }
-      $('clinic-body').textContent = 'Xogta Odoo waa la soo akhrinayaa…'; $('clinic-sum').textContent = '';
-      try {
-        const r = await fetch(`${SUPABASE_URL}/functions/v1/odoo-clinical`, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(q ? { token, number, q } : { token, number }) });
-        const d = await r.json();
-        if (selectedNumber !== number) return;
-        if (!r.ok || d.error) throw new Error(d.error || 'HTTP ' + r.status);
-        if (!q || (d.patients && d.patients.length)) clinicCache[number] = { at: Date.now(), data: d };
-        renderClinic(d);
-        if (q) $('clinic').open = true;
-      } catch (e) { if (selectedNumber === number) $('clinic-body').textContent = 'Xogta Odoo lama helin hadda (' + String(e.message || e) + ').'; }
+      if (!query && clinicCache[number] && Date.now() - clinicCache[number].at < 5000) {
+        renderClinic(clinicCache[number].data);
+        return;
+      }
+      $('clinic-body').textContent = 'Xogta browser-ka waa la baarayaa…';
+      $('clinic-sum').textContent = '';
+      if (selectedNumber !== number) return;
+      const data = readLocalClinic(number, query);
+      if (selectedNumber !== number) return;
+      if (!query) clinicCache[number] = { at: Date.now(), data };
+      renderClinic(data);
+      if (query) wrap.open = true;
     }
 
     let clinicFor = null;
