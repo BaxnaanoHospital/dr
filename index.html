@@ -247,6 +247,10 @@
     .o_message.bot .o_message_text { opacity: .85; font-style: italic; }
     .o_time { font-size: 11px; color: var(--muted); }
     .o_pending { font-size: 11px; color: var(--warning); }
+    .o_message_copy { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; min-height: 23px; border: 1px solid var(--line); border-radius: 3px; background: #fff; color: var(--muted); font: inherit; font-size: 11px; line-height: 1.2; cursor: pointer; }
+    .o_message_copy:hover { border-color: var(--primary); color: var(--primary); background: #f7ffff; }
+    .o_message_copy:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .o_message_copy.copied { border-color: #b9e3e2; color: #087b56; background: #f1fbf7; }
     .o_message_text { margin-top: 1px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); font-size: 13.5px; }
     .o_message img, .o_message video { display: block; max-width: min(100%, 420px); max-height: 330px; height: auto; object-fit: contain; margin-top: 8px; border: 1px solid var(--line); }
     .audio-box { display: grid; gap: 6px; margin-top: 8px; width: min(100%, 360px); }
@@ -851,6 +855,36 @@
     function toggleHiddenButton() { if (pin) lockHidden(true); else openPinDialog(); }
 
     // ---- thread ----
+    async function copyMessageContent(message, button) {
+      const parts = [];
+      if (message && message.text) parts.push(String(message.text));
+      if (message && message.file_url) parts.push(String(message.file_url));
+      const value = parts.join(parts.length > 1 ? '\n' : '').trim();
+      if (!value) { notify('Fariintan wax qoraal ah ama lifaaq ah ma leh.', 'warn'); return; }
+      const oldMarkup = button.innerHTML;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(value);
+        } else {
+          const area = document.createElement('textarea');
+          area.value = value;
+          area.setAttribute('readonly', '');
+          area.style.position = 'fixed';
+          area.style.left = '-9999px';
+          area.style.top = '0';
+          document.body.append(area);
+          area.focus(); area.select();
+          const ok = document.execCommand('copy');
+          area.remove();
+          if (!ok) throw new Error('Copy lama oggolaan browser-ka.');
+        }
+        button.classList.add('copied');
+        button.textContent = '✓ La koobiyeeyay';
+        window.setTimeout(() => { if (button.isConnected) { button.innerHTML = oldMarkup; button.classList.remove('copied'); } }, 1600);
+      } catch (error) {
+        notify('Fariinta lama koobiyeeyn: ' + String(error && error.message || error), 'error');
+      }
+    }
     function dayLabel(date) {
       const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
       const now = new Date(); const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -1018,6 +1052,14 @@
             meta.append(el('span', 'o_author', isBot ? 'Bot (kaaliyaha)' : isDr ? drName : patientName));
             if (valid) meta.append(el('span', 'o_time', timeLabel(when)));
             if (isDr && !isBot && message.sent === false) meta.append(el('span', 'o_pending', '⏳ sugaya dirista'));
+            const copyButton = document.createElement('button');
+            copyButton.type = 'button';
+            copyButton.className = 'o_message_copy';
+            copyButton.title = 'Koobiyee fariintan';
+            copyButton.setAttribute('aria-label', 'Koobiyee fariintan');
+            copyButton.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>Copy</span>';
+            copyButton.addEventListener('click', () => copyMessageContent(message, copyButton));
+            meta.append(copyButton);
             core.append(meta);
             if (message.text) core.append(el('div', 'o_message_text', String(message.text)));
             const media = buildMedia(message);
@@ -1410,9 +1452,23 @@
       return result;
     }
 
+    function knownDrugImages(term) {
+      const normalized = String(term || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (normalized.includes('methypro') || normalized.includes('methylpro')) {
+        // Product page confirms Methylpro-40 by Protech: methylprednisolone sodium succinate 40 mg injection.
+        // This local result is immediate and does not depend on the image-search function returning results.
+        const image = 'https://cdn.shopify.com/s/files/1/0639/2079/9823/files/METHYLPRO40.jpg?v=1791877241&width=600';
+        return [{ url: image, thumb: image, title: 'Methylpro-40 · Protech · Methylprednisolone 40 mg injection', type: 'injection' }];
+      }
+      return [];
+    }
+
     async function searchDrug(term, requestId = ++drugReq) {
       if (requestId !== drugReq) return;
-      showDrugStatus(term, 'Raadinaya sawirrada…');
+      const knownItems = knownDrugImages(term);
+      // Show a known exact product match immediately while remote search continues.
+      if (knownItems.length) renderDrugStrip(term, knownItems, '');
+      else showDrugStatus(term, 'Raadinaya sawirrada…');
       try {
         let items = drugCache[term];
         if (!items) {
@@ -1431,7 +1487,7 @@
               try { commonsItems = await commonsSearch(term, term, true); } catch { /* fallback is optional */ }
             }
           }
-          items = drugCache[term] = uniqueDrugItems(bingItems, commonsItems);
+          items = drugCache[term] = uniqueDrugItems([...knownItems, ...bingItems], commonsItems);
           if (!items.length && bingError) drugCache[term] = [];
         }
         if (requestId !== drugReq || drugCandidate($('message-input').value) !== term) return;
@@ -1440,7 +1496,8 @@
       } catch (error) {
         if (requestId !== drugReq) return;
         drugLast = term;
-        showDrugStatus(term, `Raadintu way fashilantay: ${String(error?.message || error).slice(0, 90)}`, true);
+        if (knownItems.length) renderDrugStrip(term, knownItems, '');
+        else showDrugStatus(term, `Raadintu way fashilantay: ${String(error?.message || error).slice(0, 90)}`, true);
       }
     }
 
@@ -1481,15 +1538,20 @@
     async function pickDrugImage(item, button) {
       button.classList.add('loading');
       try {
-        let blob;
+        let blob, directError;
+        // CDN image URLs may allow browser download directly; if not, use the authenticated Edge Function proxy.
         try {
-          const response = await drugFunctionRequest({ action: 'get', url: item.url, thumb: item.thumb });
-          blob = await response.blob();
-        } catch (proxyError) {
-          // Wikimedia thumbnails may permit direct download; try only as a backup.
-          const response = await fetch(item.thumb || item.url, { cache: 'no-store' });
-          if (!response.ok) throw proxyError;
-          blob = await response.blob();
+          const direct = await fetch(item.thumb || item.url, { mode: 'cors', cache: 'no-store' });
+          if (!direct.ok) throw new Error(`HTTP ${direct.status}`);
+          blob = await direct.blob();
+        } catch (error) { directError = error; }
+        if (!blob || !blob.type.startsWith('image/')) {
+          try {
+            const proxied = await drugFunctionRequest({ action: 'get', url: item.url, thumb: item.thumb });
+            blob = await proxied.blob();
+          } catch (proxyError) {
+            throw new Error(`Sawirka waa muuqday, laakiin lama soo dejin karin. ${String(proxyError?.message || directError?.message || '')}`);
+          }
         }
         if (!blob || !blob.type.startsWith('image/')) throw new Error('Natiijadu ma ahayn sawir sax ah.');
         const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
