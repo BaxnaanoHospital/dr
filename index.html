@@ -1310,7 +1310,10 @@
         if (!names.length || names.length > 3) continue;
         const hasMedicineCue = tokens.some((t) => DRUG_FORM.has(t.toLowerCase()) || /\d+(?:[.,]\d+)?(?:mg|g|ml|mcg|µg|iu|%)?/i.test(t));
         if (!hasMedicineCue && names.length > 2) continue;
-        return names.join(' ').toLowerCase().slice(0, 60);
+        const medicineName = names.join(' ').toLowerCase();
+        const strength = tokens.find((t) => /^\d+(?:[.,]\d+)?(?:mg|g|ml|mcg|µg|iu|%)$/i.test(t));
+        const form = tokens.find((t) => DRUG_FORM.has(t.toLowerCase()));
+        return [medicineName, strength, form].filter(Boolean).join(' ').slice(0, 60);
       }
       return '';
     }
