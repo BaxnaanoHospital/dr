@@ -1048,17 +1048,41 @@
       });
       return { source: 'localStorage', search: q0, total: result.length, patients: result };
     }
-    function gatewayPatientFile(number, q = '') {
-      let cfg = {};
-      try { cfg = JSON.parse(localStorage.getItem('bax_wa_gw') || '{}') || {}; } catch { cfg = {}; }
-      const url = String(cfg.url || (location.hostname.endsWith('github.io') ? '' : location.origin)).replace(/\/+$/, ''), gwToken = String(cfg.token || '');
+    function drGatewayUrl() {
+      let url = '';
+      try { url = String(localStorage.getItem('bax_dr_gateway_url') || '').trim(); } catch {}
+      if (!url) {
+        try {
+          const cfg = JSON.parse(localStorage.getItem('bax_wa_gw') || '{}') || {};
+          url = String(cfg.url || '').trim();
+        } catch {}
+      }
+      if (!url && location.hostname.endsWith('github.io')) {
+        const entered = window.prompt('Geli URL-ka public ee Baxnaano WhatsApp Gateway (Render):', '');
+        if (entered && entered.trim()) {
+          url = entered.trim();
+          try { localStorage.setItem('bax_dr_gateway_url', url); } catch {}
+        }
+      }
+      return String(url || '').trim().replace(/\\/+$/, '');
+    }
+    function gatewayPatientFile(number, q = '', doctorToken = '') {
+      const url = drGatewayUrl();
       if (!url) return Promise.resolve(null);
-      const qs = new URLSearchParams({ number: String(number), q: String(q || '') });
-      const headers = gwToken ? { Authorization: 'Bearer ' + gwToken } : {};
+      if (!/^https:\\/\\//i.test(url)) return Promise.reject(new Error('Gateway URL-ku waa inuu ku bilaabmaa https://'));
+      if (!doctorToken) return Promise.reject(new Error('Fadlan mar kale gal Dr Chat-ka.'));
       const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timer = controller ? window.setTimeout(() => controller.abort(), 8000) : null;
-      return fetch(url + '/api/patient-file?' + qs.toString(), { headers, cache: 'no-store', credentials: 'same-origin', signal: controller ? controller.signal : undefined }).then(async r => {
-        const data = await r.json().catch(() => ({})); if (!r.ok) throw new Error(data.error || 'HTTP ' + r.status); return data;
+      const timer = controller ? window.setTimeout(() => controller.abort(), 10000) : null;
+      return fetch(url + '/api/dr/patient-file', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + doctorToken },
+        body: JSON.stringify({ number: String(number), q: String(q || '') }),
+        cache: 'no-store', credentials: 'omit',
+        signal: controller ? controller.signal : undefined
+      }).then(async r => {
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(data.error || 'HTTP ' + r.status);
+        return data;
       }).finally(() => { if (timer !== null) window.clearTimeout(timer); });
     }
     const fmtD = (v) => String(v || '').slice(0, 10);
@@ -1194,9 +1218,47 @@
             const meds = Array.isArray(v.meds) ? v.meds : (Array.isArray(v.medicines) ? v.medicines : []);
             if (meds.length) {
               const sec = addSection(body, 'DAAWOOYINKA LOO QORAY');
-              addTable(sec, ['Daawo', 'Qiyaas', 'Inta jeer', 'Muddada'], meds.map(m => Array.isArray(m)
-                ? [m[0], m[1], '', m[2]]
-                : [m.name || m.medication, m.dose || m.dosage, m.freq || m.frequency || m.instructions, m.dur || m.duration || m.qty || m.quantity]));
+              const library = (() => {
+                try {
+                  const raw = JSON.parse(localStorage.getItem('baxnaano_dr_medicine_library_v1') || '[]');
+                  return Array.isArray(raw) ? raw.filter(x => x && x.name && x.imageUrl) : [];
+                } catch { return []; }
+              })();
+              const keyName = value => String(value || '').toLowerCase()
+                .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')
+                .replace(/[^a-z0-9]+/g, ' ').trim();
+              const wrap = el('div', 'cl-table-wrap');
+              const table = el('table');
+              const trHead = el('tr');
+              ['Daawo', 'Qiyaas', 'Inta jeer', 'Muddada'].forEach(x => trHead.append(el('th', null, x)));
+              table.append(trHead);
+              meds.forEach(m => {
+                const vals = Array.isArray(m)
+                  ? [m[0], m[1], '', m[2]]
+                  : [m.name || m.medication, m.dose || m.dosage, m.freq || m.frequency || m.instructions, m.dur || m.duration || m.qty || m.quantity];
+                const medName = String(vals[0] || '').replace(/^\\[[^\\]]*\\]\\s*/, '').trim();
+                const medKey = keyName(medName);
+                const match = library.find(x => keyName(x.name) === medKey) ||
+                  library.find(x => medKey && (keyName(x.name).includes(medKey) || medKey.includes(keyName(x.name))));
+                const row = el('tr');
+                const nameCell = el('td');
+                if (match && /^https:\\/\\//i.test(String(match.imageUrl || ''))) {
+                  const img = el('img', 'cl-med-thumb');
+                  img.src = match.imageUrl;
+                  img.alt = medName || match.name;
+                  img.loading = 'lazy';
+                  img.style.cssText = 'width:46px;height:46px;object-fit:contain;vertical-align:middle;margin-right:7px;border:1px solid var(--line);border-radius:5px;background:#fff;';
+                  img.onerror = () => { img.remove(); };
+                  nameCell.append(img);
+                }
+                const label = el('span', null, medName);
+                nameCell.append(label);
+                row.append(nameCell);
+                vals.slice(1).forEach(value => row.append(el('td', null, cleanText(value))));
+                table.append(row);
+              });
+              wrap.append(table);
+              sec.append(wrap);
             }
             const labs = Array.isArray(v.labs) ? v.labs : (Array.isArray(v.tests) ? v.tests : []);
             if (labs.length) {
@@ -1247,7 +1309,7 @@
         let data = null;
         // The gateway's in-memory patient index is the bot's canonical source; the same-origin
         // hospital Local Storage is a read-only fallback when the gateway is not configured here.
-        try { data = await gatewayPatientFile(number, q); } catch (gatewayError) { /* use the browser's existing hospital records below */ }
+        try { data = await gatewayPatientFile(number, q, token); } catch (gatewayError) { /* use the browser's existing hospital records below */ }
         if (selectedNumber !== number) return;
         if (!data || !Array.isArray(data.patients) || !data.patients.length) {
           const local = localClinicData(number, q);
