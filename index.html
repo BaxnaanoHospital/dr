@@ -1064,12 +1064,13 @@
           try { localStorage.setItem('bax_dr_gateway_url', url); } catch {}
         }
       }
-      return String(url || '').trim().replace(/\\/+$/, '');
+      while (url.endsWith('/')) url = url.slice(0, -1);
+      return url;
     }
     function gatewayPatientFile(number, q = '', doctorToken = '') {
       const url = drGatewayUrl();
       if (!url) return Promise.resolve(null);
-      if (!/^https:\\/\\//i.test(url)) return Promise.reject(new Error('Gateway URL-ku waa inuu ku bilaabmaa https://'));
+      if (!url.toLowerCase().startsWith('https://')) return Promise.reject(new Error('Gateway URL-ku waa inuu ku bilaabmaa https://'));
       if (!doctorToken) return Promise.reject(new Error('Fadlan mar kale gal Dr Chat-ka.'));
       const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const timer = controller ? window.setTimeout(() => controller.abort(), 10000) : null;
