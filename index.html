@@ -1255,7 +1255,7 @@
                 } catch { return []; }
               })();
               const keyName = value => String(value || '').toLowerCase()
-                .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
                 .replace(/[^a-z0-9]+/g, ' ').trim();
               const wrap = el('div', 'cl-table-wrap');
               const table = el('table');
@@ -1266,13 +1266,13 @@
                 const vals = Array.isArray(m)
                   ? [m[0], m[1], '', m[2]]
                   : [m.name || m.medication, m.dose || m.dosage, m.freq || m.frequency || m.instructions, m.dur || m.duration || m.qty || m.quantity];
-                const medName = String(vals[0] || '').replace(/^\\[[^\\]]*\\]\\s*/, '').trim();
+                const medName = String(vals[0] || '').replace(/^\[[^\]]*\]\s*/, '').trim();
                 const medKey = keyName(medName);
                 const match = library.find(x => keyName(x.name) === medKey) ||
                   library.find(x => medKey && (keyName(x.name).includes(medKey) || medKey.includes(keyName(x.name))));
                 const row = el('tr');
                 const nameCell = el('td');
-                if (match && /^https:\\/\\//i.test(String(match.imageUrl || ''))) {
+                if (match && /^https:\/\//i.test(String(match.imageUrl || ''))) {
                   const img = el('img', 'cl-med-thumb');
                   img.src = match.imageUrl;
                   img.alt = medName || match.name;
