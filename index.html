@@ -1067,6 +1067,23 @@
       while (url.endsWith('/')) url = url.slice(0, -1);
       return url;
     }
+    function changeDrGatewayUrl() {
+      const current = drGatewayUrl();
+      const entered = window.prompt('Geli URL-ka public ee Baxnaano WhatsApp Gateway (Render):', current);
+      if (entered === null) return;
+      const value = entered.trim().replace(/\\/+$/, '');
+      if (!value) { notify('Gateway URL lama gelin.', 'warn'); return; }
+      let parsed;
+      try { parsed = new URL(value); } catch { notify('URL sax ah geli. Tusaale: https://magaca.onrender.com', 'error'); return; }
+      if (parsed.protocol !== 'https:' || !parsed.hostname || parsed.username || parsed.password || parsed.search || parsed.hash || (parsed.pathname && parsed.pathname !== '/')) {
+        notify('Geli Public HTTPS URL oo keliya, adigoon ku darin path ama token.', 'error');
+        return;
+      }
+      try { localStorage.setItem('bax_dr_gateway_url', parsed.origin); } catch { notify('URL-ka lama kaydin karin browser-ka.', 'error'); return; }
+      Object.keys(clinicCache).forEach(key => delete clinicCache[key]);
+      notify('Gateway URL waa la kaydiyay.');
+      if (selectedNumber) loadClinic(selectedNumber);
+    }
     function gatewayPatientFile(number, q = '', doctorToken = '') {
       const url = drGatewayUrl();
       if (!url) return Promise.resolve(null);
@@ -1082,7 +1099,12 @@
         signal: controller ? controller.signal : undefined
       }).then(async r => {
         const data = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(data.error || 'HTTP ' + r.status);
+        if (!r.ok) {
+          const message = data.error || (r.status === 404
+            ? 'Gateway-ga wali ma hayo adeegga xogta bukaanka. Server-ka Gateway-ga waa in la cusboonaysiiyaa.'
+            : 'Gateway HTTP ' + r.status);
+          throw new Error(message);
+        }
         return data;
       }).finally(() => { if (timer !== null) window.clearTimeout(timer); });
     }
@@ -1090,6 +1112,12 @@
     function renderClinic(data) {
       const box = $('clinic-body'); box.textContent = '';
       const sum = $('clinic-sum'); sum.textContent = '';
+      const gatewayTools = el('div', 'cl-tools');
+      const gatewayButton = el('button', 'btn btn-secondary', 'Beddel Gateway URL');
+      gatewayButton.type = 'button';
+      gatewayButton.addEventListener('click', changeDrGatewayUrl);
+      gatewayTools.append(gatewayButton);
+      box.append(gatewayTools);
       const pts = (data && data.patients) || [];
       if (!pts.length) {
         box.append(el('div', 'cl-note', data && data.search
@@ -1308,15 +1336,21 @@
       $('clinic-body').textContent = 'Xogta bukaanka ee system-ka ayaa la soo akhrinayaa…'; $('clinic-sum').textContent = '';
       try {
         let data = null;
-        // The gateway's in-memory patient index is the bot's canonical source; the same-origin
-        // hospital Local Storage is a read-only fallback when the gateway is not configured here.
-        try { data = await gatewayPatientFile(number, q, token); } catch (gatewayError) { /* use the browser's existing hospital records below */ }
+        let gatewayError = null;
+        // Gateway-ga ayaa ah isha xogta bukaanka ee qalab kasta; Local Storage waa fallback keliya.
+        try { data = await gatewayPatientFile(number, q, token); } catch (error) { gatewayError = error; }
         if (selectedNumber !== number) return;
         if (!data || !Array.isArray(data.patients) || !data.patients.length) {
           const local = localClinicData(number, q);
           if (local.patients.length || !data || !data.patients || !data.patients.length) data = local;
         }
         if (!data || !Array.isArray(data.patients)) data = { source: 'system', search: q, patients: [] };
+        if (!data.patients.length && gatewayError) {
+          const detail = /failed to fetch|network|load failed|aborted/i.test(String(gatewayError.message || gatewayError))
+            ? 'Gateway-ga lama xiriiri karo. Hubi in Render service-ku Live yahay iyo in URL-ka saxda ah la geliyay.'
+            : String(gatewayError.message || gatewayError);
+          notify('Xogta bukaanka Gateway-ga lagama helin: ' + detail, 'error', 8000);
+        }
         if (!q || data.patients.length) clinicCache[number] = { at: Date.now(), data };
         renderClinic(data);
         if (q) $('clinic').open = true;
@@ -1325,6 +1359,7 @@
           const local = localClinicData(number, q);
           renderClinic(local);
           $('clinic').open = !!q;
+          notify('Xogta bukaanka lama soo akhrin karin: ' + (e.message || 'khalad ayaa dhacay.'), 'error', 7000);
         }
       }
     }
