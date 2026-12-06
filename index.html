@@ -1071,7 +1071,8 @@
       const current = drGatewayUrl();
       const entered = window.prompt('Geli URL-ka public ee Baxnaano WhatsApp Gateway (Render):', current);
       if (entered === null) return;
-      const value = entered.trim().replace(/\\/+$/, '');
+      let value = entered.trim();
+      while (value.endsWith('/')) value = value.slice(0, -1);
       if (!value) { notify('Gateway URL lama gelin.', 'warn'); return; }
       let parsed;
       try { parsed = new URL(value); } catch { notify('URL sax ah geli. Tusaale: https://magaca.onrender.com', 'error'); return; }
