@@ -2301,9 +2301,9 @@
       const term = lastLine.length >= 3 ? lastLine : raw.trim();
       if (term.replace(/[^a-z]/gi, '').length < 3 || selectedFile) { box.classList.add('hidden'); box.textContent = ''; return; }
       const lib = readMedicineLibrary().filter((x) => x && x.imageUrl);
-      const hits = lib.map((item) => ({ item, score: medicineSearchScore(term, item) })).filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 4).map((x) => x.item);
+      // Kaliya daawada la qorayo ee maktabadda ku jirta; haddii aysan ku jirin, waxba lama soo saaro (sawir daawo kale ma soo baxo).
       const exact = medicineLibraryMatch(term, lib);
-      if (exact && !hits.includes(exact)) hits.unshift(exact);
+      const hits = exact ? [exact] : [];
       if (!hits.length) { box.classList.add('hidden'); box.textContent = ''; return; }
       box.textContent = '';
       hits.slice(0, 4).forEach((item) => {
