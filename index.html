@@ -393,6 +393,7 @@
       #clinic .cl-sec { grid-template-columns: 1fr; gap: 0; }
     }
   </style>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap">
 </head>
 <body>
   <section id="login-screen" aria-label="Gelitaanka dhakhtarka">
@@ -2074,10 +2075,16 @@
     // Daawooyinkii hore lama raaciyo: kaliya waxa hadda la qoray ayaa warqadda ku jira.
     const RX_DOCTOR = { harith: 'DR. HARITH ABDULKADIR', yaxye: 'DR. YAHYA SHOOLE', sadia: 'DR. SADIO', hersi: 'DR. HERSI', saney: 'DR. SANEY' };
     const RX_LOGO = 'https://tpmsyyhrnciqqcxlfamr.supabase.co/storage/v1/object/public/dr-files/brand/odoo-company-logo.jpg';
+    // sawirrada rasmiga ah ee print-ka isbitaalka (header + footer ee warqadda) — isla kuwa print-ka asalka ah
+    const RX_HEADER = 'https://tpmsyyhrnciqqcxlfamr.supabase.co/storage/v1/object/public/dr-files/a59ff19cdf4ac70371fd1dfbbe2c19cb/rx-header.jpg';
+    const RX_FOOTER = 'https://tpmsyyhrnciqqcxlfamr.supabase.co/storage/v1/object/public/dr-files/3c3aaa7e376092d40626cad0a35879bb/rx-footer.jpg';
+    let rxHead = null, rxFoot = null;
     let rxLogo = null, rxLogoTried = false, rxDrawT = null;
     function rxLoadLogo() {
       if (rxLogoTried) return Promise.resolve(rxLogo); rxLogoTried = true;
-      return new Promise((res) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { rxLogo = im; res(im); }; im.onerror = () => res(null); im.src = RX_LOGO; });
+      const img = (src) => new Promise((res) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+      const font = (document.fonts && document.fonts.load) ? Promise.all(['400 27px Lato', '700 27px Lato'].map((f) => document.fonts.load(f).catch(() => null))) : Promise.resolve();
+      return Promise.all([img(RX_LOGO), img(RX_HEADER), img(RX_FOOTER), font]).then(([l, h, f]) => { rxLogo = l; rxHead = h; rxFoot = f; return l; });
     }
     function rxStamp(d = new Date()) { const z = (n) => String(n).padStart(2, '0'); return `${z(d.getMonth() + 1)}/${z(d.getDate())}/${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`; }
     // daawo kasta waxa dhakhtarku ugu dambeeyay u qoray (form, freq, time, dose, maalmo, qty) waa la xasuustaa -> mar xiga si toos ah ayay isu qorayaan
@@ -2126,12 +2133,11 @@
     function rxQueue() { clearTimeout(rxDrawT); rxDrawT = setTimeout(rxDraw, 120); }
     function rxDraw() {
       const c = $('rx-canvas'), x = c.getContext('2d'), W = c.width, H = c.height, d = rxData();
-      const BLUE = '#1d4f91', GREEN = '#7cc242', INK = '#222', GRAY = '#555', F = 'Arial, Helvetica, sans-serif';
+      const BLUE = '#1d4f91', GREEN = '#7cc242', INK = '#222', GRAY = '#555', F = 'Lato, Arial, Helvetica, sans-serif';
       x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.textBaseline = 'alphabetic';
       // header (logo) — sida warqadda Odoo: astaanta bidix, BAXNAANO / HOSPITAL oo ballaca buuxiya
-      const lh = 290, lw = rxLogo ? lh * (rxLogo.width / rxLogo.height) : 0;
-      if (rxLogo) x.drawImage(rxLogo, 40, 30, lw, lh);
-      rxWord(x, rxLogo ? 70 + lw : 70, 30, BLUE, GREEN, F, W);
+      if (rxHead) x.drawImage(rxHead, 30, 22, W - 60, 300);   // header-ka rasmiga ah, sida print-ka Odoo (ballac buuxa)
+      else { const lh = 290, lw = rxLogo ? lh * (rxLogo.width / rxLogo.height) : 0; if (rxLogo) x.drawImage(rxLogo, 40, 30, lw, lh); rxWord(x, rxLogo ? 70 + lw : 70, 30, BLUE, GREEN, F, W); }
       // patient box — farta sida print-ka isbitaalka (yar oo nadiif ah)
       const FS = 27, LH2 = 52;
       const bx = 95, by = 360, bw = W - 190, DV = bx + bw * 0.46;
@@ -2167,6 +2173,7 @@
       });
       if (!d.meds.length) { x.font = `italic ${FS}px ${F}`; x.fillStyle = '#aaa'; x.fillText('Daawo weli lama qorin', tx + 6, y + 40); }
       // footer — sida warqadda isbitaalka: xariiq jaranjaro + bar "GET IN TOUCH", telefoonnada iyo goobta
+      if (rxFoot) { const fh = W * rxFoot.height / rxFoot.width; x.drawImage(rxFoot, 0, H - fh - 20, W, fh); return; }
       const fy = H - 300;   // top of the stepped line
       x.fillStyle = GREEN; x.beginPath(); x.moveTo(60, fy); x.lineTo(470, fy); x.lineTo(560, fy + 62); x.lineTo(1140, fy + 62); x.lineTo(1170, fy + 88); x.lineTo(535, fy + 88); x.lineTo(450, fy + 30); x.lineTo(60, fy + 30); x.closePath(); x.fill();
       x.fillStyle = BLUE; x.beginPath(); x.moveTo(55, fy + 55); x.lineTo(430, fy + 55); x.lineTo(520, fy + 118); x.lineTo(W - 55, fy + 105); x.lineTo(W - 55, fy + 270); x.lineTo(55, fy + 275); x.closePath(); x.fill();
@@ -2221,7 +2228,7 @@
       $('rx-med-list').replaceChildren(...[...names].slice(0, 400).map((n) => { const o = document.createElement('option'); o.value = n; return o; }));
       $('rx-rows').textContent = ''; const first = rxAddRow();
       $('rx-dialog').showModal(); first.focus();
-      rxDraw(); if (!rxLogo) { await rxLoadLogo(); rxDraw(); }
+      rxDraw(); if (!rxLogoTried) { await rxLoadLogo(); rxDraw(); }
     }
     function rxCheck() {
       const d = rxData();
