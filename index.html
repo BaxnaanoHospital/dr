@@ -2128,45 +2128,44 @@
       const c = $('rx-canvas'), x = c.getContext('2d'), W = c.width, H = c.height, d = rxData();
       const BLUE = '#1d4f91', GREEN = '#7cc242', INK = '#222', GRAY = '#555', F = 'Arial, Helvetica, sans-serif';
       x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.textBaseline = 'alphabetic';
-      // header (logo)
-      if (rxLogo) {
-        const r = rxLogo.width / rxLogo.height;
-        if (r > 2.2) { const w = W - 160, h = Math.min(w / r, 380); x.drawImage(rxLogo, 80, 70, h * r, h); }
-        else { const h = 330; x.drawImage(rxLogo, 70, 70, h * r, h); rxWord(x, 90 + h * r, 70, BLUE, GREEN, F, W); }
-      } else rxWord(x, 80, 70, BLUE, GREEN, F, W);
-      // patient box (cabbirkiisu wuxuu la socdaa xogta)
-      const bx = 110, by = 470, bw = W - 220, DV = bx + bw * 0.55;
-      const lab = (t, X, Y) => { x.font = `bold 40px ${F}`; x.fillStyle = INK; x.fillText(t, X, Y); };
-      const val = (t, X, Y, maxW) => { x.font = `38px ${F}`; x.fillStyle = '#333'; return rxWrap(x, t || '', X, Y, maxW, 50, 2); };
-      const L = bx + 40, LV = bx + 345, R = DV + 40, RV = DV + 290;
-      const y1 = by + 90;
-      lab('Patient Name:', L, y1); const ny = val(d.name, LV, y1, DV - LV - 25);
-      const y2 = Math.max(y1 + 90, ny + 72), y3 = y2 + 78, y4 = y3 + 78;
-      lab('Patient Age:', L, y2); val(d.age, LV, y2, DV - LV - 25);
-      lab('Date:', L, y3); val(d.date, LV, y3, DV - LV - 25);
-      lab('Appointment #:', L, y4); val(d.appt, LV, y4, DV - LV - 25);
+      // header (logo) — sida warqadda Odoo: astaanta bidix, BAXNAANO / HOSPITAL oo ballaca buuxiya
+      const lh = 290, lw = rxLogo ? lh * (rxLogo.width / rxLogo.height) : 0;
+      if (rxLogo) x.drawImage(rxLogo, 40, 30, lw, lh);
+      rxWord(x, rxLogo ? 70 + lw : 70, 30, BLUE, GREEN, F, W);
+      // patient box — farta sida print-ka isbitaalka (yar oo nadiif ah)
+      const FS = 27, LH2 = 52;
+      const bx = 95, by = 360, bw = W - 190, DV = bx + bw * 0.46;
+      const lab = (t, X, Y) => { x.font = `bold ${FS}px ${F}`; x.fillStyle = INK; x.fillText(t, X, Y); };
+      const val = (t, X, Y, maxW) => { x.font = `${FS}px ${F}`; x.fillStyle = '#333'; return rxWrap(x, t || '', X, Y, maxW, 36, 2); };
+      const L = bx + 38, LV = bx + 255, R = DV + 30, RV = DV + 280;
+      const y1 = by + 62;
+      lab('Patient Name:', L, y1); const ny = val(d.name, LV, y1, DV - LV - 20);
+      const y2 = Math.max(y1 + LH2 + 6, ny + LH2), y3 = y2 + LH2 - 6, y4 = y3 + LH2;
+      lab('Patient Age:', L + 10, y2); val(d.age, LV, y2, DV - LV - 20);
+      lab('Date:', L + 18, y3); val(d.date, LV, y3, DV - LV - 20);
+      lab('Appointment #:', L + 18, y4); val(d.appt, LV, y4, DV - LV - 20);
       lab('Patient ID#:', R, y1); val(d.id, RV, y1, bx + bw - RV - 30);
-      lab('Sex:', R, y2); val(d.sex, RV, y2, bx + bw - RV - 30);
+      lab('Sex:', R, y2 + 8); val(d.sex, RV, y2 + 8, bx + bw - RV - 30);
       lab('Doctor:', R, y4); const dy = val(d.doctor, RV, y4, bx + bw - RV - 30);
-      const bh = Math.max(y4, dy) + 55 - by;
-      x.lineWidth = 5; x.strokeStyle = '#3a4a5a'; x.beginPath(); x.roundRect(bx, by, bw, bh, 34); x.stroke();
-      x.strokeStyle = '#333'; x.lineWidth = 4; x.beginPath(); x.moveTo(DV, by + 35); x.lineTo(DV, y2 + 20); x.moveTo(DV, y4 - 50); x.lineTo(DV, Math.max(y4, dy) + 15); x.stroke();
+      const bh = Math.max(y4, dy) + 40 - by;
+      x.lineWidth = 3.5; x.strokeStyle = '#4a5866'; x.beginPath(); x.roundRect(bx, by, bw, bh, 26); x.stroke();
+      x.strokeStyle = '#333'; x.lineWidth = 3; x.beginPath(); x.moveTo(DV, by + 28); x.lineTo(DV, y2 + 18); x.moveTo(DV, y4 - 34); x.lineTo(DV, Math.max(y4, dy) + 12); x.stroke();
       // table
-      const cols = [['Medicine Brand Name', 0], ['Form/Route', 0.28], ['Frequency', 0.415], ['Time to Take', 0.53], ['Dose', 0.67], ['Duration', 0.74], ['Quantity', 0.855]];
-      const tx = 110, tw = W - 220, ty = by + bh + 100;
-      x.strokeStyle = '#444'; x.lineWidth = 4; x.beginPath(); x.moveTo(tx, ty - 20); x.lineTo(tx + tw, ty - 20); x.stroke();
-      x.font = `bold 34px ${F}`; x.fillStyle = INK; cols.forEach(([t, p]) => x.fillText(t, tx + tw * p, ty + 34));
-      x.lineWidth = 4; x.beginPath(); x.moveTo(tx, ty + 60); x.lineTo(tx + tw, ty + 60); x.stroke();
-      let y = ty + 60; x.lineWidth = 2.5;
+      const cols = [['Medicine Brand Name', 0], ['Form/Route', 0.235], ['Frequency', 0.345], ['Time to Take', 0.455], ['Dose', 0.6], ['Duration', 0.7], ['Quantity', 0.875]];
+      const tx = 105, tw = W - 210, ty = by + bh + 45;
+      x.strokeStyle = '#444'; x.lineWidth = 3; x.beginPath(); x.moveTo(tx, ty); x.lineTo(tx + tw, ty); x.stroke();
+      x.font = `bold ${FS}px ${F}`; x.fillStyle = INK; cols.forEach(([t, p]) => x.fillText(t, tx + tw * p, ty + 34));
+      x.lineWidth = 3; x.beginPath(); x.moveTo(tx, ty + 48); x.lineTo(tx + tw, ty + 48); x.stroke();
+      let y = ty + 48; x.lineWidth = 2;
       d.meds.forEach((m) => {
-        x.font = `36px ${F}`; x.fillStyle = '#222';
-        const endY = rxWrap(x, m.name, tx + 4, y + 52, tw * 0.27, 44, 3);
-        const cell = (t, p, w) => { x.font = `36px ${F}`; return rxWrap(x, t, tx + tw * p, y + 52, tw * w, 44, 2); };
-        const e2 = cell(m.form ? '/ ' + m.form : '', 0.28, 0.125); cell(m.freq, 0.435, 0.085); cell(m.time, 0.53, 0.135); cell(m.dose, 0.68, 0.055);
-        cell(m.days ? m.days + '  Days' : '', 0.74, 0.11); cell(m.qty === '' ? '' : (isNaN(Number(m.qty)) ? m.qty : Number(m.qty).toFixed(3)), 0.865, 0.13);
-        y = Math.max(y + 76, endY + 24, e2 + 24); x.strokeStyle = '#777'; x.beginPath(); x.moveTo(tx, y); x.lineTo(tx + tw, y); x.stroke();
+        x.font = `${FS}px ${F}`; x.fillStyle = '#222';
+        const endY = rxWrap(x, m.name, tx + 4, y + 36, tw * 0.225, 34, 3);
+        const cell = (t, p, w, al) => { x.font = `${FS}px ${F}`; return rxWrap(x, t, tx + tw * p, y + 36, tw * w, 34, 2); };
+        const e2 = cell(m.form ? '/ ' + m.form : '', 0.245, 0.1); cell(m.freq, 0.37, 0.08); cell(m.time, 0.47, 0.125); cell(m.dose, 0.615, 0.07);
+        cell(m.days ? m.days + '   Days' : '', 0.715, 0.15); cell(m.qty === '' ? '' : (isNaN(Number(m.qty)) ? m.qty : Number(m.qty).toFixed(3)), 0.89, 0.1);
+        y = Math.max(y + 50, endY + 16, e2 + 16); x.strokeStyle = '#888'; x.beginPath(); x.moveTo(tx, y); x.lineTo(tx + tw, y); x.stroke();
       });
-      if (!d.meds.length) { x.font = `italic 38px ${F}`; x.fillStyle = '#aaa'; x.fillText('Daawo weli lama qorin', tx + 6, y + 60); }
+      if (!d.meds.length) { x.font = `italic ${FS}px ${F}`; x.fillStyle = '#aaa'; x.fillText('Daawo weli lama qorin', tx + 6, y + 40); }
       // footer — sida warqadda isbitaalka: xariiq jaranjaro + bar "GET IN TOUCH", telefoonnada iyo goobta
       const fy = H - 300;   // top of the stepped line
       x.fillStyle = GREEN; x.beginPath(); x.moveTo(60, fy); x.lineTo(470, fy); x.lineTo(560, fy + 62); x.lineTo(1140, fy + 62); x.lineTo(1170, fy + 88); x.lineTo(535, fy + 88); x.lineTo(450, fy + 30); x.lineTo(60, fy + 30); x.closePath(); x.fill();
@@ -2181,9 +2180,14 @@
       x.fillStyle = '#fff'; x.font = `bold 32px ${F}`; x.fillText('Zoobe, Kasoo Horjeedka Hayat Market', 995, cy - 8); x.fillText('Mogadishu-Somalia', 995, cy + 36);
     }
     function rxWord(x, X, Y, BLUE, GREEN, F, W) {
-      x.font = `900 190px ${F}`; const k = Math.min(1, (W - X - 90) / x.measureText('BAXNAANO').width);
-      x.fillStyle = BLUE; x.font = `900 ${Math.floor(190 * k)}px ${F}`; x.fillText('BAXNAANO', X, Y + 40 + 140 * k);
-      x.fillStyle = GREEN; x.font = `bold ${Math.floor(150 * k)}px ${F}`; x.fillText('HOSPITAL', X + 6, Y + 70 + 270 * k);
+      const right = W - 45, span = right - X;
+      const spread = (txt, top, h, color, weight) => {   // qoraalka si siman ugu fidi ballaca (sida astaanta ballaaran ee warqadda)
+        x.fillStyle = color; x.font = `${weight} ${h}px ${F}`;
+        const sx = Math.min(1.9, span / x.measureText(txt).width);
+        x.save(); x.translate(X, top); x.scale(sx, 1); x.fillText(txt, 0, 0); x.restore();
+      };
+      spread('BAXNAANO', Y + 135, 150, BLUE, 900);
+      spread('HOSPITAL', Y + 270, 128, GREEN, 'bold');
     }
     function rxWrap(x, text, X, Y, maxW, lh, maxLines) {
       const words = String(text || '').split(/\s+/).filter(Boolean); let line = '', n = 0, y = Y;
@@ -2231,7 +2235,7 @@
       const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
       document.body.append(f);
       const doc = f.contentDocument;
-      doc.open(); doc.write(`<!doctype html><html><head><title>Rx</title><style>@page{size:A5 portrait;margin:0}html,body{margin:0;padding:0}img{display:block;width:148mm;height:210mm}</style></head><body><img src="${url}"></body></html>`); doc.close();
+      doc.open(); doc.write(`<!doctype html><html><head><title>Rx</title><style>@page{size:A5 portrait;margin:0}html,body{margin:0;padding:0;width:100%;height:100%}img{display:block;width:100%;height:100vh;object-fit:contain}</style></head><body><img src="${url}"></body></html>`); doc.close();
       const img = doc.querySelector('img');
       const go = () => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 60000); };
       if (img.complete) setTimeout(go, 150); else img.onload = () => setTimeout(go, 150);
