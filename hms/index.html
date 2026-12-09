@@ -102,13 +102,24 @@ table.o_lt{width:100%;border-collapse:collapse}
 .o_notify{position:fixed;right:16px;top:58px;z-index:100;display:flex;flex-direction:column;gap:8px}
 .o_notify div{background:#fff;border-left:4px solid var(--teal);box-shadow:0 4px 14px rgba(0,0,0,.18);padding:10px 14px;min-width:240px;max-width:380px}
 .o_notify div.err{border-left-color:var(--red)}
-.login{min-height:100vh;display:grid;place-items:center;background:#f2f2f2}
-.login form{background:#fff;padding:30px 34px;width:min(360px,92vw);box-shadow:0 2px 14px rgba(0,0,0,.1);border-radius:3px}
-.login img{display:block;width:100%;margin:0 auto 18px}
-.login label{display:block;font-weight:700;margin:12px 0 4px}
-.login input{width:100%;padding:8px 10px;border:1px solid #ccc;border-radius:3px}
-.login .btn{width:100%;margin-top:18px;padding:9px}
-.login .err{color:var(--red);margin-top:10px;min-height:18px}
+.o_home_menu_background{min-height:100vh;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2000' height='1128' viewBox='0 0 2000 1128'%3E%3Cpolygon fill-opacity='.03' points='0 1077.844 392.627 778.443 1504.99 1127.745 0 1127.745'/%3E%3Cpolygon fill-opacity='.02' points='392.216 778.443 283.294 0 0 0 0 666.504'/%3E%3Cpolygon fill-opacity='.03' points='1000 0 2000 1009.98 2000 439.94 1749.817 0'/%3E%3C/svg%3E"),linear-gradient(to right bottom,#77717e,#c9a8a9);background-size:cover,cover;background-attachment:fixed;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;font-size:14px;color:#212529}
+.o_login_wrap{padding:48px 15px}
+.o_login_card{max-width:300px;margin:0 auto;background:#fff;box-shadow:0 .125rem .25rem rgba(0,0,0,.075)}
+.o_login_card .cb{padding:20px 16px 16px}
+.o_login_card .lg{text-align:center;padding-bottom:16px;border-bottom:1px solid #dee2e6;margin-bottom:24px}
+.o_login_card .lg img{max-height:120px;max-width:100%;width:auto}
+.o_login_card .fg{margin-bottom:16px}
+.o_login_card label{display:inline-block;font-weight:700;margin-bottom:8px}
+.o_login_card input{display:block;width:100%;height:35px;padding:6px 12px;font-size:14px;color:#495057;border:1px solid #ced4da;border-radius:4px;outline:0;transition:border-color .15s,box-shadow .15s}
+.o_login_card input:focus{border-color:#21fffb;box-shadow:0 0 0 .2rem rgba(0,160,157,.25)}
+.o_login_card input::placeholder{color:#6c757d}
+.o_login_card .bl{display:block;width:100%;height:35px;margin-top:24px;background:#00A09D;border:1px solid #00A09D;color:#fff;border-radius:4px;font-size:14px;cursor:pointer}
+.o_login_card .bl:hover{background:#007a77}
+.o_login_card .lnk{display:flex;justify-content:space-between;margin-top:8px;font-size:11.2px}
+.o_login_card .lnk a{color:#00A09D}
+.o_login_card .ft{text-align:center;border-top:1px solid #dee2e6;margin-top:16px;padding-top:12px;font-size:11.2px}
+.o_login_card .ft a{color:#00A09D}
+.o_login_card .alert{background:#f8d7da;color:#721c24;border:1px solid #f5c6cb;padding:10px 12px;border-radius:4px;margin-top:14px;font-size:13px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:center;z-index:80;padding:12px}
 .modal .box{background:#fff;width:min(560px,96vw);max-height:92vh;overflow:auto;border-radius:3px}
 .modal .mh{padding:14px 18px;border-bottom:1px solid var(--line);font-size:16px;display:flex;justify-content:space-between}
@@ -168,16 +179,25 @@ function go(h) { if (location.hash === '#' + h) route(); else location.hash = h;
 function logoutLocal() { store.del(TK); S.token = null; S.me = null; S.ref = null; }
 async function logout() { try { await rpc('hms_logout', { p_token: S.token }); } catch {} logoutLocal(); location.hash = ''; renderLogin(); }
 
-function renderLogin() {
-  $('#app').innerHTML = `<div class="login"><form id="lf"><img src="${LOGO}" alt="Baxnaano Hospital">
-    <label for="lu">Username</label><input id="lu" autocomplete="username" autocapitalize="off" required>
-    <label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password" required>
-    <button class="btn btn-p" type="submit">Log in</button><div class="err" id="le"></div>
-    <div style="text-align:center;color:#999;font-size:11px;margin-top:8px">Baxnaano Hospital · HMS</div></form></div>`;
+function renderLogin(msg) {
+  document.title = 'Baxnaano HMS';
+  $('#app').innerHTML = `<div class="o_home_menu_background"><div class="o_login_wrap"><div class="o_login_card"><div class="cb">
+    <div class="lg"><img alt="Logo" src="https://tpmsyyhrnciqqcxlfamr.supabase.co/storage/v1/object/public/dr-files/brand/odoo-company-logo.jpg"></div>
+    <form id="lf" autocomplete="on">
+      <div class="fg"><label for="lu">Email</label><input id="lu" placeholder="Email" autocapitalize="off" autocomplete="username" required autofocus></div>
+      <div class="fg"><label for="lp">Password</label><input id="lp" type="password" placeholder="Password" autocomplete="current-password" required></div>
+      <div id="le">${msg ? `<div class="alert">${esc(msg)}</div>` : ''}</div>
+      <button class="bl" type="submit">Log in</button>
+      <div class="lnk"><a id="na">Don't have an account?</a><a id="rp">Reset Password</a></div>
+    </form>
+    <div class="ft"><a>Powered by Baxnaano</a></div></div></div></div></div>`;
+  const show = (m) => { $('#le').innerHTML = `<div class="alert">${esc(m)}</div>`; };
+  $('#na').onclick = () => show('Akoon cusub waxaa sameeya maamulaha nidaamka (Administrator).');
+  $('#rp').onclick = () => show('Password-ka waxaa dib kuu dejin kara maamulaha nidaamka (Administrator).');
   $('#lf').onsubmit = async (e) => {
-    e.preventDefault(); $('#le').textContent = '';
+    e.preventDefault(); $('#le').innerHTML = '';
     try { const r = await rpc('hms_login', { p_user: $('#lu').value, p_pass: $('#lp').value }); S.token = r.token; S.me = r.user; store.set(TK, r.token); if (S.me.must_change) renderChangePw(true); else { location.hash = ''; route(); } }
-    catch (err) { $('#le').textContent = err.message; }
+    catch (err) { show(/khalad/.test(err.message) ? 'Wrong login/password' : err.message); }
   };
   $('#lu').focus();
 }
