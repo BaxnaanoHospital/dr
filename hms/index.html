@@ -229,6 +229,8 @@ table.o_lt{border-collapse:collapse}
 .o_home .o_app_icon i{position:relative;z-index:1;text-shadow:3px 3px 0 rgba(0,0,0,.12)}
 .o_home .o_caption{width:140px;margin:4px 0;font-size:15px;line-height:23px;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.8);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:860px){.o_home .o_apps{width:100%;justify-content:center;margin-top:30px}.o_home .o_app{width:33%}}
+.o_sub{width:100%;border-collapse:collapse;margin-bottom:6px}.o_sub th{font-weight:700;color:#212529;text-align:left;padding:4px 4px;border-bottom:1px solid #dee2e6;font-size:13px}.o_sub td{padding:3px 4px;border-top:1px solid #dee2e6;color:#666}.o_sub tbody tr:nth-child(odd) td{background:#f9f9f9}.o_sub .num{text-align:right}.o_sub tfoot td{font-weight:700;border-top:1px solid #ccc;color:#666}.o_sub tr.o_blank td{height:22px}.o_sub input{width:100%;border:0;border-bottom:1px solid #ccc;background:transparent;outline:0}
+.o_sub .ln-del{color:#999}.o_totals{display:flex;justify-content:flex-end;border-top:1px solid #dee2e6;margin-top:16px;padding-top:12px}.o_totals table td{padding:1px 4px;text-align:right}.o_totals table td:first-child{font-weight:700;color:#212529}
 </style>
 </head>
 <body>
@@ -727,7 +729,218 @@ function printReceipt(a) {
   w.document.close();
 }
 
+// ---------- Cashier: Requests (cashier panel) ----------
+const RQ_STATES = { draft: 'Draft', processed: 'Processed', cancel: 'Cancel' };
+const PAYT = { cash: 'Cash', credit: 'Credit', expense: 'Expense', free: 'Free' };
+const PANELS = [['os', 'Other Service'], ['imaging', 'Imaging'], ['lab', 'Lab'], ['op', 'Other Procedure'], ['bt', 'Blood Transfusion'], ['surgery', 'Surgery'], ['ws', 'Ward Service'], ['health_checkup', 'Packages']];
+const RL = { q: '', today: true, off: 0, lim: 80, total: 0, rows: [] };
+let SVC = null;
+const money = (n) => Number(n || 0).toFixed(2);
+async function reqList(app, menu) {
+  page(app, menu, `<div class="row1"><div class="bc">Cashier</div><div class="search o_facets">${RL.today ? '<span class="facet"><i class="bi bi-funnel-fill"></i> Today Request <a id="fx">×</a></span>' : ''}<input id="q" placeholder="Search..." value="${esc(RL.q)}"><i class="bi bi-search" style="color:#666"></i></div></div>
+    <div class="row2"><div class="o_btns"><button class="btn btn-p" id="new">Create</button><button class="btn btn-s">Import</button></div><div class="o_right"><span class="o_filt"><a id="ft"><i class="bi bi-funnel-fill"></i>Filters <i class="bi bi-caret-down-fill" style="font-size:8px"></i></a><a><i class="bi bi-list-ul"></i>Group By <i class="bi bi-caret-down-fill" style="font-size:8px"></i></a><a><i class="bi bi-star-fill"></i>Favorites <i class="bi bi-caret-down-fill" style="font-size:8px"></i></a></span><div class="pager"><span id="pg"></span><button id="pv"><i class="bi bi-chevron-left"></i></button><button id="nx"><i class="bi bi-chevron-right"></i></button></div></div></div>`,
+    `<div class="o_list"><table class="o_lt o_appt"><thead><tr><th><input type="checkbox" disabled></th><th>Ref#</th><th>Date</th><th>Patient</th><th>Patient ID</th><th class="hide-m">Mobile</th><th>Doctor</th><th class="hide-m">Department</th><th class="num">Subtotal</th><th class="num">Total Discount</th><th class="num">Total Amount</th><th class="hide-m">Payment Type</th><th>State</th></tr></thead><tbody id="tb"><tr><td colspan="13" class="o_empty">Loading…</td></tr></tbody></table></div>`);
+  const load = async () => {
+    try {
+      const r = await call('hms_req_search', { p: { q: RL.q, today: RL.today, limit: RL.lim, offset: RL.off } });
+      RL.total = r.total; RL.rows = r.rows;
+      $('#pg').textContent = r.total ? `${RL.off + 1}-${Math.min(RL.off + RL.lim, r.total)} / ${r.total}` : '0';
+      $('#tb').innerHTML = r.rows.length ? r.rows.map((x) => `<tr data-id="${x.id}"><td><input type="checkbox" onclick="event.stopPropagation()"></td><td>${esc(x.number)}</td><td>${fmtDate(x.date)}</td><td class="ell-l">${esc(x.patient)}</td><td>${esc(x.patient_code)}</td><td class="hide-m">${esc(x.mobile || '')}</td><td class="ell">${esc(x.doctor || '')}${x.department ? ' (' + esc(x.department) + ')' : ''}</td><td class="hide-m">${esc(x.department || '')}</td><td class="num">${money(x.subtotal)}</td><td class="num">${money(x.total_discount)}</td><td class="num">${money(x.state === 'processed' ? x.total_billed : x.subtotal)}</td><td class="hide-m">${PAYT[x.payment_type] || ''}</td><td>${RQ_STATES[x.state]}</td></tr>`).join('')
+        : `<tr><td colspan="13"><div class="o_empty"><b>${RL.today ? 'Maanta codsi weli ma jiro' : 'Codsi lama helin'}</b>Riix CREATE si aad u sameyso codsi cusub.</div></td></tr>`;
+      document.querySelectorAll('#tb tr[data-id]').forEach((tr) => { tr.onclick = () => go('cashier/requests/' + tr.dataset.id); });
+    } catch (e) { notify(e.message, true); }
+  };
+  let t; $('#q').oninput = () => { clearTimeout(t); t = setTimeout(() => { RL.q = $('#q').value.trim(); RL.off = 0; load(); }, 300); };
+  if ($('#fx')) $('#fx').onclick = () => { RL.today = false; RL.off = 0; reqList(app, menu); };
+  $('#ft').onclick = () => { RL.today = !RL.today; RL.off = 0; reqList(app, menu); };
+  $('#pv').onclick = () => { if (RL.off > 0) { RL.off = Math.max(0, RL.off - RL.lim); load(); } };
+  $('#nx').onclick = () => { if (RL.off + RL.lim < RL.total) { RL.off += RL.lim; load(); } };
+  $('#new').onclick = () => go('cashier/requests/new');
+  load();
+}
+async function reqForm(app, menu, id) {
+  await ensureRef(); if (!SVC) SVC = await call('hms_services').catch(() => []);
+  const isNew = id === 'new';
+  let r = { state: 'draft', branch: 'HQ', date: new Date().toISOString().slice(0, 10), lines: [], subtotal: 0, total_discount: 0, total_billed: 0, refund_amount: 0 };
+  if (!isNew) { try { r = await call('hms_req_get', { p_id: Number(id) }); } catch (e) { notify(e.message, true); return go('cashier/requests'); } }
+  let edit = isNew;
+  let lines = (r.lines || []).map((l) => Object.assign({}, l));
+  const docs = (S.ref.doctors || []).filter((d) => d.active);
+  const draw = () => {
+    const draft = r.state === 'draft';
+    const btns = draft ? [['print_req', 'Print Request'], ['pay', 'Payment'], ['cancel', 'Cancel'], ['free', 'Free']] : r.state === 'processed' ? [['print_req', 'Print Request'], ['print', 'Print Receipt'], ['refund', 'Refund Request']] : [];
+    const sub = lines.reduce((s2, l) => s2 + Number(l.unit_price) * Number(l.qty || 1), 0);
+    const disc = lines.reduce((s2, l) => s2 + Number(l.discount || 0), 0);
+    const billed = r.state === 'processed' ? lines.reduce((s2, l) => s2 + Number(l.billed || 0), 0) : 0;
+    const paid = r.payment_type === 'cash' ? billed : 0;
+    const sexTxt = r.sex === 'male' ? 'Male' : r.sex === 'female' ? 'Female' : '';
+    const section = ([pk, title]) => {
+      const ls = lines.map((l, i) => Object.assign({ i }, l)).filter((l) => l.panel === pk);
+      if (!edit && pk === 'bt' && !ls.length) return `<div class="o_group_t">${title}</div><div class="o_group_t" style="font-size:16px">Add Request Line</div>${fld('Blood Product', '', { lite: true })}`;
+      const op = pk === 'op';
+      const cols = op ? ['HMS Master', 'Doctor Instructions', 'Quantity', 'Unit Price', 'Total Price', 'Discount Amount'] : pk === 'lab' ? ['Procedure', 'Availability', 'Doctor Instructions', 'Unit Price', 'Discount Amount', 'State'] : pk === 'imaging' ? ['Procedure', 'Doctor Instructions', 'Unit Price', 'Discount Amount', 'State'] : ['Procedure', 'Unit Price', 'Discount Amount', 'State'];
+      const row = (l) => { const c = []; c.push(esc(l.name)); if (pk === 'lab') c.push(l.na ? 'Not Available' : 'Available'); if (pk === 'lab' || pk === 'imaging' || op) c.push(edit ? `<input class="ln-ins" data-i="${l.i}" value="${esc(l.instructions || '')}">` : esc(l.instructions || ''));
+        if (op) c.push(edit ? `<input class="ln-qty" data-i="${l.i}" type="number" min="1" value="${l.qty || 1}" style="width:60px">` : l.qty || 1);
+        c.push(money(l.unit_price)); if (op) c.push(money(l.unit_price * (l.qty || 1))); c.push(money(l.discount)); if (!op) c.push(RQ_STATES[l.state] || 'Draft');
+        return `<tr>${c.map((x, k) => `<td class="${k >= c.length - 3 && k < c.length - (op ? 0 : 1) ? 'num' : ''}">${x}</td>`).join('')}${edit ? `<td style="width:24px"><a class="ln-del" data-i="${l.i}" title="Delete"><i class="bi bi-trash"></i></a></td>` : ''}</tr>`; };
+      const s1 = ls.reduce((a, l) => a + Number(l.unit_price) * (l.qty || 1), 0), d1 = ls.reduce((a, l) => a + Number(l.discount || 0), 0);
+      return `<div class="o_group_t">${title}</div>${pk === 'lab' ? `<div style="margin:4px 0 10px">${fld('Priority', edit ? `<select id="f_prio"><option></option>${['DAILY', 'INTERVAL', 'ROUTINE AM Collections', 'ROUTINE', 'TIMED STUDIES', 'Emergency Department STAT', 'STAT'].map((x) => `<option ${r.priority === x ? 'selected' : ''}>${x}</option>`).join('')}</select>` : esc(r.priority || ''))}</div>` : ''}
+        <table class="o_sub"><thead><tr>${cols.map((c, k) => `<th class="${/Price|Discount|Quantity/.test(c) ? 'num' : ''}">${c}</th>`).join('')}${edit ? '<th></th>' : ''}</tr></thead><tbody>${ls.map(row).join('')}
+        ${edit ? `<tr><td colspan="${cols.length + 1}"><div class="o_pick"><input class="ln-add" data-p="${pk}" placeholder="Add a line" autocomplete="off"><div class="o_pick_dd hidden"></div></div></td></tr>` : ls.length ? '' : '<tr class="o_blank"><td colspan="9"></td></tr><tr class="o_blank"><td colspan="9"></td></tr>'}</tbody>
+        <tfoot><tr>${cols.map((c, k) => `<td class="num">${c === 'Unit Price' && !op ? money(s1) : c === 'Total Price' ? money(s1) : c === 'Discount Amount' ? money(d1) : ''}</td>`).join('')}${edit ? '<td></td>' : ''}</tr></tfoot></table>`;
+    };
+    page(app, menu, `<div class="row1"><div class="bc"><a href="#cashier/requests">Cashier</a> / ${isNew ? 'New' : esc(r.number)}</div></div>
+      <div class="row2"><div class="o_btns">${edit ? '<button class="btn btn-p" id="sv">Save</button><button class="btn btn-s" id="dc">Discard</button>' : (draft ? '<button class="btn btn-p" id="ed">Edit</button>' : '') + '<button class="btn btn-s" id="cr">Create</button>'}</div><div class="o_right">${!edit ? '<span class="o_filt"><a>Action <i class="bi bi-caret-down-fill" style="font-size:8px"></i></a></span>' : ''}${!isNew ? `<div class="pager"><span id="pp"></span><button id="pv"><i class="bi bi-chevron-left"></i></button><button id="nx"><i class="bi bi-chevron-right"></i></button></div>` : ''}</div></div>`,
+      `<div class="o_form_wrap"><div class="o_form_main"><div class="o_statusbar">${(edit ? [] : btns).map(([k, n]) => `<button class="btn" data-act="${k}">${n}</button>`).join('')}<div class="o_status">${['draft', 'processed', 'cancel'].map((s2) => `<span class="${s2 === r.state ? 'on' : ''}">${RQ_STATES[s2]}</span>`).join('')}</div></div>
+       <div style="padding:0 16px 16px"><div class="o_sheet">
+        <div class="o_big" style="font-size:26px;margin-bottom:10px">${isNew ? 'New' : esc(r.number)}</div>
+        <div class="o_groups"><div><div class="o_group_t">Patient Information</div>
+          ${fld('Patient', edit ? `<div class="o_pick"><input id="f_pat" autocomplete="off" value="${esc(r.patient || '')}" placeholder="Name, ID# ama mobile"><div class="o_pick_dd hidden" id="pdd"></div></div>` : `<a href="#registration/patients/${r.patient_id}">${esc(r.patient)}</a>`)}
+          ${fld('ID#', `<span id="v_code">${esc(r.patient_code || '')}</span>`)}${fld('Sex', `<span id="v_sex">${sexTxt}</span>`)}${fld('Patient Age', `<span id="v_age">${esc(r.patient_id ? ageOf(r.birth_date, r.age_text) : '')}</span>`)}${fld('Mobile', `<span id="v_mob">${esc(r.mobile || '')}</span>`)}
+        </div><div><div class="o_group_t">Information</div>
+          ${fld('Branch', esc(r.branch))}
+          ${fld('Doctor', edit ? `<select id="f_doc"><option value=""></option>${docs.map((d) => `<option value="${d.id}" data-dep="${d.department_id || ''}" ${String(r.doctor_id) === String(d.id) ? 'selected' : ''}>${esc(d.name)}${d.department ? ' (' + esc(d.department) + ')' : ''}</option>`).join('')}</select>` : (r.doctor ? `<a>${esc(r.doctor)}${r.department ? ' (' + esc(r.department) + ')' : ''}</a>` : ''))}
+          ${fld('Speciality', r.department ? `<a>${esc(r.department)}</a>` : '')}${fld('Inpatient', '', { lite: true })}
+          <div class="o_group_t">Panel Info</div>${fld('Date', fmtDate(r.date))}
+          ${r.state !== 'draft' ? fld('Payment Type', PAYT[r.payment_type] || '') : ''}${r.remark ? fld('Remark', esc(r.remark)) : ''}
+        </div></div>
+        <div class="o_tabs"><a class="on">Request</a></div>
+        <div class="o_tabp">${PANELS.map(section).join('')}
+          <div class="o_totals"><table>${[['Total Amount', sub], ['Total billed', billed], ['Total Discount', disc], ['Cash Paid', paid], ['Refund Amount', r.refund_amount], ['Balance Amount', r.state === 'processed' ? 0 : r.state === 'draft' ? sub : 0]].map(([k, v]) => `<tr><td>${k}:</td><td>${money(v)}</td></tr>`).join('')}</table></div>
+        </div>
+      </div></div></div><div class="o_chatter" id="chat"><div class="ct"><span>Send message</span><span>Log note</span></div><div class="o_day">${isNew ? 'Creating a new record...' : 'Loading…'}</div></div></div>`);
+    document.querySelectorAll('.o_statusbar [data-act]').forEach((b) => { b.onclick = () => act(b.dataset.act); });
+    if (edit) bindEdit(); else { if ($('#ed')) $('#ed').onclick = () => { edit = true; draw(); }; $('#cr').onclick = () => go('cashier/requests/new'); }
+    if (!isNew) {
+      const i = RL.rows.findIndex((x) => String(x.id) === String(r.id));
+      if (i >= 0) { $('#pp').textContent = `${RL.off + i + 1} / ${RL.total}`; $('#pv').onclick = () => { if (i > 0) go('cashier/requests/' + RL.rows[i - 1].id); }; $('#nx').onclick = () => { if (i < RL.rows.length - 1) go('cashier/requests/' + RL.rows[i + 1].id); }; }
+      else $('#pv').style.visibility = $('#nx').style.visibility = 'hidden';
+      genericChatter('request', r.id, { req_create: 'Cashier Panel created', req_save: 'Record updated' });
+    }
+  };
+  const bindEdit = () => {
+    bindPatientPick($('#f_pat'), $('#pdd'), (p) => { r.patient_id = p.id; r.patient = p.name; $('#v_code').textContent = p.code; $('#v_sex').textContent = p.sex === 'male' ? 'Male' : p.sex === 'female' ? 'Female' : ''; $('#v_mob').textContent = p.mobile || ''; $('#v_age').textContent = ageOf(p.birth_date, p.age_text); }, () => { r.patient_id = null; });
+    const sync = () => { document.querySelectorAll('.ln-ins').forEach((el) => { lines[el.dataset.i].instructions = el.value; }); document.querySelectorAll('.ln-qty').forEach((el) => { lines[el.dataset.i].qty = Math.max(1, Number(el.value || 1)); }); r.priority = $('#f_prio') ? $('#f_prio').value : r.priority; r.doctor_id = $('#f_doc').value; };
+    document.querySelectorAll('.ln-del').forEach((a) => { a.onclick = () => { sync(); lines.splice(Number(a.dataset.i), 1); draw(); }; });
+    document.querySelectorAll('.ln-qty').forEach((el) => { el.onchange = () => { sync(); draw(); }; });
+    document.querySelectorAll('.ln-add').forEach((inpEl) => {
+      const dd = inpEl.nextElementSibling;
+      inpEl.onfocus = inpEl.oninput = () => {
+        const q = inpEl.value.trim().toLowerCase();
+        const opts = SVC.filter((s) => s.panel === inpEl.dataset.p && (!q || s.name.toLowerCase().includes(q))).slice(0, 12);
+        dd.innerHTML = opts.map((s) => `<a data-id="${s.id}">${esc(s.name)} <small>$${money(s.price)}${s.na ? ' · Not Available' : ''}</small></a>`).join('') || '<a class="cr">Ma jiro adeeg sidaas ah</a>';
+        dd.classList.remove('hidden');
+        dd.querySelectorAll('a[data-id]').forEach((el) => { el.onmousedown = (e) => { e.preventDefault(); const s = SVC.find((x) => String(x.id) === el.dataset.id); sync(); lines.push({ service_id: s.id, name: s.name, panel: s.panel, qty: 1, unit_price: s.price, discount: 0, state: 'draft', na: s.na }); draw(); const again = document.querySelector(`.ln-add[data-p="${s.panel}"]`); if (again) again.focus(); }; });
+      };
+      inpEl.onblur = () => setTimeout(() => dd.classList.add('hidden'), 150);
+    });
+    $('#sv').onclick = async () => { sync(); await save(); };
+    $('#dc').onclick = () => { if (isNew) go('cashier/requests'); else { lines = (r.lines || []).map((l) => Object.assign({}, l)); edit = false; draw(); } };
+    if (isNew) $('#f_pat').focus();
+  };
+  const save = async () => {
+    if (!r.patient_id) { notify('Dooro bukaanka (Patient) liiska', true); return null; }
+    const o = $('#f_doc') && $('#f_doc').selectedOptions[0];
+    try {
+      const res = await call('hms_req_save', { p: { id: isNew ? undefined : r.id, patient_id: r.patient_id, doctor_id: $('#f_doc') ? $('#f_doc').value : r.doctor_id, department_id: o ? o.dataset.dep : '', priority: r.priority, lines: lines.map((l) => ({ service_id: l.service_id, qty: l.qty || 1, instructions: l.instructions || '' })) } });
+      RL.rows = [];
+      if (isNew) { go('cashier/requests/' + res.id); return res.id; }
+      r = await call('hms_req_get', { p_id: res.id }); lines = r.lines.map((l) => Object.assign({}, l)); edit = false; draw(); return res.id;
+    } catch (e) { notify(e.message, true); return null; }
+  };
+  const act = async (k) => {
+    if (k === 'print') return printReqReceipt(r);
+    if (k === 'print_req') return printReqReceipt(r, true);
+    if (k === 'pay') return payDialog(r, async (body) => { try { const res = await call('hms_req_action', { p_id: r.id, p_action: 'pay', p: body }); r = res.req; lines = r.lines.map((l) => Object.assign({}, l)); RL.rows = []; notify('Lacagta waa la qaatay · ' + r.number); draw(); printReqReceipt(r); } catch (e) { notify(e.message, true); } });
+    let body = {};
+    if (k === 'cancel' && !confirm('Codsigan ma joojinaysaa?')) return;
+    if (k === 'free') { const why = prompt('Free — sababta (Remark):'); if (!why) return; body = { remark: why }; }
+    if (k === 'refund') { const amt = prompt('Refund Amount ($):'); if (!amt) return; const why = prompt('Sababta celinta:') || ''; body = { amount: amt, reason: why }; }
+    try { const res = await call('hms_req_action', { p_id: r.id, p_action: k, p: body }); r = res.req; lines = r.lines.map((l) => Object.assign({}, l)); RL.rows = []; notify('Waa la keydiyay'); draw(); } catch (e) { notify(e.message, true); }
+  };
+  draw();
+}
+function payDialog(r, done) {
+  const sub = (r.lines || []).reduce((a, l) => a + Number(l.unit_price) * Number(l.qty || 1), 0);
+  document.body.insertAdjacentHTML('beforeend', `<div class="modal"><div class="box"><div class="mh"><span>Payment</span><a id="mx">✕</a></div><div class="mb">
+    ${fld('Patient', esc(r.patient))}${fld('Total Amount', '<b>' + money(sub) + '</b>')}
+    ${fld('Payment Type', `<select id="p_type"><option value="cash">Cash</option><option value="credit">Credit</option><option value="expense">Expense</option></select>`)}
+    ${fld('Discount Amount', `<input id="p_disc" type="number" step="0.01" min="0" max="${sub}" value="0.00">`)}
+    ${fld('Amount Paid', `<input id="p_paid" type="number" step="0.01" min="0" max="${sub}" value="${money(sub)}">`)}
+    <p style="color:#888;font-size:12px;margin-top:10px">Discount-ka waxaa loo qaybinayaa adeegyada si u dhigma qiimahooda.</p></div>
+    <div class="mf"><button class="btn btn-s" id="mc">Cancel</button><button class="btn btn-p" id="ms">Process</button></div></div></div>`);
+  const m = document.querySelector('.modal:last-of-type'), close = () => m.remove();
+  $('#p_disc', m).oninput = () => { $('#p_paid', m).value = money(Math.max(0, sub - Number($('#p_disc', m).value || 0))); };
+  $('#p_paid', m).oninput = () => { $('#p_disc', m).value = money(Math.max(0, sub - Number($('#p_paid', m).value || 0))); };
+  $('#mx', m).onclick = close; $('#mc', m).onclick = close;
+  $('#ms', m).onclick = () => { const b = { payment_type: $('#p_type', m).value, discount: $('#p_disc', m).value }; close(); done(b); };
+}
+function printReqReceipt(r, asRequest) {
+  const w = window.open('', '_blank', 'width=420,height=640'); if (!w) return notify('Popup-ka u ogolow si rasiidka loo daabaco', true);
+  const ls = r.lines || [];
+  w.document.write(`<!doctype html><title>${esc(r.number)}</title><style>@page{size:80mm auto;margin:3mm}body{font-family:Arial;font-size:10.5pt;width:74mm;margin:0 auto}img{width:100%}h3{text-align:center;margin:4px 0}table{width:100%;border-collapse:collapse}td{padding:2px 0;vertical-align:top}.r{text-align:right}.t td{border-top:1px dashed #000;font-weight:700}</style>
+    <img src="${LOGO}"><h3>${asRequest ? 'REQUEST' : 'PAYMENT RECEIPT'}</h3>
+    <table><tr><td>Ref#</td><td class="r">${esc(r.number)}</td></tr><tr><td>Date</td><td class="r">${fmtDate(r.processed_at || r.date, !!r.processed_at)}</td></tr><tr><td>Patient</td><td class="r">${esc(r.patient)}</td></tr><tr><td>ID#</td><td class="r">${esc(r.patient_code)}</td></tr><tr><td>Doctor</td><td class="r">${esc(r.doctor || '')}</td></tr></table><hr>
+    <table>${ls.map((l) => `<tr><td>${esc(l.name)}${l.qty > 1 ? ' ×' + l.qty : ''}</td><td class="r">${money(l.unit_price * (l.qty || 1))}</td></tr>`).join('')}</table>
+    <table class="t"><tr><td>Total</td><td class="r">${money(r.subtotal)}</td></tr>${asRequest ? '' : `<tr><td>Discount</td><td class="r">${money(r.total_discount)}</td></tr><tr><td>Paid (${PAYT[r.payment_type] || ''})</td><td class="r">$${money(r.total_billed)}</td></tr>`}</table>
+    <p style="text-align:center;font-size:9pt">Cashier: ${esc(S.me.full_name)}<br>Mahadsanid · Baxnaano Hospital</p><script>onload=()=>{print()}<\/script>`);
+  w.document.close();
+}
+function bindPatientPick(pin, dd, onPick, onClear) {
+  let t; pin.oninput = () => { clearTimeout(t); onClear && onClear(); t = setTimeout(async () => {
+    const q = pin.value.trim(); if (q.length < 2) { dd.classList.add('hidden'); return; }
+    const rows = await call('hms_patient_pick', { p_q: q }).catch(() => []);
+    dd.innerHTML = rows.map((p, i) => `<a data-i="${i}">${esc(p.name)} <small>${esc(p.code)} · ${esc(p.mobile || '')}</small></a>`).join('') + `<a class="cr" data-new="1">Create and Edit...</a>`;
+    dd.classList.remove('hidden');
+    dd.querySelectorAll('a[data-i]').forEach((el) => { el.onclick = () => { const p = rows[el.dataset.i]; pin.value = p.name; dd.classList.add('hidden'); onPick(p); }; });
+    dd.querySelector('a[data-new]').onclick = () => { if (confirm('Bukaan cusub ma diiwaangelinaysaa?')) go('registration/patients/new'); };
+  }, 250); };
+}
+async function genericChatter(entity, id, names) {
+  const box = $('#chat'); if (!box) return;
+  try {
+    const rows = await call('hms_log', { p_entity: entity, p_id: String(id) });
+    box.innerHTML = `<div class="ct"><span>Send message</span><span>Log note</span></div><div class="o_day">Today</div>` + rows.map((x) => `<div class="o_msg"><div class="av">${esc((x.by || '?')[0])}</div><div><div class="who"><b>${esc(x.by || 'System')}</b> - ${fmtDate(x.at, true)}</div><div>${esc((names && names[x.action]) || (x.detail && x.detail.label) || x.action)}</div></div></div>`).join('');
+  } catch (e) { box.innerHTML = '<div class="o_day">' + esc(e.message) + '</div>'; }
+}
+
+// ---------- Cashier: Follow Ups / Follow-ups Due Today ----------
+const FU = { q: '', off: 0, lim: 80, total: 0, rows: [], when: {} };
+function fuList(due) {
+  return async (app, menu) => {
+    if (FU.when[menu] === undefined) FU.when[menu] = due ? 'today' : '';
+    const wh = FU.when[menu];
+    const facet = wh === 'today' ? 'Today Appointment' : wh === 'tomorrow' ? 'Tomorrow Appointment' : '';
+    const cols = due ? ['Queue', 'Appointment #', 'Patient', 'Alert', 'Visit #', 'ID#', 'Patient Age', 'Final Diagnosis', 'Patient Type', 'Appointment Type', 'Appointment Date', 'Doctor', 'Branch', 'State'] : ['Appointment #', 'Patient', 'ID#', 'Patient Type', 'Next Appointment Date', 'Doctor'];
+    page(app, menu, `<div class="row1"><div class="bc">${due ? 'Follow-ups Due Today' : 'Follow Ups'}</div><div class="search o_facets">${facet ? `<span class="facet"><i class="bi bi-funnel-fill"></i> ${facet} <a id="fx">×</a></span>` : ''}<input id="q" placeholder="Search..." value="${esc(FU.q)}"><i class="bi bi-search" style="color:#666"></i></div></div>
+      <div class="row2"><div class="o_btns"></div><div class="o_right"><span class="o_filt"><a id="ft"><i class="bi bi-funnel-fill"></i>Filters <i class="bi bi-caret-down-fill" style="font-size:8px"></i></a><a><i class="bi bi-list-ul"></i>Group By <i class="bi bi-caret-down-fill" style="font-size:8px"></i></a><a><i class="bi bi-star-fill"></i>Favorites <i class="bi bi-caret-down-fill" style="font-size:8px"></i></a></span><div class="pager"><span id="pg"></span><button id="pv"><i class="bi bi-chevron-left"></i></button><button id="nx"><i class="bi bi-chevron-right"></i></button></div></div></div>`,
+      `<div class="o_list"><table class="o_lt o_appt"><thead><tr><th><input type="checkbox" disabled></th>${cols.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody id="tb"><tr><td colspan="${cols.length + 1}" class="o_empty">Loading…</td></tr></tbody></table></div>`);
+    const load = async () => {
+      try {
+        const r = await call('hms_followups', { p: { q: FU.q, when: FU.when[menu], limit: FU.lim, offset: FU.off } });
+        FU.total = r.total; FU.rows = r.rows;
+        $('#pg').textContent = r.total ? `${FU.off + 1}-${Math.min(FU.off + FU.lim, r.total)} / ${r.total}` : '0';
+        $('#tb').innerHTML = r.rows.length ? r.rows.map((a) => { const age = ageOf(a.birth_date, a.age_text);
+          const cells = due ? [a.queue || '', esc(a.number || ''), esc(a.patient), '', a.visit_no, esc(a.patient_code), `<span class="${ageRed(age) ? 'age-red' : ''}">${esc(age)}</span>`, esc(a.final_diagnosis || ''), esc(a.patient_type), a.appt_type === 'follow_up' ? 'Follow Up' : 'New', fmtDate(a.appointment_date, true), esc(a.doctor || ''), esc(a.branch), STATES[a.state] || a.state]
+            : [esc(a.number || ''), esc(a.patient), esc(a.patient_code), esc(a.patient_type), fmtDate(a.next_date), esc(a.doctor || '') + (a.department ? ' (' + esc(a.department) + ')' : '')];
+          return `<tr data-id="${a.id}"><td><input type="checkbox" onclick="event.stopPropagation()"></td>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`; }).join('')
+          : `<tr><td colspan="${cols.length + 1}"><div class="o_empty"><b>${due ? 'Maanta qof ballan dib-u-eegis ah leh ma jiro' : 'Dib-u-eegis lama helin'}</b>Taariikhda ballanta xigta (Next Appointment Date) waxaa dhigaya dhakhtarka marka uu bukaanka arko.</div></td></tr>`;
+        document.querySelectorAll('#tb tr[data-id]').forEach((tr) => { tr.onclick = () => { AL.rows = FU.rows; AL.total = FU.total; AL.off = FU.off; go('cashier/appointments/' + tr.dataset.id); }; });
+      } catch (e) { notify(e.message, true); }
+    };
+    let t; $('#q').oninput = () => { clearTimeout(t); t = setTimeout(() => { FU.q = $('#q').value.trim(); FU.off = 0; load(); }, 300); };
+    if ($('#fx')) $('#fx').onclick = () => { FU.when[menu] = ''; FU.off = 0; route(); };
+    $('#ft').onclick = () => { FU.when[menu] = FU.when[menu] === 'today' ? (due ? '' : 'tomorrow') : FU.when[menu] === 'tomorrow' ? '' : 'today'; FU.off = 0; route(); };
+    $('#pv').onclick = () => { if (FU.off > 0) { FU.off = Math.max(0, FU.off - FU.lim); load(); } };
+    $('#nx').onclick = () => { if (FU.off + FU.lim < FU.total) { FU.off += FU.lim; load(); } };
+    load();
+  };
+}
+
 const VIEWS = {
+  'cashier/followups-today': fuList(true),
+  'cashier/followups': fuList(false),
+  'cashier/requests': (a, m, id) => (id ? reqForm(a, m, id) : reqList(a, m)),
   'cashier/appointments': (a, m, id) => (id ? apptForm(a, m, id) : apptList(a, m)),
   'registration/patients': (a, m, id) => (id ? patientForm(a, m, id) : patientList(a, m)),
   'settings/users': usersView,
