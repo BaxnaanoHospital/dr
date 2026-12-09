@@ -2139,12 +2139,12 @@
       if (rxHead) x.drawImage(rxHead, 30, 22, W - 60, 300);   // header-ka rasmiga ah, sida print-ka Odoo (ballac buuxa)
       else { const lh = 290, lw = rxLogo ? lh * (rxLogo.width / rxLogo.height) : 0; if (rxLogo) x.drawImage(rxLogo, 40, 30, lw, lh); rxWord(x, rxLogo ? 70 + lw : 70, 30, BLUE, GREEN, F, W); }
       // patient box — farta sida print-ka isbitaalka (yar oo nadiif ah)
-      const FS = 27, LH2 = 52;
-      const bx = 95, by = 360, bw = W - 190, DV = bx + bw * 0.46;
+      const FS = 36, LH2 = 66;
+      const bx = 70, by = 350, bw = W - 140, DV = bx + bw * 0.46;
       const lab = (t, X, Y) => { x.font = `bold ${FS}px ${F}`; x.fillStyle = INK; x.fillText(t, X, Y); };
-      const val = (t, X, Y, maxW) => { x.font = `${FS}px ${F}`; x.fillStyle = '#333'; return rxWrap(x, t || '', X, Y, maxW, 36, 2); };
-      const L = bx + 38, LV = bx + 255, R = DV + 30, RV = DV + 280;
-      const y1 = by + 62;
+      const val = (t, X, Y, maxW) => { x.font = `${FS}px ${F}`; x.fillStyle = '#333'; return rxWrap(x, t || '', X, Y, maxW, 46, 2); };
+      const L = bx + 32, LV = bx + 300, R = DV + 30, RV = DV + 300;
+      const y1 = by + 72;
       lab('Patient Name:', L, y1); const ny = val(d.name, LV, y1, DV - LV - 20);
       const y2 = Math.max(y1 + LH2 + 6, ny + LH2), y3 = y2 + LH2 - 6, y4 = y3 + LH2;
       lab('Patient Age:', L + 10, y2); val(d.age, LV, y2, DV - LV - 20);
@@ -2157,19 +2157,19 @@
       x.lineWidth = 3.5; x.strokeStyle = '#4a5866'; x.beginPath(); x.roundRect(bx, by, bw, bh, 26); x.stroke();
       x.strokeStyle = '#333'; x.lineWidth = 3; x.beginPath(); x.moveTo(DV, by + 28); x.lineTo(DV, y2 + 18); x.moveTo(DV, y4 - 34); x.lineTo(DV, Math.max(y4, dy) + 12); x.stroke();
       // table
-      const cols = [['Medicine Brand Name', 0], ['Form/Route', 0.235], ['Frequency', 0.345], ['Time to Take', 0.455], ['Dose', 0.6], ['Duration', 0.7], ['Quantity', 0.875]];
-      const tx = 105, tw = W - 210, ty = by + bh + 45;
+      const cols = [['Medicine Brand Name', 0], ['Form/Route', 0.25], ['Frequency', 0.37], ['Time to Take', 0.49], ['Dose', 0.64], ['Duration', 0.72], ['Quantity', 0.865]];
+      const tx = 70, tw = W - 140, ty = by + bh + 40;
       x.strokeStyle = '#444'; x.lineWidth = 3; x.beginPath(); x.moveTo(tx, ty); x.lineTo(tx + tw, ty); x.stroke();
-      x.font = `bold ${FS}px ${F}`; x.fillStyle = INK; cols.forEach(([t, p]) => x.fillText(t, tx + tw * p, ty + 34));
-      x.lineWidth = 3; x.beginPath(); x.moveTo(tx, ty + 48); x.lineTo(tx + tw, ty + 48); x.stroke();
-      let y = ty + 48; x.lineWidth = 2;
+      x.font = `bold ${FS - 4}px ${F}`; x.fillStyle = INK; cols.forEach(([t, p]) => x.fillText(t, tx + tw * p, ty + 46));
+      x.lineWidth = 3; x.beginPath(); x.moveTo(tx, ty + 62); x.lineTo(tx + tw, ty + 62); x.stroke();
+      let y = ty + 62; x.lineWidth = 2;
       d.meds.forEach((m) => {
-        x.font = `${FS}px ${F}`; x.fillStyle = '#222';
-        const endY = rxWrap(x, m.name, tx + 4, y + 36, tw * 0.225, 34, 3);
-        const cell = (t, p, w, al) => { x.font = `${FS}px ${F}`; return rxWrap(x, t, tx + tw * p, y + 36, tw * w, 34, 2); };
-        const e2 = cell(m.form ? '/ ' + m.form : '', 0.245, 0.1); cell(m.freq, 0.37, 0.08); cell(m.time, 0.47, 0.125); cell(m.dose, 0.615, 0.07);
-        cell(m.days ? m.days + '   Days' : '', 0.715, 0.15); cell(m.qty === '' ? '' : (isNaN(Number(m.qty)) ? m.qty : Number(m.qty).toFixed(3)), 0.89, 0.1);
-        y = Math.max(y + 50, endY + 16, e2 + 16); x.strokeStyle = '#888'; x.beginPath(); x.moveTo(tx, y); x.lineTo(tx + tw, y); x.stroke();
+        x.font = `${FS - 2}px ${F}`; x.fillStyle = '#222';
+        const endY = rxWrap(x, m.name, tx + 4, y + 46, tw * 0.245, 42, 3);
+        const cell = (t, p, w, al) => { x.font = `${FS - 2}px ${F}`; return rxWrap(x, t, tx + tw * p, y + 46, tw * w, 44, 2); };
+        const e2 = cell(m.form ? '/ ' + m.form : '', 0.255, 0.11); cell(m.freq, 0.405, 0.08); cell(m.time, 0.495, 0.14); cell(m.dose, 0.655, 0.06);
+        cell(m.days ? m.days + '   Days' : '', 0.725, 0.14); cell(m.qty === '' ? '' : (isNaN(Number(m.qty)) ? m.qty : Number(m.qty).toFixed(3)), 0.875, 0.12);
+        y = Math.max(y + 64, endY + 20, e2 + 20); x.strokeStyle = '#888'; x.beginPath(); x.moveTo(tx, y); x.lineTo(tx + tw, y); x.stroke();
       });
       if (!d.meds.length) { x.font = `italic ${FS}px ${F}`; x.fillStyle = '#aaa'; x.fillText('Daawo weli lama qorin', tx + 6, y + 40); }
       // footer — sida warqadda isbitaalka: xariiq jaranjaro + bar "GET IN TOUCH", telefoonnada iyo goobta
