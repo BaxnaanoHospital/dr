@@ -12,7 +12,7 @@
 /* Baxnaano HMS — own system; look & workflow modelled on the hospital's Odoo 13 screens */
 :root{--brand:#875A7B;--brand-d:#6f4a65;--teal:#00A09D;--teal-d:#008784;--ink:#4c4c4c;--ink2:#212529;--muted:#888;--line:#dee2e6;--bg:#f9f9f9;--sheet:#fff;--red:#d23f3a;--link:#00A09D;--gold:#e0a800}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink2);font:13px/1.5 Roboto,"Helvetica Neue",Arial,sans-serif}
+html,body{margin:0;height:100%;background:#f9f9f9;color:#666;font:13px/1.5 Roboto,"Odoo Unicode Support Noto",sans-serif}
 button,input,select,textarea{font:inherit}
 a{color:var(--link);text-decoration:none;cursor:pointer}
 .hidden{display:none!important}
@@ -20,9 +20,12 @@ a{color:var(--link);text-decoration:none;cursor:pointer}
 .o_main_navbar{height:46px;background:var(--brand);color:#fff;display:flex;align-items:center;gap:4px;padding:0 8px;position:sticky;top:0;z-index:20}
 .o_main_navbar .apps{width:40px;height:46px;display:grid;place-items:center;font-size:18px;color:#fff;cursor:pointer}
 .o_main_navbar .apps:hover,.o_main_navbar .menu a:hover,.o_main_navbar .userm:hover{background:rgba(0,0,0,.08)}
-.o_main_navbar .brand{font-size:18px;font-weight:500;padding:0 14px 0 6px;white-space:nowrap}
+.o_main_navbar .brand{font-size:22px;font-weight:500;padding:0 15px 0 10px;white-space:nowrap;line-height:46px}
 .o_main_navbar .menu{display:flex;overflow-x:auto;scrollbar-width:none}
-.o_main_navbar .menu a{color:#fff;padding:0 11px;line-height:46px;white-space:nowrap}
+.o_main_navbar .menu a,.o_main_navbar .menu .dm>span{color:#fff;padding:0 8px;line-height:46px;white-space:nowrap;display:block;cursor:pointer}
+.o_main_navbar .menu .dm{position:relative}.o_main_navbar .menu .dm .sub{display:none;position:fixed;background:#fff;border:1px solid rgba(0,0,0,.15);box-shadow:0 6px 12px rgba(0,0,0,.175);min-width:200px;z-index:60;padding:5px 0}
+.o_main_navbar .menu .dm.open .sub{display:block}.o_main_navbar .menu .dm .sub a{color:#212529;line-height:1.5;padding:3px 20px}.o_main_navbar .menu .dm .sub a:hover{background:#f2f2f2}
+.o_main_navbar .menu .dm .sub .h{color:#999;padding:3px 20px;font-weight:700}
 .o_main_navbar .menu a.on{background:rgba(0,0,0,.12)}
 .o_main_navbar .sp{flex:1}
 .o_main_navbar .userm{display:flex;align-items:center;gap:8px;padding:0 10px;height:46px;cursor:pointer;white-space:nowrap}
@@ -30,25 +33,25 @@ a{color:var(--link);text-decoration:none;cursor:pointer}
 .dd{position:absolute;right:6px;top:44px;background:#fff;color:var(--ink2);border:1px solid var(--line);box-shadow:0 6px 16px rgba(0,0,0,.18);min-width:200px;z-index:50}
 .dd a{display:block;padding:8px 16px;color:var(--ink2)}.dd a:hover{background:#f2f2f2}
 /* home (app grid) */
-.o_home{min-height:calc(100vh - 0px);background:linear-gradient(135deg,#7b5b75 0%,#a07d8f 55%,#c9a5a9 100%);display:flex;flex-direction:column}
+.o_home{min-height:100vh;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2000' height='1128' viewBox='0 0 2000 1128'%3E%3Cpolygon fill-opacity='.03' points='0 1077.844 392.627 778.443 1504.99 1127.745 0 1127.745'/%3E%3Cpolygon fill-opacity='.02' points='392.216 778.443 283.294 0 0 0 0 666.504'/%3E%3Cpolygon fill-opacity='.03' points='1000 0 2000 1009.98 2000 439.94 1749.817 0'/%3E%3C/svg%3E"),linear-gradient(to right bottom,#77717e,#c9a8a9);background-size:cover,cover;display:flex;flex-direction:column}
 .o_home .hdr{display:flex;justify-content:flex-end;color:#fff;padding:10px 16px;gap:16px;align-items:center}
-.o_home .grid{max-width:780px;margin:40px auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:26px 8px;padding:0 16px;width:100%}
-.o_app{display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;cursor:pointer;text-align:center;font-size:13px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-.o_app .ic{width:70px;height:70px;border-radius:6px;display:grid;place-items:center;font-size:32px;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .12s}
+.o_home .grid{max-width:700px;margin:50px auto;display:grid;grid-template-columns:repeat(6,1fr);gap:30px 4px;padding:0 16px;width:100%}@media(max-width:700px){.o_home .grid{grid-template-columns:repeat(3,1fr)}}
+.o_app{display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;cursor:pointer;text-align:center;font-size:13px;text-shadow:0 1px 1px rgba(0,0,0,.6)}
+.o_app .ic{width:64px;height:64px;border-radius:4px;display:grid;place-items:center;font-size:32px;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .12s}
 .o_app:hover .ic{transform:scale(1.06)}
 .o_app.soon{opacity:.45;cursor:default}.o_app.soon:hover .ic{transform:none}
 .o_app small{display:block;font-size:10px;opacity:.9}
 /* control panel */
-.o_cp{background:#fff;border-bottom:1px solid var(--line);padding:8px 16px 6px}
+.o_cp{background:#fff;border-bottom:1px solid #dee2e6;padding:5px 16px;min-height:87px}
 .o_cp .row1{display:flex;align-items:center;gap:12px;min-height:34px}
-.o_cp .bc{font-size:18px;color:var(--ink);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.o_cp .bc{font-size:18px;color:#666;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .o_cp .bc a{color:var(--link)}
 .o_cp .search{flex:1;max-width:520px;display:flex;align-items:center;border-bottom:1px solid #ccc}
 .o_cp .search input{border:0;outline:0;flex:1;padding:6px 4px;background:transparent}
 .o_cp .row2{display:flex;align-items:center;gap:8px;margin-top:6px;min-height:32px;flex-wrap:wrap}
 .o_cp .pager{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--ink)}
 .o_cp .pager button{border:0;background:none;cursor:pointer;font-size:15px;padding:2px 6px;color:var(--ink)}
-.btn{border:1px solid transparent;border-radius:3px;padding:5px 12px;cursor:pointer;font-size:12.5px;text-transform:uppercase;font-weight:500;letter-spacing:.2px;background:#fff;color:var(--ink2)}
+.btn{border:1px solid transparent;border-radius:0;padding:5px 10px;cursor:pointer;font-size:13px;text-transform:uppercase;font-weight:500;letter-spacing:.2px;background:#fff;color:var(--ink2)}
 .btn-p{background:var(--teal);color:#fff;border-color:var(--teal)}.btn-p:hover{background:var(--teal-d)}
 .btn-s{background:#fff;color:var(--teal);border-color:transparent}.btn-s:hover{background:#f2f2f2}
 .btn-o{background:var(--teal);color:#fff}
@@ -69,18 +72,18 @@ table.o_lt{width:100%;border-collapse:collapse}
 .o_form_main{flex:1;min-width:0;padding:16px}
 .o_statusbar{display:flex;align-items:center;gap:6px;background:#fff;border-bottom:1px solid var(--line);padding:6px 16px;flex-wrap:wrap}
 .o_statusbar .btn{background:var(--teal);color:#fff}
-.o_sheet{background:var(--sheet);border:1px solid #ddd;box-shadow:0 5px 20px -15px #000;max-width:1140px;margin:0 auto;padding:24px 30px 30px}
+.o_sheet{background:#fff;border:1px solid #c8c8d3;box-shadow:0 5px 20px -15px #000;max-width:1140px;min-height:330px;margin:12px auto;padding:24px 16px 24px}
 .o_title{font-size:28px;font-weight:400;margin:0 0 2px;color:var(--ink2);word-break:break-word}
 .o_title input{font-size:26px;width:100%}
 .o_sub{color:var(--ink2);margin-bottom:16px}
-.o_group_t{font-size:18px;color:var(--ink);margin:22px 0 10px;font-weight:400}
+.o_group_t{font-size:19.5px;color:#174290;margin:22px 0 8px;font-weight:700}
 .o_groups{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
 @media(max-width:760px){.o_groups{grid-template-columns:1fr}}
-.o_f{display:grid;grid-template-columns:150px 1fr;align-items:start;min-height:28px;gap:6px;margin-bottom:4px}
-.o_f>label{font-weight:700;color:var(--ink2);padding-top:4px}
+.o_f{display:grid;grid-template-columns:122px 1fr;align-items:start;min-height:20px;gap:4px;margin-bottom:3px}
+.o_f>label{font-weight:700;color:#212529;padding-top:1px;line-height:1.5}
 .o_f>label.lite{font-weight:400;color:#999}
-.o_f .v{padding-top:4px;word-break:break-word}
-.o_f input,.o_f select,.o_f textarea{width:100%;border:0;border-bottom:1px solid #ccc;padding:4px 2px;background:transparent;outline:0;color:var(--ink2)}
+.o_f .v{padding-top:1px;word-break:break-word;color:#666}
+.o_f input,.o_f select,.o_f textarea{width:100%;border:0;border-bottom:1px solid #ccc;padding:1px 2px;height:22px;background:transparent;outline:0;color:var(--ink2)}
 .o_f input:focus,.o_f select:focus,.o_f textarea:focus{border-bottom-color:var(--teal)}
 .o_f .req{background:#d2d2ff33}
 .o_tabs{display:flex;border-bottom:1px solid var(--line);margin-top:24px;flex-wrap:wrap}
@@ -99,6 +102,16 @@ table.o_lt{width:100%;border-collapse:collapse}
 .o_msg .who{color:#999;font-size:12px}.o_msg .who b{color:var(--ink2)}
 .o_day{text-align:center;color:#999;margin:10px 0;font-size:12px}
 /* misc */
+.o_facets .facet{display:inline-flex;align-items:center;gap:4px;background:#e2e2e0;border:1px solid #ccc;padding:0 6px;margin-right:4px;font-size:12px;white-space:nowrap}.o_facets .facet i{background:#875A7B;color:#fff;padding:2px 4px;font-size:10px}.o_facets .facet a{color:#666;font-weight:700;margin-left:2px}
+.o_filt a{color:#666;margin-left:10px}
+.o_appt td,.o_appt th{padding:4px 6px;font-size:13px}.o_appt td{color:#212529}.o_appt tr.loyal td{color:#e0a800;font-weight:700}.o_appt tr.muted td{color:#aaa}
+.o_statusbar{justify-content:flex-start}.o_statusbar .o_status{margin-left:auto;display:flex}
+.o_status span{padding:7px 14px 7px 18px;background:#fff;color:#999;font-size:11px;font-weight:500;border:1px solid #dee2e6;margin-left:-1px;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%,9px 50%)}
+.o_status span.on{background:#e9ecef;color:#495057;font-weight:700}
+.o_lbl{font-weight:700;color:#212529;font-size:12px}.o_big{font-size:28px;color:#174290;margin-bottom:10px}.o_big.red{color:#c0392b}
+.tag{display:inline-block;border:1px solid #666;border-radius:10px;padding:0 6px;margin:0 3px 3px 0;font-size:11px;color:#444}
+.o_pick{position:relative}.o_pick_dd{position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid #ccc;box-shadow:0 6px 12px rgba(0,0,0,.175);z-index:30;max-height:300px;overflow:auto}
+.o_pick_dd a{display:block;padding:5px 10px;color:#212529}.o_pick_dd a:hover{background:#f2f2f2}.o_pick_dd a small{color:#888}.o_pick_dd a.cr{color:#00A09D;border-top:1px solid #eee}
 .o_notify{position:fixed;right:16px;top:58px;z-index:100;display:flex;flex-direction:column;gap:8px}
 .o_notify div{background:#fff;border-left:4px solid var(--teal);box-shadow:0 4px 14px rgba(0,0,0,.18);padding:10px 14px;min-width:240px;max-width:380px}
 .o_notify div.err{border-left-color:var(--red)}
@@ -155,16 +168,31 @@ const call = (fn, args) => rpc(fn, Object.assign({ p_token: S.token }, args || {
 
 // ---------- roles & apps ----------
 const ROLES = { admin: 'Administrator', manager: 'Manager', reception: 'Reception', cashier: 'Cashier', doctor: 'Doctor', nurse: 'Nurse / Triage', pharmacy: 'Pharmacy', lab: 'Laboratory', accountant: 'Accountant' };
+const SOON = 'Qaybtan waa la dhisayaa';
 const APPS = [
-  { id: 'registration', name: 'Registration', icon: 'bi-person-vcard', color: '#5b7fbf', roles: ['reception', 'cashier', 'manager'], menus: [['patients', 'Patient']] },
-  { id: 'cashier', name: 'Cashier', icon: 'bi-cash-coin', color: '#3a7d6b', roles: ['cashier', 'reception', 'manager'], soon: 'Step 2–3' },
-  { id: 'doctor', name: 'Doctor', icon: 'bi-clipboard2-pulse', color: '#c0504d', roles: ['doctor', 'nurse'], soon: 'Step 4' },
-  { id: 'pharmacy', name: 'Pharmacy', icon: 'bi-capsule', color: '#2e8bb0', roles: ['pharmacy'], soon: 'Step 5' },
-  { id: 'lab', name: 'Laboratory', icon: 'bi-eyedropper', color: '#8a6bbf', roles: ['lab'], soon: 'Step 6' },
-  { id: 'reports', name: 'Reports', icon: 'bi-graph-up', color: '#d08a2b', roles: ['manager', 'accountant'], soon: 'Step 7' },
-  { id: 'settings', name: 'Settings', icon: 'bi-gear', color: '#6a6a6a', roles: [], menus: [['users', 'Users'], ['departments', 'Departments'], ['doctors', 'Doctors'], ['charges', 'Charges & Prices']] }
+  { id: 'discuss', name: 'Discuss', icon: 'bi-chat-dots-fill', color: '#e4567a', roles: ['*'], soon: SOON },
+  { id: 'calendar', name: 'Calendar', icon: 'bi-calendar3', color: '#a8a35a', roles: ['*'], soon: SOON },
+  { id: 'contacts', name: 'Contacts', icon: 'bi-person-lines-fill', color: '#2c8e8c', roles: ['*'], soon: SOON },
+  { id: 'registration', name: 'Registration', icon: 'bi-hospital-fill', color: '#4a3c9c', roles: ['reception', 'cashier', 'manager'], menus: [['patients', 'Patient']] },
+  { id: 'cashier', name: 'Cashier', icon: 'bi-cash-stack', color: '#3d3a8a', roles: ['cashier', 'reception', 'manager'], menus: [
+      ['appointments', 'Appointment'], ['followups-today', 'Follow-ups Due Today'], ['followups', 'Follow Ups'], ['dental', 'Dental Payment'], ['requests', 'Requests'], ['vaccination', 'Vaccination'],
+      ['inpatient', 'Inpatient', [['ip-admitted', 'Admitted'], ['ip-discharge-req', 'Discharge Request'], ['ip-discharged', 'Discharged'], ['ip-credit', 'Credit Discharge'], ['ip-credit-report', 'Credit Discharge Report']]],
+      ['billing', 'Billing Payment'], ['emergency', 'Emergency Patients', [['er-admitted', 'Admitted'], ['er-discharge-req', 'Discharge Request'], ['er-discharged', 'Discharged']]],
+      ['maternity', 'Maternity Discharge'], ['cash-mgmt', 'Cashier Management', [['cash-transfer', 'Cash Transfer']]], ['payment', 'Payment'], ['ledger', 'Patient Ledger'],
+      ['insurance', 'Insurance', [['ins-company', 'Insurance Company'], ['ins-transaction', 'Insurance Transaction']]]] },
+  { id: 'sales', name: 'Sales', icon: 'bi-graph-up-arrow', color: '#d07b3e', roles: ['cashier', 'manager'], soon: SOON },
+  { id: 'dashboard', name: 'My Dashboard', icon: 'bi-speedometer2', color: '#d8455b', roles: ['*'], soon: SOON },
+  { id: 'emergency', name: 'Emergency', icon: 'bi-exclamation-octagon-fill', color: '#7a1f1f', roles: ['cashier', 'nurse', 'manager'], soon: SOON },
+  { id: 'referral', name: 'Referral', icon: 'bi-person-plus-fill', color: '#3f6fb0', roles: ['cashier', 'manager'], soon: SOON },
+  { id: 'tickets', name: 'Support Tickets', icon: 'bi-life-preserver', color: '#6f7bd1', roles: ['*'], soon: SOON },
+  { id: 'pos', name: 'Point of Sale', icon: 'bi-shop', color: '#5a5a5a', roles: ['cashier', 'pharmacy', 'manager'], soon: SOON },
+  { id: 'timeoff', name: 'Time Off', icon: 'bi-person-gear', color: '#a89a49', roles: ['*'], soon: SOON },
+  { id: 'expenses', name: 'Expenses', icon: 'bi-currency-dollar', color: '#55595c', roles: ['*'], soon: SOON },
+  { id: 'advance', name: 'Employee Advance', icon: 'bi-wallet2', color: '#1f4f8a', roles: ['*'], soon: SOON },
+  { id: 'assets', name: 'Asset Management', icon: 'bi-tools', color: '#222', roles: ['*'], soon: SOON },
+  { id: 'settings', name: 'Settings', icon: 'bi-gear-fill', color: '#6a6a6a', roles: [], menus: [['users', 'Users'], ['departments', 'Departments'], ['doctors', 'Doctors'], ['charges', 'Charges & Prices']] }
 ];
-const canApp = (a) => S.me && (S.me.role === 'admin' || a.roles.includes(S.me.role));
+const canApp = (a) => S.me && (S.me.role === 'admin' || a.roles.includes('*') || a.roles.includes(S.me.role));
 
 // ---------- boot ----------
 async function boot() {
@@ -220,11 +248,15 @@ function renderChangePw(forced) {
 // ---------- shell ----------
 function navbar(app, menuOn) {
   const ini = (S.me.full_name || '?').trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
-  return `<div class="o_main_navbar"><a class="apps" href="#" title="Apps"><i class="bi bi-grid-3x3-gap-fill"></i></a><div class="brand">${esc(app.name)}</div>
-    <div class="menu">${(app.menus || []).map(([k, n]) => `<a href="#${app.id}/${k}" class="${k === menuOn ? 'on' : ''}">${esc(n)}</a>`).join('')}</div><div class="sp"></div>
+  const item = ([k, n, sub]) => sub ? `<div class="dm"><span>${esc(n)} <i class="bi bi-caret-down-fill" style="font-size:8px"></i></span><div class="sub">${sub.map(([k2, n2]) => `<a href="#${app.id}/${k2}">${esc(n2)}</a>`).join('')}</div></div>`
+    : `<a href="#${app.id}/${k}" class="${k === menuOn ? 'on' : ''}">${esc(n)}</a>`;
+  return `<div class="o_main_navbar"><a class="apps" href="#" title="Applications"><i class="bi bi-grid-3x3-gap-fill"></i></a><div class="brand">${esc(app.name)}</div>
+    <div class="menu">${(app.menus || []).map(item).join('')}</div><div class="sp"></div>
     <div class="userm" id="um"><span class="av">${esc(ini)}</span><span class="hide-m">${esc(S.me.full_name)}</span><i class="bi bi-caret-down-fill" style="font-size:9px"></i></div></div>`;
 }
 function bindUser() {
+  document.querySelectorAll('.o_main_navbar .dm').forEach((d) => { d.querySelector('span').onclick = (e) => { e.stopPropagation(); const r = d.getBoundingClientRect(); document.querySelectorAll('.o_main_navbar .dm.open').forEach((x) => x !== d && x.classList.remove('open')); d.classList.toggle('open'); const sub = d.querySelector('.sub'); sub.style.left = r.left + 'px'; sub.style.top = '46px'; }; });
+  document.addEventListener('click', () => document.querySelectorAll('.o_main_navbar .dm.open').forEach((x) => x.classList.remove('open')));
   const um = $('#um'); if (!um) return;
   um.onclick = (e) => { e.stopPropagation(); let d = $('#udd'); if (d) return d.remove(); um.insertAdjacentHTML('afterend', `<div class="dd" id="udd"><a style="color:#999;cursor:default">${esc(ROLES[S.me.role] || S.me.role)} · ${esc(S.me.username)}</a><a id="cpw">Beddel password</a><a id="lo">Log out</a></div>`); $('#cpw').onclick = () => renderChangePw(false); $('#lo').onclick = logout; };
   document.addEventListener('click', () => { const d = $('#udd'); if (d) d.remove(); }, { once: true });
@@ -232,9 +264,9 @@ function bindUser() {
 function renderHome() {
   const ini = (S.me.full_name || '?').trim()[0];
   $('#app').innerHTML = `<div class="o_home"><div class="hdr"><span>${esc(S.me.full_name)} · ${esc(ROLES[S.me.role])}</span><a style="color:#fff" id="hcp">Password</a><a style="color:#fff" id="hlo">Log out</a></div>
-    <div class="grid">${APPS.filter(canApp).concat(APPS.filter((a) => !canApp(a) && a.soon && S.me.role === 'admin')).filter((v, i, a) => a.indexOf(v) === i).map((a) =>
-      `<div class="o_app ${a.soon ? 'soon' : ''}" data-app="${a.id}"><div class="ic" style="background:${a.color}"><i class="bi ${a.icon}"></i></div><div>${esc(a.name)}${a.soon ? `<small>${esc(a.soon)}</small>` : ''}</div></div>`).join('')}</div></div>`;
-  document.querySelectorAll('.o_app').forEach((el) => { el.onclick = () => { const a = APPS.find((x) => x.id === el.dataset.app); if (a.soon) return notify(a.name + ': waxaa la dhisayaa (' + a.soon + ')'); go(a.id + '/' + a.menus[0][0]); }; });
+    <div class="grid">${APPS.filter(canApp).map((a) =>
+      `<div class="o_app" data-app="${a.id}"><div class="ic" style="background:${a.color}"><i class="bi ${a.icon}"></i></div><div>${esc(a.name)}</div></div>`).join('')}</div></div>`;
+  document.querySelectorAll('.o_app').forEach((el) => { el.onclick = () => { const a = APPS.find((x) => x.id === el.dataset.app); if (a.soon) return notify(a.name + ': ' + a.soon + ' (tallaabooyinka xiga)'); go(a.id + '/' + a.menus[0][0]); }; });
   $('#hlo').onclick = logout; $('#hcp').onclick = () => renderChangePw(false);
 }
 async function ensureRef(force) { if (!S.ref || force) S.ref = await call('hms_ref'); return S.ref; }
@@ -244,7 +276,7 @@ function route() {
   const app = APPS.find((a) => a.id === appId);
   if (!app || app.soon || !canApp(app)) return renderHome();
   const v = VIEWS[appId + '/' + (menu || app.menus[0][0])];
-  if (!v) return renderHome();
+  if (!v) return pendingView(app, menu);
   v(app, menu || app.menus[0][0], id);
 }
 
@@ -423,7 +455,189 @@ const deptSel = (id, val) => `<select id="${id}"><option value=""></option>${(S.
 const docSel = (id, val) => `<select id="${id}"><option value="">(All doctors)</option>${(S.ref.doctors || []).map((d) => `<option value="${d.id}" ${String(val) === String(d.id) ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select>`;
 const act = (r) => `<span class="badge ${r.active ? 'on' : 'off'}">${r.active ? 'Active' : 'Archived'}</span>`;
 const docName = (id) => ((S.ref.doctors || []).find((d) => d.id === id) || {}).name || '';
+// ---------- menus not built yet: same page frame, clear notice ----------
+function pendingView(app, menu) {
+  const all = (app.menus || []).flatMap((m) => (m[2] ? m[2] : [m]));
+  const t = (all.find((m) => m[0] === menu) || [0, menu])[1];
+  page(app, menu, `<div class="row1"><div class="bc">${esc(t)}</div></div><div class="row2"></div>`, `<div class="o_empty"><b>${esc(t)}</b>Qaybtan waxaa la dhisayaa tallaabooyinka xiga — sida Odoo oo kale ayay noqon doontaa.</div>`);
+}
+
+// ---------- Cashier: Cashier's Appointment ----------
+const STATES = { draft: 'Draft', scheduled: 'Scheduled', patient_in: 'Patient IN', waiting_result: 'Waiting Result', in_review: 'IN Review', result_completed: 'Result Completed', completed: 'Completed', cancelled: 'Cancelled', revisit: 'Revisit' };
+const AL = { q: '', today: true, off: 0, lim: 80, total: 0, rows: [] };
+const ageRed = (t) => { const n = parseInt(t, 10); return /M|D/.test(t) || n >= 60 || n <= 5; };
+async function apptList(app, menu) {
+  page(app, menu, `<div class="row1"><div class="bc">Cashier's Appointment</div><div class="search o_facets">${AL.today ? '<span class="facet"><i class="bi bi-funnel-fill"></i> Today Appointment <a id="fx">×</a></span>' : ''}<input id="q" placeholder="Search..." value="${esc(AL.q)}"><i class="bi bi-search" style="color:#666"></i></div></div>
+    <div class="row2"><button class="btn btn-p" id="new">Create</button><span class="o_filt"><a id="ft"><i class="bi bi-funnel-fill"></i> Filters</a></span><div class="pager"><span id="pg"></span><button id="pv"><i class="bi bi-chevron-left"></i></button><button id="nx"><i class="bi bi-chevron-right"></i></button></div></div>`,
+    `<div class="o_list"><table class="o_lt o_appt"><thead><tr><th style="width:28px"><input type="checkbox" disabled></th><th class="num">Queue</th><th>Appointment #</th><th>Patient</th><th class="hide-m">Alert</th><th class="hide-m">Visit #</th><th>ID#</th><th>Patient A...</th><th class="hide-m">Appointment Slot</th><th class="hide-m">Patient In Date</th><th class="hide-m">Patient Ty...</th><th class="hide-m">Appointment Type</th><th>Appointment Date</th><th>Doctor</th><th class="hide-m">Bran...</th><th class="hide-m">Payment Type</th><th>State</th></tr></thead><tbody id="tb"><tr><td colspan="17" class="o_empty">Loading…</td></tr></tbody></table></div>`);
+  const load = async () => {
+    try {
+      const r = await call('hms_appt_search', { p: { q: AL.q, today: AL.today, limit: AL.lim, offset: AL.off } });
+      AL.total = r.total; AL.rows = r.rows;
+      $('#pg').textContent = r.total ? `${AL.off + 1}-${Math.min(AL.off + AL.lim, r.total)} / ${r.total}` : '0';
+      $('#tb').innerHTML = r.rows.length ? r.rows.map((a) => { const age = ageOf(a.birth_date, a.age_text), loyal = a.visit_no >= 5;
+        return `<tr data-id="${a.id}" class="${loyal ? 'loyal' : ''} ${a.state === 'cancelled' ? 'muted' : ''}"><td><input type="checkbox" onclick="event.stopPropagation()"></td><td class="num">${a.queue || ''}</td><td>${esc(a.number || '')}</td><td>${esc(a.patient)}</td><td class="hide-m"></td>
+        <td class="hide-m">${a.visit_no}${loyal ? ' ★ LOYAL' : ''}</td><td>${esc(a.patient_code)}</td><td class="${ageRed(age) ? 'age-red' : ''}">${esc(age)}</td><td class="hide-m">${a.slot === 'night' ? 'Night' : 'Day'}</td><td class="hide-m">${fmtDate(a.patient_in_date, true)}</td>
+        <td class="hide-m">${esc(a.patient_type)}</td><td class="hide-m">${a.appt_type === 'follow_up' ? 'Follow Up' : 'New'}</td><td>${fmtDate(a.appointment_date, true)}</td><td>${esc(a.doctor || '')}${a.department ? ' (' + esc(a.department) + ')' : ''}</td><td class="hide-m">${esc(a.branch)}</td><td class="hide-m">${esc(a.payment_type)}</td><td>${STATES[a.state] || a.state}</td></tr>`; }).join('')
+        : `<tr><td colspan="17"><div class="o_empty"><b>${AL.today ? 'Maanta ballan weli lama sameyn' : 'Ballan lama helin'}</b>Riix CREATE si aad u sameyso ballan cusub.</div></td></tr>`;
+      document.querySelectorAll('#tb tr[data-id]').forEach((tr) => { tr.onclick = () => go('cashier/appointments/' + tr.dataset.id); });
+    } catch (e) { notify(e.message, true); }
+  };
+  let t; $('#q').oninput = () => { clearTimeout(t); t = setTimeout(() => { AL.q = $('#q').value.trim(); AL.off = 0; load(); }, 300); };
+  if ($('#fx')) $('#fx').onclick = () => { AL.today = false; AL.off = 0; apptList(app, menu); };
+  $('#ft').onclick = () => { AL.today = !AL.today; AL.off = 0; apptList(app, menu); };
+  $('#pv').onclick = () => { if (AL.off > 0) { AL.off = Math.max(0, AL.off - AL.lim); load(); } };
+  $('#nx').onclick = () => { if (AL.off + AL.lim < AL.total) { AL.off += AL.lim; load(); } };
+  $('#new').onclick = () => go('cashier/appointments/new');
+  load();
+}
+async function apptForm(app, menu, id) {
+  await ensureRef();
+  const isNew = id === 'new';
+  let a = { state: 'draft', appt_type: 'new', branch: 'HQ', patient_type: 'OPD', slot: 'day', appointment_date: new Date().toISOString(), appointment_charge: 0, discount: 0, total: 0, refund: 0, queue: 0 };
+  if (!isNew) { try { a = await call('hms_appt_get', { p_id: Number(id) }); } catch (e) { notify(e.message, true); return go('cashier/appointments'); } }
+  let edit = isNew;
+  const docs = (S.ref.doctors || []).filter((d) => d.active);
+  const chargesOf = (did) => (S.ref.charges || []).filter((c) => c.active && String(c.doctor_id) === String(did));
+  const draw = () => {
+    const draft = a.state === 'draft';
+    const flow = ['draft', 'scheduled', a.state === 'cancelled' ? 'cancelled' : 'waiting_result'];
+    if (!flow.includes(a.state)) flow.splice(2, 0, a.state);
+    const btns = [];
+    if (draft && !edit) { btns.push(['confirm', 'Confirm'], ['free', 'Free']); }
+    if (draft && edit && !isNew) btns.push();
+    if (a.state === 'scheduled') btns.push(['print', 'Print Receipt'], ['patient_in', 'Patient IN'], ['cancel', 'Cancel']);
+    if (a.state === 'patient_in') btns.push(['print', 'Print Receipt'], ['waiting_result', 'Mark as Waiting for Results']);
+    if (['waiting_result', 'result_completed', 'completed'].includes(a.state)) btns.push(['print', 'Print Receipt'], ['revisit', 'Revisit']);
+    const sexTxt = a.sex === 'male' ? 'Male' : a.sex === 'female' ? 'Female' : '';
+    const dsel = `<select id="f_doc"><option value=""></option>${docs.map((d) => `<option value="${d.id}" data-dep="${d.department_id || ''}" ${String(a.doctor_id) === String(d.id) ? 'selected' : ''}>${esc(d.name)}${d.department ? ' (' + esc(d.department) + ')' : ''}</option>`).join('')}</select>`;
+    const allowed = chargesOf(a.doctor_id);
+    page(app, menu, `<div class="row1"><div class="bc"><a href="#cashier/appointments">Cashier's Appointment</a> / ${isNew ? 'New' : esc(a.number || 'Draft')}</div></div>
+      <div class="row2">${edit ? '<button class="btn btn-p" id="sv">Save</button><button class="btn btn-s" id="dc">Discard</button>' : (draft ? '<button class="btn btn-p" id="ed">Edit</button>' : '') + '<button class="btn btn-s" id="cr">Create</button>'}
+      ${!isNew ? `<div class="pager"><span id="pp"></span><button id="pv"><i class="bi bi-chevron-left"></i></button><button id="nx"><i class="bi bi-chevron-right"></i></button></div>` : ''}</div>`,
+      `<div class="o_form_wrap"><div class="o_form_main" style="padding:0">
+        <div class="o_statusbar">${(isNew ? [['confirm', 'Confirm'], ['free', 'Free']] : btns).map(([k, n]) => `<button class="btn" data-act="${k}">${n}</button>`).join('')}
+          <div class="o_status">${flow.map((s2) => `<span class="${s2 === a.state ? 'on' : ''}">${(STATES[s2] || s2).toUpperCase()}</span>`).join('')}</div></div>
+        <div style="padding:0 16px 16px"><div class="o_sheet">
+        <div class="o_groups"><div><div class="o_lbl">Appointment #</div><div class="o_big">${esc(a.number || '/')}</div></div><div><div class="o_lbl">QUEUE #</div><div class="o_big red">${a.queue || 0}</div></div></div>
+        <div class="o_groups"><div>
+          <div class="o_group_t">Patient Info</div>
+          ${fld('Patient', edit ? `<div class="o_pick"><input id="f_pat" autocomplete="off" value="${esc(a.patient || '')}" placeholder="Name, ID# ama mobile"><div class="o_pick_dd hidden" id="pdd"></div></div>` : `<a href="#registration/patients/${a.patient_id}">${esc(a.patient)}</a>`)}
+          ${fld('ID#', `<span id="v_code">${esc(a.patient_code || '')}</span>`)}${fld('Sex', `<span id="v_sex">${sexTxt}</span>`)}${fld('Mobile', `<span id="v_mob">${esc(a.mobile || '')}</span>`)}
+          ${fld('Patient Age', `<span id="v_age">${esc(a.patient_id ? ageOf(a.birth_date, a.age_text) : '')}</span>`)}${fld('Triage User', '', { lite: true })}
+        </div><div>
+          <div class="o_group_t">Types</div>
+          ${fld('Appointment Type', edit ? `<select id="f_type"><option value="new" ${a.appt_type === 'new' ? 'selected' : ''}>New</option><option value="follow_up" ${a.appt_type === 'follow_up' ? 'selected' : ''}>Follow Up</option></select>` : (a.appt_type === 'follow_up' ? 'Follow Up' : 'New'))}
+          ${fld('Branch', edit ? `<select id="f_branch"><option>HQ</option></select>` : esc(a.branch))}
+          ${fld('Patient Type', edit ? `<select id="f_ptype"><option>OPD</option></select>` : esc(a.patient_type))}
+          <div class="o_group_t">Doctor's Information</div>
+          ${fld('Department', `<span id="v_dep">${esc(a.department || '')}</span>`)}
+          ${fld('Doctor', edit ? dsel : esc(a.doctor ? a.doctor + (a.department ? ' (' + a.department + ')' : '') : ''))}
+          ${fld('Allowed Charge', `<div id="v_allowed">${allowed.map((c) => `<span class="tag">${esc(c.name)}</span>`).join('')}</div>`)}
+          ${fld('Charge Type', edit ? `<select id="f_charge"><option value=""></option>${allowed.map((c) => `<option value="${c.id}" ${String(a.charge_type_id) === String(c.id) ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>` : esc(a.charge_type || ''))}
+        </div></div>
+        <div class="o_groups"><div>
+          <div class="o_group_t">Appointment Information</div>
+          ${fld('Appointment Date', edit ? inp('f_date', toLocalInput(a.appointment_date), 'type="datetime-local"') : fmtDate(a.appointment_date, true))}
+          ${fld('Cancellation Reason', esc(a.cancel_reason || ''))}
+          ${fld('Appointment Slot', edit ? `<select id="f_slot"><option value="day" ${a.slot !== 'night' ? 'selected' : ''}>Day</option><option value="night" ${a.slot === 'night' ? 'selected' : ''}>Night</option></select>` : (a.slot === 'night' ? 'Night' : 'Day'))}
+          ${fld('Patient In Date', fmtDate(a.patient_in_date, true))}
+        </div><div>
+          <div class="o_group_t">Last Visit Information</div>
+          ${fld('Appointment Date', a.last_visit ? fmtDate(a.last_visit.date, true) : '')}${fld('Doctor', a.last_visit ? esc(a.last_visit.doctor || '') : '')}
+        </div></div>
+        <div class="o_groups"><div></div><div>
+          <div class="o_group_t">Charges</div>
+          ${fld('Appointment Charge', `<span id="v_ch">${Number(a.appointment_charge || 0).toFixed(2)}</span>`)}
+          ${fld('Discount Amount', edit ? inp('f_disc', Number(a.discount || 0).toFixed(2), 'type="number" step="0.01" min="0" style="max-width:120px"') : Number(a.discount || 0).toFixed(2))}
+          ${fld('Total Amount', `<span id="v_tot">${Number(a.total || 0).toFixed(2)}</span>`)}
+          ${fld('Refund Amount', Number(a.refund || 0).toFixed(2))}
+        </div></div>
+      </div></div></div><div class="o_chatter" id="chat"><div class="ct"><span>Send message</span><span>Log note</span></div><div class="o_day">${isNew ? 'Creating a new record...' : 'Loading…'}</div></div></div>`);
+    if (edit) bindEdit(); else {
+      if ($('#ed')) $('#ed').onclick = () => { edit = true; draw(); };
+      $('#cr').onclick = () => go('cashier/appointments/new');
+    }
+    document.querySelectorAll('.o_statusbar [data-act]').forEach((b) => { b.onclick = () => act(b.dataset.act); });
+    if (!isNew) {
+      const i = AL.rows.findIndex((r) => String(r.id) === String(a.id));
+      if (i >= 0) { $('#pp').textContent = `${AL.off + i + 1} / ${AL.total}`; $('#pv').onclick = () => { if (i > 0) go('cashier/appointments/' + AL.rows[i - 1].id); }; $('#nx').onclick = () => { if (i < AL.rows.length - 1) go('cashier/appointments/' + AL.rows[i + 1].id); }; }
+      else $('#pv').style.visibility = $('#nx').style.visibility = 'hidden';
+      apptChatter(a.id);
+    }
+  };
+  const recalc = () => {
+    const c = (S.ref.charges || []).find((x) => String(x.id) === $('#f_charge').value);
+    const ch = c ? Number(c.price) : 0, disc = Number($('#f_disc').value || 0);
+    $('#v_ch').textContent = ch.toFixed(2); $('#v_tot').textContent = Math.max(0, ch - disc).toFixed(2);
+  };
+  const bindEdit = () => {
+    const pin = $('#f_pat'), dd = $('#pdd'); let t;
+    pin.oninput = () => { clearTimeout(t); a.patient_id = null; t = setTimeout(async () => {
+      const q = pin.value.trim(); if (q.length < 2) { dd.classList.add('hidden'); return; }
+      const rows = await call('hms_patient_pick', { p_q: q }).catch(() => []);
+      dd.innerHTML = rows.map((p, i) => `<a data-i="${i}">${esc(p.name)} <small>${esc(p.code)} · ${esc(p.mobile || '')}</small></a>`).join('') + `<a class="cr" id="pnew">Create and Edit...</a>`;
+      dd.classList.remove('hidden');
+      dd.querySelectorAll('a[data-i]').forEach((el) => { el.onclick = () => { const p = rows[el.dataset.i]; a.patient_id = p.id; a.patient = p.name; pin.value = p.name; $('#v_code').textContent = p.code; $('#v_sex').textContent = p.sex === 'male' ? 'Male' : p.sex === 'female' ? 'Female' : ''; $('#v_mob').textContent = p.mobile || ''; $('#v_age').textContent = ageOf(p.birth_date, p.age_text); dd.classList.add('hidden'); }; });
+      $('#pnew').onclick = () => { if (confirm('Bukaan cusub ma diiwaangelinaysaa? (Ballantan waa la joojinayaa)')) go('registration/patients/new'); };
+    }, 250); };
+    $('#f_doc').onchange = () => {
+      const o = $('#f_doc').selectedOptions[0], dep = (S.ref.departments || []).find((d) => String(d.id) === (o && o.dataset.dep));
+      $('#v_dep').textContent = dep ? dep.name : '';
+      const al = chargesOf($('#f_doc').value);
+      $('#v_allowed').innerHTML = al.map((c) => `<span class="tag">${esc(c.name)}</span>`).join('');
+      $('#f_charge').innerHTML = '<option value=""></option>' + al.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+      recalc();
+    };
+    $('#f_charge').onchange = recalc; $('#f_disc').oninput = recalc;
+    $('#sv').onclick = () => save();
+    $('#dc').onclick = () => { if (isNew) go('cashier/appointments'); else { edit = false; draw(); } };
+    if (isNew) pin.focus();
+  };
+  const body = () => {
+    const o = $('#f_doc').selectedOptions[0];
+    return { id: isNew ? undefined : a.id, patient_id: a.patient_id, appt_type: $('#f_type').value, branch: $('#f_branch').value, patient_type: $('#f_ptype').value, doctor_id: $('#f_doc').value, department_id: o ? o.dataset.dep : '', charge_type_id: $('#f_charge').value, discount: $('#f_disc').value, appointment_date: $('#f_date').value ? new Date($('#f_date').value).toISOString() : '', slot: $('#f_slot').value };
+  };
+  const save = async (then) => {
+    const b = body(); if (!b.patient_id) { notify('Dooro bukaanka (Patient) liiska', true); return null; }
+    try { const r = await call('hms_appt_save', { p: b }); a = await call('hms_appt_get', { p_id: r.id }); edit = false; AL.rows = [];
+      if (isNew && !then) { go('cashier/appointments/' + r.id); return r.id; } if (!then) draw(); return r.id; }
+    catch (e) { notify(e.message, true); return null; }
+  };
+  const act = async (k) => {
+    if (k === 'print') return printReceipt(a);
+    let note = null;
+    if (k === 'cancel') { note = prompt('Cancellation Reason:'); if (!note) return; }
+    if (edit) { const nid = await save(true); if (!nid) return; }
+    try { const r = await call('hms_appt_action', { p_id: a.id, p_action: k, p_note: note }); a = r.appt; edit = false; AL.rows = [];
+      notify(k === 'confirm' || k === 'free' ? `Ballanta waa la xaqiijiyay · ${a.number} · Queue ${a.queue}` : 'Waa la keydiyay');
+      if (isNew) go('cashier/appointments/' + a.id); else draw();
+      if (k === 'confirm' || k === 'free') printReceipt(a);
+    } catch (e) { notify(e.message, true); }
+  };
+  draw();
+}
+function toLocalInput(iso) { if (!iso) return ''; const d = new Date(iso); const z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; }
+async function apptChatter(id) {
+  const box = $('#chat'); if (!box) return;
+  try {
+    const rows = await call('hms_log', { p_entity: 'appointment', p_id: String(id) });
+    const txt = (r) => r.action === 'appt_create' ? 'Appointment created' : r.action === 'appt_save' ? 'Record updated' : (r.detail && r.detail.label) || r.action;
+    box.innerHTML = `<div class="ct"><span>Send message</span><span>Log note</span></div><div class="o_day">Today</div>` + rows.map((r) => `<div class="o_msg"><div class="av">${esc((r.by || '?')[0])}</div><div><div class="who"><b>${esc(r.by || 'System')}</b> - ${fmtDate(r.at, true)}</div><div>${esc(txt(r))}${r.detail && r.detail.note ? '<br><i>' + esc(r.detail.note) + '</i>' : ''}</div></div></div>`).join('');
+  } catch (e) { box.innerHTML = '<div class="o_day">' + esc(e.message) + '</div>'; }
+}
+function printReceipt(a) {
+  const w = window.open('', '_blank', 'width=420,height=640'); if (!w) return notify('Popup-ka u ogolow si rasiidka loo daabaco', true);
+  const row = (k, v) => `<tr><td>${k}</td><td style="text-align:right">${esc(v)}</td></tr>`;
+  w.document.write(`<!doctype html><title>${esc(a.number)}</title><style>@page{size:80mm auto;margin:3mm}body{font-family:Arial;font-size:11pt;width:74mm;margin:0 auto}img{width:100%}h3{text-align:center;margin:4px 0}table{width:100%;border-collapse:collapse}td{padding:2px 0;vertical-align:top}.q{font-size:28pt;font-weight:700;text-align:center;border:2px solid #000;margin:6px 0}.t td{border-top:1px dashed #000;font-weight:700}</style>
+    <img src="${LOGO}"><h3>APPOINTMENT RECEIPT</h3><div class="q">Queue # ${a.queue || 0}</div>
+    <table>${row('Appointment #', a.number || '')}${row('Date', fmtDate(a.appointment_date, true))}${row('Patient', a.patient)}${row('ID#', a.patient_code)}${row('Age / Sex', ageOf(a.birth_date, a.age_text) + ' / ' + (a.sex === 'male' ? 'Male' : 'Female'))}${row('Doctor', a.doctor || '')}${row('Department', a.department || '')}${row('Charge Type', a.charge_type || (a.is_free ? 'FREE' : ''))}${row('Charge', '$' + Number(a.appointment_charge).toFixed(2))}${row('Discount', '$' + Number(a.discount).toFixed(2))}</table>
+    <table class="t">${row('TOTAL PAID', '$' + Number(a.total).toFixed(2))}</table><p style="text-align:center;font-size:9pt">Cashier: ${esc(S.me.full_name)}<br>Mahadsanid · Baxnaano Hospital</p><script>onload=()=>{print()}<\/script>`);
+  w.document.close();
+}
+
 const VIEWS = {
+  'cashier/appointments': (a, m, id) => (id ? apptForm(a, m, id) : apptList(a, m)),
   'registration/patients': (a, m, id) => (id ? patientForm(a, m, id) : patientList(a, m)),
   'settings/users': usersView,
   'settings/departments': refList('department', 'Departments', [['Name', (r) => esc(r.name)], ['Status', act]], (R) => R.departments, [{ key: 'name', id: 'r_name', label: 'Name', input: (r) => inp('r_name', r.name) }]),
