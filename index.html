@@ -1227,6 +1227,22 @@
                   img.style.cssText = 'width:46px;height:46px;object-fit:contain;vertical-align:middle;margin-right:7px;border:1px solid var(--line);border-radius:5px;background:#fff;';
                   img.onerror = () => { img.remove(); };
                   nameCell.append(img);
+                } else if (token && medicineParts(medName).names.some(x => x.length >= 3)) {
+                  // daawada maktabadda kuma jirto: sawirkeeda internet-ka ayaa si toos ah looga keenayaa (riix = bukaanka u lifaaq)
+                  const img = el('img', 'cl-med-thumb');
+                  img.alt = medName; img.title = 'Sawirka internet-ka — riix si aad bukaanka ugu lifaaqdo';
+                  img.referrerPolicy = 'no-referrer';
+                  img.style.cssText = 'width:46px;height:46px;object-fit:contain;vertical-align:middle;margin-right:7px;border:1px dashed var(--line);border-radius:5px;background:#fff;display:none;cursor:pointer;';
+                  nameCell.append(img);
+                  const term = medName.replace(/\s+/g, ' ').slice(0, 60);
+                  searchMedicineOnline(term).then(items => {
+                    const want = medicineParts(term).names.find(x => x.length >= 3) || '';
+                    const it = (items || []).find(x => String(x.title || '').toLowerCase().includes(want)) || (items || [])[0];
+                    if (!it) { img.remove(); return; }
+                    img.src = it.thumb || it.url; img.style.display = '';
+                    img.onerror = () => { img.remove(); };
+                    img.addEventListener('click', () => useOnlineMedicine(it, term, false, img));
+                  }).catch(() => img.remove());
                 }
                 const label = el('span', null, medName);
                 nameCell.append(label);
