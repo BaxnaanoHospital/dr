@@ -5,7 +5,7 @@
 const SB_URL = 'https://tpmsyyhrnciqqcxlfamr.supabase.co', SB_KEY = 'sb_publishable_exzgU4lfqJpzI89f8Jjl7w_5vT2d4NR';
 addEventListener('message', async (e) => {
   if (e.origin !== 'https://baxnaano.softprimeconsulting.com' || !e.data || !e.data.kind) return;
-  let token = null; try { token = localStorage.getItem('bax_hms_token'); } catch {}
+  let token = location.hash.slice(1) || null; if (!token) { try { token = localStorage.getItem('bax_hms_token'); } catch {} }
   let out;
   try {
     const r = await fetch(SB_URL + '/rest/v1/rpc/hms_import', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_token: token, p_kind: e.data.kind, p_rows: e.data.rows }) });
