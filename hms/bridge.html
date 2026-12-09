@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>HMS import bridge</title><body>HMS import bridge
+<script>
+// Admin-only import bridge: receives reference data / existing patient records from an open Odoo tab (read-only there)
+// and stores them in the HMS through hms_import (which checks that the session belongs to an admin).
+const SB_URL = 'https://tpmsyyhrnciqqcxlfamr.supabase.co', SB_KEY = 'sb_publishable_exzgU4lfqJpzI89f8Jjl7w_5vT2d4NR';
+addEventListener('message', async (e) => {
+  if (e.origin !== 'https://baxnaano.softprimeconsulting.com' || !e.data || !e.data.kind) return;
+  let token = null; try { token = localStorage.getItem('bax_hms_token'); } catch {}
+  let out;
+  try {
+    const r = await fetch(SB_URL + '/rest/v1/rpc/hms_import', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_token: token, p_kind: e.data.kind, p_rows: e.data.rows }) });
+    out = await r.json();
+    if (!r.ok) out = { error: out && out.message || r.status };
+  } catch (err) { out = { error: String(err.message || err) }; }
+  e.source.postMessage({ seq: e.data.seq, kind: e.data.kind, out }, e.origin);
+});
+</script>
