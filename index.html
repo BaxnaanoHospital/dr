@@ -1237,7 +1237,10 @@
                   const term = medName.replace(/\s+/g, ' ').slice(0, 60);
                   searchMedicineOnline(term).then(items => {
                     const want = medicineParts(term).names.find(x => x.length >= 3) || '';
-                    const it = (items || []).find(x => String(x.title || '').toLowerCase().includes(want)) || (items || [])[0];
+                    // sawirka si toos ah: kaliya marka cinwaanku magaca daawada si sax ah u leeyahay (ama 1 xaraf farqi) — sawir khaldan ka fiican tahay inaan sawir la muujin
+                    const near = (a, b) => { if (a === b) return true; if (Math.abs(a.length - b.length) > 1 || a[0] !== b[0]) return false; let i = 0, j = 0, d = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } } return d + (a.length - i) + (b.length - j) <= 1; };
+                    const hit = (x) => { const t = String(x.title || '').toLowerCase(); if (!/(tab|cap|inj|syr|susp|drop|cream|gel|oint|amp|vial|mg|mcg|ml|iu|drug|medic|pharma|thuoc|thuốc|dawa|tablet|capsule|syrup|injection|sachet|spray|inhaler|lotion|solution|powder|forte|bp|usp|ip\b)/.test(t)) return false; if (want && t.includes(want)) return true; return want.length >= 5 && t.split(/[^a-z0-9]+/).some(w => w.length >= 4 && near(w, want)); };
+                    const it = (items || []).find(hit);
                     if (!it) { img.remove(); return; }
                     img.src = it.thumb || it.url; img.style.display = '';
                     img.onerror = () => { img.remove(); };
