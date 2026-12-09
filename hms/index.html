@@ -209,6 +209,26 @@ table.o_lt{border-collapse:collapse}
 .o_list{min-height:calc(100vh - 133px)}
 .o_appt td.ell{max-width:190px;overflow:hidden;text-overflow:ellipsis}
 .o_appt td.ell-l{max-width:180px;overflow:hidden;text-overflow:ellipsis}
+
+/* home menu — measured from the hospital's Odoo 13 (1920px): apps 850px wide, 142x123 per app, icon 70px, caption 15px */
+.o_home{min-height:100vh;position:relative}
+.o_home .o_home_nav{height:46px;display:flex;align-items:center;color:#fff;background:transparent}
+.o_home .o_home_nav .back{width:41px;height:46px;display:grid;place-items:center;padding:0 12px 0 16px;color:#fff;font-size:18px;text-shadow:0 1px 0 rgba(0,0,0,.45);box-sizing:border-box;cursor:pointer}
+.o_home .o_home_nav .sp{flex:1}
+.o_home .systray{display:flex;align-items:center;height:46px}
+.o_home .systray .si,.o_main_navbar .systray .si{width:38px;height:46px;display:grid;place-items:center;font-size:14px;position:relative;color:#fff}
+.badge-n{position:absolute;top:8px;left:20px;background:#00A09D;color:#fff;font-size:9px;font-weight:700;border-radius:8px;padding:0 4px;line-height:13px}
+.o_home .userm,.o_main_navbar .userm{display:flex;align-items:center;gap:6px;padding:0 16px 0 10px;height:46px;cursor:pointer;color:#fff;font-size:13px;white-space:nowrap}
+.o_home .userm .av,.o_main_navbar .userm .av{width:22px;height:22px;border-radius:50%;background:#e9e9e9;color:#9a9a9a;display:grid;place-items:center;font-size:11px}
+.o_home .o_apps{width:850px;max-width:100%;margin:89px auto 0;display:flex;flex-wrap:wrap}
+.o_home .o_app{width:142px;height:123px;padding:10px 0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;cursor:pointer;text-decoration:none;border-radius:3%}
+.o_home .o_app:hover{background:rgba(255,255,255,.05)}
+.o_home .o_app_icon{width:70px;height:70px;border-radius:4%;display:grid;place-items:center;font-size:38px;position:relative;overflow:hidden;box-shadow:0 8px 0 -10px #000}
+.o_home .o_app_icon:after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 52%,rgba(0,0,0,.14) 52%)}
+.o_home .o_app_icon.round{border-radius:50%}
+.o_home .o_app_icon i{position:relative;z-index:1;text-shadow:3px 3px 0 rgba(0,0,0,.12)}
+.o_home .o_caption{width:140px;margin:4px 0;font-size:15px;line-height:23px;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.8);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:860px){.o_home .o_apps{width:100%;justify-content:center;margin-top:30px}.o_home .o_app{width:33%}}
 </style>
 </head>
 <body>
@@ -238,26 +258,26 @@ const call = (fn, args) => rpc(fn, Object.assign({ p_token: S.token }, args || {
 const ROLES = { admin: 'Administrator', manager: 'Manager', reception: 'Reception', cashier: 'Cashier', doctor: 'Doctor', nurse: 'Nurse / Triage', pharmacy: 'Pharmacy', lab: 'Laboratory', accountant: 'Accountant' };
 const SOON = 'Qaybtan waa la dhisayaa';
 const APPS = [
-  { id: 'discuss', name: 'Discuss', icon: 'bi-chat-dots-fill', color: '#e4567a', roles: ['*'], soon: SOON },
-  { id: 'calendar', name: 'Calendar', icon: 'bi-calendar3', color: '#a8a35a', roles: ['*'], soon: SOON },
-  { id: 'contacts', name: 'Contacts', icon: 'bi-person-lines-fill', color: '#2c8e8c', roles: ['*'], soon: SOON },
-  { id: 'registration', name: 'Registration', icon: 'bi-hospital-fill', color: '#4a3c9c', roles: ['reception', 'cashier', 'manager'], menus: [['patients', 'Patient']] },
-  { id: 'cashier', name: 'Cashier', icon: 'bi-cash-stack', color: '#3d3a8a', roles: ['cashier', 'reception', 'manager'], menus: [
+  { id: 'discuss', name: 'Discuss', icon: 'bi-chat-left-text-fill', color: '#d35b85', roles: ['*'], soon: SOON },
+  { id: 'calendar', name: 'Calendar', icon: 'bi-calendar3', color: '#b8b06d', roles: ['*'], soon: SOON },
+  { id: 'contacts', name: 'Contacts', icon: 'bi-person-vcard', color: '#2f8f86', roles: ['*'], soon: SOON },
+  { id: 'registration', name: 'Registration', icon: 'bi-clipboard2-plus-fill', color: '#3b1f8f', fg: '#f4c6ff', roles: ['reception', 'cashier', 'manager'], menus: [['patients', 'Patient']] },
+  { id: 'cashier', name: 'Cashier', icon: 'bi-calculator-fill', color: '#2e1a7a', fg: '#d9dde8', roles: ['cashier', 'reception', 'manager'], menus: [
       ['appointments', 'Appointment'], ['followups-today', 'Follow-ups Due Today'], ['followups', 'Follow Ups'], ['dental', 'Dental Payment'], ['requests', 'Requests'], ['vaccination', 'Vaccination'],
       ['inpatient', 'Inpatient', [['ip-admitted', 'Admitted'], ['ip-discharge-req', 'Discharge Request'], ['ip-discharged', 'Discharged'], ['ip-credit', 'Credit Discharge'], ['ip-credit-report', 'Credit Discharge Report']]],
       ['billing', 'Billing Payment'], ['emergency', 'Emergency Patients', [['er-admitted', 'Admitted'], ['er-discharge-req', 'Discharge Request'], ['er-discharged', 'Discharged']]],
       ['maternity', 'Maternity Discharge'], ['cash-mgmt', 'Cashier Management', [['cash-transfer', 'Cash Transfer']]], ['payment', 'Payment'], ['ledger', 'Patient Ledger'],
       ['insurance', 'Insurance', [['ins-company', 'Insurance Company'], ['ins-transaction', 'Insurance Transaction']]]] },
-  { id: 'sales', name: 'Sales', icon: 'bi-graph-up-arrow', color: '#d07b3e', roles: ['cashier', 'manager'], soon: SOON },
-  { id: 'dashboard', name: 'My Dashboard', icon: 'bi-speedometer2', color: '#d8455b', roles: ['*'], soon: SOON },
-  { id: 'emergency', name: 'Emergency', icon: 'bi-exclamation-octagon-fill', color: '#7a1f1f', roles: ['cashier', 'nurse', 'manager'], soon: SOON },
-  { id: 'referral', name: 'Referral', icon: 'bi-person-plus-fill', color: '#3f6fb0', roles: ['cashier', 'manager'], soon: SOON },
-  { id: 'tickets', name: 'Support Tickets', icon: 'bi-life-preserver', color: '#6f7bd1', roles: ['*'], soon: SOON },
-  { id: 'pos', name: 'Point of Sale', icon: 'bi-shop', color: '#5a5a5a', roles: ['cashier', 'pharmacy', 'manager'], soon: SOON },
-  { id: 'timeoff', name: 'Time Off', icon: 'bi-person-gear', color: '#a89a49', roles: ['*'], soon: SOON },
-  { id: 'expenses', name: 'Expenses', icon: 'bi-currency-dollar', color: '#55595c', roles: ['*'], soon: SOON },
-  { id: 'advance', name: 'Employee Advance', icon: 'bi-wallet2', color: '#1f4f8a', roles: ['*'], soon: SOON },
-  { id: 'assets', name: 'Asset Management', icon: 'bi-tools', color: '#222', roles: ['*'], soon: SOON },
+  { id: 'sales', name: 'Sales', icon: 'bi-graph-up-arrow', color: '#d0773f', roles: ['cashier', 'manager'], soon: SOON },
+  { id: 'dashboard', name: 'My Dashboard', icon: 'bi-clipboard-data-fill', color: '#e1495d', roles: ['*'], soon: SOON },
+  { id: 'emergency', name: 'Emergency', icon: 'bi-bell-fill', color: '#2b1470', fg: '#e3242b', roles: ['cashier', 'nurse', 'manager'], soon: SOON },
+  { id: 'referral', name: 'Referral', icon: 'bi-person-plus-fill', color: '#3a6fae', roles: ['cashier', 'manager'], soon: SOON },
+  { id: 'tickets', name: 'Support Tickets', icon: 'bi-life-preserver', color: '#7e8ad1', roles: ['*'], soon: SOON },
+  { id: 'pos', name: 'Point of Sale', icon: 'bi-shop-window', color: '#555', roles: ['cashier', 'pharmacy', 'manager'], soon: SOON },
+  { id: 'timeoff', name: 'Time Off', icon: 'bi-person-fill-gear', color: '#b6ab5c', roles: ['*'], soon: SOON },
+  { id: 'expenses', name: 'Expenses', icon: 'bi-person-fill-dash', color: '#55595c', roles: ['*'], soon: SOON },
+  { id: 'advance', name: 'Employee Advance', icon: 'bi-bank2', color: '#173f7a', round: true, roles: ['*'], soon: SOON },
+  { id: 'assets', name: 'Asset Management', icon: 'bi-tools', color: '#fff', fg: '#000', roles: ['*'], soon: SOON },
   { id: 'settings', name: 'Settings', icon: 'bi-gear-fill', color: '#6a6a6a', roles: [], menus: [['users', 'Users'], ['departments', 'Departments'], ['doctors', 'Doctors'], ['charges', 'Charges & Prices']] }
 ];
 const canApp = (a) => S.me && (S.me.role === 'admin' || a.roles.includes('*') || a.roles.includes(S.me.role));
@@ -329,13 +349,16 @@ function bindUser() {
   um.onclick = (e) => { e.stopPropagation(); let d = $('#udd'); if (d) return d.remove(); um.insertAdjacentHTML('afterend', `<div class="dd" id="udd"><a style="color:#999;cursor:default">${esc(ROLES[S.me.role] || S.me.role)} · ${esc(S.me.username)}</a><a id="cpw">Beddel password</a><a id="lo">Log out</a></div>`); $('#cpw').onclick = () => renderChangePw(false); $('#lo').onclick = logout; };
   document.addEventListener('click', () => { const d = $('#udd'); if (d) d.remove(); }, { once: true });
 }
+let lastApp = null;
 function renderHome() {
-  const ini = (S.me.full_name || '?').trim()[0];
-  $('#app').innerHTML = `<div class="o_home"><div class="hdr"><span>${esc(S.me.full_name)} · ${esc(ROLES[S.me.role])}</span><a style="color:#fff" id="hcp">Password</a><a style="color:#fff" id="hlo">Log out</a></div>
-    <div class="grid">${APPS.filter(canApp).map((a) =>
-      `<div class="o_app" data-app="${a.id}"><div class="ic" style="background:${a.color}"><i class="bi ${a.icon}"></i></div><div>${esc(a.name)}</div></div>`).join('')}</div></div>`;
-  document.querySelectorAll('.o_app').forEach((el) => { el.onclick = () => { const a = APPS.find((x) => x.id === el.dataset.app); if (a.soon) return notify(a.name + ': ' + a.soon + ' (tallaabooyinka xiga)'); go(a.id + '/' + a.menus[0][0]); }; });
-  $('#hlo').onclick = logout; $('#hcp').onclick = () => renderChangePw(false);
+  $('#app').innerHTML = `<div class="o_home"><div class="o_home_nav"><a class="back" id="hback" title="Back"><i class="bi bi-chevron-left"></i></a><div class="sp"></div>
+      <div class="systray"><span class="si"><i class="bi bi-chat-fill"></i><b class="badge-n">0</b></span><span class="si"><i class="bi bi-clock"></i></span></div>
+      <div class="userm" id="um"><span class="av"><i class="bi bi-camera-fill"></i></span><span>${esc(S.me.full_name)}</span><i class="bi bi-caret-down-fill" style="font-size:8px"></i></div></div>
+    <div class="o_apps">${APPS.filter(canApp).map((a) =>
+      `<a class="o_app" data-app="${a.id}"><div class="o_app_icon ${a.round ? 'round' : ''}" style="background:${a.color};color:${a.fg || '#fff'}"><i class="bi ${a.icon}"></i></div><div class="o_caption">${esc(a.name)}</div></a>`).join('')}</div></div>`;
+  document.querySelectorAll('.o_app').forEach((el) => { el.onclick = () => { const a = APPS.find((x) => x.id === el.dataset.app); if (a.soon) return notify(a.name + ': ' + a.soon + ' (tallaabooyinka xiga)'); lastApp = a.id; go(a.id + '/' + a.menus[0][0]); }; });
+  $('#hback').onclick = () => { if (lastApp) { const a = APPS.find((x) => x.id === lastApp); go(a.id + '/' + a.menus[0][0]); } };
+  bindUser();
 }
 async function ensureRef(force) { if (!S.ref || force) S.ref = await call('hms_ref'); return S.ref; }
 
