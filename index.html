@@ -316,6 +316,28 @@
     .medicine-divider { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
     #medicine-library-dialog .form-control { margin-top: 3px; }
 
+
+    /* ℞ Warqadda daawada (A5) */
+    #rx-dialog { width: min(98vw, 1060px); max-height: 94vh; overflow: auto; }
+    .rx-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; }
+    @media (max-width: 860px) { .rx-wrap { grid-template-columns: 1fr; } .rx-prev { order: -1; } }
+    .rx-pt { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .rx-pt .wide { grid-column: span 2; }
+    @media (max-width: 560px) { .rx-pt { grid-template-columns: 1fr 1fr; } }
+    .rx-pt label, .rx-head span { font-size: 10.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .02em; }
+    .rx-pt input { width: 100%; }
+    .rx-head, .rx-row { display: grid; grid-template-columns: minmax(150px, 2.4fr) 1.1fr 0.9fr 1.2fr 0.7fr 0.8fr 0.7fr 28px; gap: 5px; align-items: center; }
+    .rx-head { padding: 0 2px 4px; }
+    .rx-row { margin-bottom: 6px; }
+    .rx-row input, .rx-row select { width: 100%; min-width: 0; padding: 6px 6px; font-size: 13px; }
+    .rx-row .rx-x { border: 0; background: none; color: var(--danger); font-size: 20px; cursor: pointer; line-height: 1; }
+    @media (max-width: 700px) { .rx-head { display: none; } .rx-row { grid-template-columns: 1fr 1fr 1fr; padding: 8px; border: 1px solid var(--line); } .rx-row .rx-n { grid-column: 1 / -1; } }
+    .rx-add { margin-top: 4px; }
+    .rx-prev { position: sticky; top: 0; align-self: start; }
+    .rx-prev canvas { width: 100%; border: 1px solid var(--line); box-shadow: 0 2px 10px rgba(0,0,0,.12); background: #fff; }
+    .rx-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; padding: 12px 16px; border-top: 1px solid var(--line); position: sticky; bottom: 0; background: #fff; }
+    .rx-actions .btn { min-height: 36px; padding: 6px 16px; font-size: 13px; }
+
     /* Notifications: .o_notification */
     .o_notification_manager { position: fixed; top: 54px; right: 12px; z-index: 1055; width: 320px; max-width: calc(100% - 24px); display: grid; gap: 8px; pointer-events: none; }
     .o_notification { pointer-events: auto; padding: 9px 12px; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--primary); box-shadow: 0 3px 12px rgba(0, 0, 0, .16); font-size: 12.5px; color: var(--text); animation: slidein .18s ease-out; }
@@ -455,7 +477,7 @@
         </div>
         <div class="o_composer hidden" id="composer">
           <div class="o_file_chip hidden" id="file-chip"><span id="file-status"></span><button class="o_icon_btn" id="remove-file" type="button" aria-label="Faylka ka saar"><svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
-          <div class="medicine-toolbar"><button class="btn btn-secondary" id="medicine-library-open" type="button">💊 Maktabadda daawooyinka</button></div>
+          <div class="medicine-toolbar"><button class="btn btn-primary" id="rx-open" type="button">℞ Qor daawo · Print</button><button class="btn btn-secondary" id="medicine-library-open" type="button">💊 Maktabadda daawooyinka</button></div>
           <div class="quick-replies" id="quick-replies" aria-label="Fariimo diyaarsan"></div>
           <div class="o_composer_box">
             <textarea id="message-input" rows="1" placeholder="Qor fariinta bukaanka…" aria-label="Qoraalka fariinta"></textarea>
@@ -497,6 +519,36 @@
     </form>
   </dialog>
 
+  <dialog id="rx-dialog" aria-labelledby="rx-title">
+    <div class="modal-header"><h3 id="rx-title">℞ Warqadda daawada</h3><button class="o_icon_btn" id="rx-close-x" type="button" aria-label="Xir">×</button></div>
+    <div class="modal-body">
+      <div class="rx-wrap">
+        <div>
+          <div class="rx-pt">
+            <div class="wide"><label for="rx-name">Magaca bukaanka</label><input class="form-control" id="rx-name"></div>
+            <div><label for="rx-id">Patient ID</label><input class="form-control" id="rx-id"></div>
+            <div><label for="rx-age">Da'da</label><input class="form-control" id="rx-age" placeholder="8 Y"></div>
+            <div><label for="rx-sex">Sex</label><select class="form-control" id="rx-sex"><option></option><option>Male</option><option>Female</option></select></div>
+            <div><label for="rx-appt">Appointment #</label><input class="form-control" id="rx-appt"></div>
+            <div class="wide"><label for="rx-doctor">Dhakhtarka</label><input class="form-control" id="rx-doctor"></div>
+          </div>
+          <div class="rx-head"><span>Daawada</span><span>Form/Route</span><span>Freq</span><span>Time</span><span>Dose</span><span>Maalmo</span><span>Qty</span><span></span></div>
+          <div id="rx-rows"></div>
+          <button class="btn btn-secondary rx-add" id="rx-add" type="button">+ Daawo kale</button>
+          <datalist id="rx-med-list"></datalist>
+          <datalist id="rx-form-list"><option>TAB</option><option>CAP</option><option>SYRUP</option><option>SUSP</option><option>INJ</option><option>DROPS</option><option>CREAM</option><option>GEL</option><option>SPRAY</option><option>INHALER</option><option>SACHET</option><option>ORAL</option><option>IV</option><option>IM</option></datalist>
+          <datalist id="rx-freq-list"><option>1x1</option><option>1x2</option><option>1x3</option><option>1x4</option><option>PRN</option><option>STAT</option><option>Weekly</option></datalist>
+          <datalist id="rx-time-list"><option>After Meal</option><option>Before Meal</option><option>With Meal</option><option>At Bedtime</option><option>Morning</option><option>Empty Stomach</option></datalist>
+        </div>
+        <div class="rx-prev"><canvas id="rx-canvas" width="1748" height="2480" aria-label="Muuqaalka warqadda A5"></canvas></div>
+      </div>
+    </div>
+    <div class="rx-actions">
+      <button class="btn btn-secondary" id="rx-close" type="button">Xir</button>
+      <button class="btn btn-secondary" id="rx-print" type="button">🖨 Daabac (A5)</button>
+      <button class="btn btn-primary" id="rx-send" type="button">📤 Bukaanka u dir</button>
+    </div>
+  </dialog>
   <dialog id="medicine-library-dialog" aria-labelledby="medicine-library-title">
     <div class="modal-header"><h3 id="medicine-library-title">💊 Maktabadda daawooyinka</h3><button class="o_icon_btn" id="medicine-library-close-x" type="button" aria-label="Xir">×</button></div>
     <div class="modal-body">
@@ -1043,7 +1095,7 @@
           history: p[9] || '',
           rx_history: (p[13] || []).slice(0, 12).map(x => [x.medication, x.dosage, x.duration, x.doctor, x.date, x.instructions].filter(Boolean).join(' · ')).join(' | '),
           followups: (p[12] || []).slice(0, 10).map(x => [x.date, x.dueDate, x.doctor, x.status].filter(Boolean).join(' · ')).join(' | '),
-          visits: vs.map(v => ({ date: v[4] || '', doctor: v[3] || '', speciality: '', type: v[7] || '', complaint: v[8] || '', assessment: v[11] || '', diagnosis: v[10] || '', diseases: v[10] ? String(v[10]).split(/;\s*/) : [], custom: '', past: v[9] || '', drugs_history: '', allergies: '', next: v[12] || '', meds: (v[14] || []).map(m => ({ name: m[0], dose: m[1], freq: '', dur: m[2] })), labs: (v[15] || []).map(l => ({ test: l[0], state: l[1], result: l[2] })) }))
+          visits: vs.map(v => ({ ap: v[1] || '', date: v[4] || '', doctor: v[3] || '', speciality: '', type: v[7] || '', complaint: v[8] || '', assessment: v[11] || '', diagnosis: v[10] || '', diseases: v[10] ? String(v[10]).split(/;\s*/) : [], custom: '', past: v[9] || '', drugs_history: '', allergies: '', next: v[12] || '', meds: (v[14] || []).map(m => ({ name: m[0], dose: m[1], freq: '', dur: m[2] })), labs: (v[15] || []).map(l => ({ test: l[0], state: l[1], result: l[2] })) }))
         };
       });
       return { source: 'localStorage', search: q0, total: result.length, patients: result };
@@ -1067,7 +1119,9 @@
       }).finally(() => { if (timer !== null) window.clearTimeout(timer); });
     }
     const fmtD = (v) => String(v || '').slice(0, 10);
+    let rxClinic = null;
     function renderClinic(data) {
+      rxClinic = data || null;
       const box = $('clinic-body'); box.textContent = '';
       const sum = $('clinic-sum'); sum.textContent = '';
       const pts = (data && data.patients) || [];
@@ -2015,6 +2069,170 @@
     $('record-button').addEventListener('click', toggleRecording);
     $('send-button').addEventListener('click', sendMessage);
     $('medicine-library-open').addEventListener('click', openMedicineLibrary);
+
+    // ---- ℞ Warqadda daawada: dhakhtarku daawo ayuu qoraa -> A5 nidaamsan (sida print-ka isbitaalka) -> daabac ama bukaanka u dir ----
+    // Daawooyinkii hore lama raaciyo: kaliya waxa hadda la qoray ayaa warqadda ku jira.
+    const RX_DOCTOR = { harith: 'DR. HARITH ABDULKADIR', yaxye: 'DR. YAHYA SHOOLE', sadia: 'DR. SADIO', hersi: 'DR. HERSI', saney: 'DR. SANEY' };
+    const RX_LOGO = 'https://tpmsyyhrnciqqcxlfamr.supabase.co/storage/v1/object/public/dr-files/brand/odoo-company-logo.jpg';
+    let rxLogo = null, rxLogoTried = false, rxDrawT = null;
+    function rxLoadLogo() {
+      if (rxLogoTried) return Promise.resolve(rxLogo); rxLogoTried = true;
+      return new Promise((res) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { rxLogo = im; res(im); }; im.onerror = () => res(null); im.src = RX_LOGO; });
+    }
+    function rxStamp(d = new Date()) { const z = (n) => String(n).padStart(2, '0'); return `${z(d.getMonth() + 1)}/${z(d.getDate())}/${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`; }
+    function rxAddRow(v = {}) {
+      const row = el('div', 'rx-row');
+      const mk = (cls, ph, list, val, type = 'text') => { const i = el('input', 'form-control ' + cls); i.type = type; i.placeholder = ph; if (list) i.setAttribute('list', list); i.value = val || ''; i.addEventListener('input', rxQueue); return i; };
+      const name = mk('rx-n', 'Magaca daawada · tusaale BUSCOPAN TAB 10MG', 'rx-med-list', v.name);
+      name.addEventListener('change', () => { const m = String(name.value).match(/\b(TAB|TABS|CAP|CAPS|SYRUP|SYR|SUSP|INJ|DROPS?|CREAM|GEL|SPRAY|SACHET)\b/i); if (m && !form.value) { form.value = m[1].toUpperCase().replace(/^TABS$/, 'TAB').replace(/^CAPS$/, 'CAP').replace(/^SYR$/, 'SYRUP'); rxQueue(); } });
+      const form = mk('rx-f', 'ORAL', 'rx-form-list', v.form);
+      const freq = mk('rx-q', '1x1', 'rx-freq-list', v.freq || '1x1');
+      const time = mk('rx-t', 'After Meal', 'rx-time-list', v.time || 'After Meal');
+      const dose = mk('rx-d', '', null, v.dose);
+      const days = mk('rx-dy', '10', null, v.days, 'number'); days.min = '0';
+      const qty = mk('rx-qt', '1', null, v.qty || '1');
+      const x = el('button', 'rx-x', '×'); x.type = 'button'; x.title = 'Ka saar'; x.addEventListener('click', () => { row.remove(); if (!$('rx-rows').children.length) rxAddRow(); rxQueue(); });
+      row.append(name, form, freq, time, dose, days, qty, x); $('rx-rows').append(row);
+      return name;
+    }
+    function rxData() {
+      const meds = [...$('rx-rows').children].map((r) => {
+        const g = (c) => String(r.querySelector('.' + c)?.value || '').trim();
+        return { name: g('rx-n').toUpperCase(), form: g('rx-f').toUpperCase(), freq: g('rx-q'), time: g('rx-t'), dose: g('rx-d'), days: g('rx-dy'), qty: g('rx-qt') };
+      }).filter((m) => m.name);
+      return { name: $('rx-name').value.trim().toUpperCase(), id: $('rx-id').value.trim(), age: $('rx-age').value.trim(), sex: $('rx-sex').value, appt: $('rx-appt').value.trim(), doctor: $('rx-doctor').value.trim().toUpperCase(), date: $('rx-dialog').dataset.date || rxStamp(), meds };
+    }
+    function rxQueue() { clearTimeout(rxDrawT); rxDrawT = setTimeout(rxDraw, 120); }
+    function rxDraw() {
+      const c = $('rx-canvas'), x = c.getContext('2d'), W = c.width, H = c.height, d = rxData();
+      const BLUE = '#1d4f91', GREEN = '#7cc242', INK = '#222', GRAY = '#555', F = 'Arial, Helvetica, sans-serif';
+      x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.textBaseline = 'alphabetic';
+      // header (logo)
+      if (rxLogo) {
+        const r = rxLogo.width / rxLogo.height;
+        if (r > 2.2) { const w = W - 160, h = Math.min(w / r, 380); x.drawImage(rxLogo, 80, 70, h * r, h); }
+        else { const h = 330; x.drawImage(rxLogo, 70, 70, h * r, h); rxWord(x, 90 + h * r, 70, BLUE, GREEN, F, W); }
+      } else rxWord(x, 80, 70, BLUE, GREEN, F, W);
+      // patient box (cabbirkiisu wuxuu la socdaa xogta)
+      const bx = 110, by = 470, bw = W - 220, DV = bx + bw * 0.55;
+      const lab = (t, X, Y) => { x.font = `bold 40px ${F}`; x.fillStyle = INK; x.fillText(t, X, Y); };
+      const val = (t, X, Y, maxW) => { x.font = `38px ${F}`; x.fillStyle = '#333'; return rxWrap(x, t || '', X, Y, maxW, 50, 2); };
+      const L = bx + 40, LV = bx + 345, R = DV + 40, RV = DV + 290;
+      const y1 = by + 90;
+      lab('Patient Name:', L, y1); const ny = val(d.name, LV, y1, DV - LV - 25);
+      const y2 = Math.max(y1 + 90, ny + 72), y3 = y2 + 78, y4 = y3 + 78;
+      lab('Patient Age:', L, y2); val(d.age, LV, y2, DV - LV - 25);
+      lab('Date:', L, y3); val(d.date, LV, y3, DV - LV - 25);
+      lab('Appointment #:', L, y4); val(d.appt, LV, y4, DV - LV - 25);
+      lab('Patient ID#:', R, y1); val(d.id, RV, y1, bx + bw - RV - 30);
+      lab('Sex:', R, y2); val(d.sex, RV, y2, bx + bw - RV - 30);
+      lab('Doctor:', R, y4); const dy = val(d.doctor, RV, y4, bx + bw - RV - 30);
+      const bh = Math.max(y4, dy) + 55 - by;
+      x.lineWidth = 5; x.strokeStyle = '#3a4a5a'; x.beginPath(); x.roundRect(bx, by, bw, bh, 34); x.stroke();
+      x.strokeStyle = '#333'; x.lineWidth = 4; x.beginPath(); x.moveTo(DV, by + 35); x.lineTo(DV, y2 + 20); x.moveTo(DV, y4 - 50); x.lineTo(DV, Math.max(y4, dy) + 15); x.stroke();
+      // table
+      const cols = [['Medicine Brand Name', 0], ['Form/Route', 0.28], ['Frequency', 0.415], ['Time to Take', 0.53], ['Dose', 0.67], ['Duration', 0.74], ['Quantity', 0.855]];
+      const tx = 110, tw = W - 220, ty = by + bh + 100;
+      x.strokeStyle = '#444'; x.lineWidth = 4; x.beginPath(); x.moveTo(tx, ty - 20); x.lineTo(tx + tw, ty - 20); x.stroke();
+      x.font = `bold 34px ${F}`; x.fillStyle = INK; cols.forEach(([t, p]) => x.fillText(t, tx + tw * p, ty + 34));
+      x.lineWidth = 4; x.beginPath(); x.moveTo(tx, ty + 60); x.lineTo(tx + tw, ty + 60); x.stroke();
+      let y = ty + 60; x.lineWidth = 2.5;
+      d.meds.forEach((m) => {
+        x.font = `36px ${F}`; x.fillStyle = '#222';
+        const endY = rxWrap(x, m.name, tx + 4, y + 52, tw * 0.27, 44, 3);
+        const cell = (t, p, w) => { x.font = `36px ${F}`; return rxWrap(x, t, tx + tw * p, y + 52, tw * w, 44, 2); };
+        const e2 = cell(m.form ? '/ ' + m.form : '', 0.28, 0.125); cell(m.freq, 0.435, 0.085); cell(m.time, 0.53, 0.135); cell(m.dose, 0.68, 0.055);
+        cell(m.days ? m.days + '  Days' : '', 0.74, 0.11); cell(m.qty === '' ? '' : (isNaN(Number(m.qty)) ? m.qty : Number(m.qty).toFixed(3)), 0.865, 0.13);
+        y = Math.max(y + 76, endY + 24, e2 + 24); x.strokeStyle = '#777'; x.beginPath(); x.moveTo(tx, y); x.lineTo(tx + tw, y); x.stroke();
+      });
+      if (!d.meds.length) { x.font = `italic 38px ${F}`; x.fillStyle = '#aaa'; x.fillText('Daawo weli lama qorin', tx + 6, y + 60); }
+      // footer
+      x.strokeStyle = '#333'; x.lineWidth = 3; x.beginPath(); x.moveTo(W - 640, H - 250); x.lineTo(W - 110, H - 250); x.stroke();
+      x.font = `36px ${F}`; x.fillStyle = GRAY; x.textAlign = 'center'; x.fillText('Saxiixa dhakhtarka', W - 375, H - 200); x.textAlign = 'left';
+      x.fillStyle = GREEN; x.fillRect(0, H - 110, W, 14); x.fillStyle = BLUE; x.fillRect(0, H - 96, W, 96);
+      x.font = `bold 36px ${F}`; x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText('Baxnaano Hospital · Mogadishu, Somalia', W / 2, H - 36); x.textAlign = 'left';
+    }
+    function rxWord(x, X, Y, BLUE, GREEN, F, W) {
+      x.fillStyle = BLUE; x.font = `900 190px ${F}`; x.fillText('BAXNAANO', X, Y + 170);
+      x.fillStyle = GREEN; x.font = `bold 150px ${F}`; x.fillText('HOSPITAL', X + 8, Y + 330);
+    }
+    function rxWrap(x, text, X, Y, maxW, lh, maxLines) {
+      const words = String(text || '').split(/\s+/).filter(Boolean); let line = '', n = 0, y = Y;
+      for (let i = 0; i < words.length; i++) {
+        const t = line ? line + ' ' + words[i] : words[i];
+        if (x.measureText(t).width > maxW && line) { x.fillText(line, X, y); n++; y += lh; line = words[i]; if (n >= maxLines - 1) { line = words.slice(i).join(' '); break; } }
+        else line = t;
+      }
+      if (line) { while (x.measureText(line).width > maxW && line.length > 3) line = line.slice(0, -2) + '…'; x.fillText(line, X, y); }
+      return y;
+    }
+    function rxPatient() {
+      const pts = (rxClinic && rxClinic.patients) || [];
+      return pts.length === 1 ? pts[0] : null;
+    }
+    async function openRx() {
+      if (!selectedNumber) { notify('Marka hore fur wada-hadalka bukaanka.', 'warn'); return; }
+      const p = rxPatient();
+      if (!p && ((rxClinic && rxClinic.patients) || []).length > 1) notify('Diiwaanno badan ayaa la helay — xogta bukaanka gacanta ku hubi.', 'warn', 6000);
+      const sexOf = (g) => /^f|dhedig|female/i.test(String(g || '')) ? 'Female' : /^m|lab|male/i.test(String(g || '')) ? 'Male' : '';
+      const ageOf = (a) => { a = String(a || '').trim(); return /^\d+$/.test(a) ? a + ' Y' : a; };
+      $('rx-name').value = (p && p.name) || ($('patient-title').textContent || '').replace(/^Dooro bukaan$/, '');
+      $('rx-id').value = (p && p.code) || ''; $('rx-age').value = ageOf(p && p.age); $('rx-sex').value = sexOf(p && p.gender);
+      const v0 = p && Array.isArray(p.visits) ? p.visits[0] : null;
+      $('rx-appt').value = (v0 && (v0.ap || v0.appointment || v0.apptNum)) || '';
+      $('rx-doctor').value = RX_DOCTOR[doctorKey] || (doctorNames[doctorKey] || '').toUpperCase();
+      $('rx-dialog').dataset.date = rxStamp();
+      // magacyada daawooyinka la soo jeedinayo: maktabadda + daawooyinkii hore ee bukaankan (waa talo keliya, warqadda laguma daro)
+      const names = new Set(); (medicineLibrary || []).forEach((m) => m && m.name && names.add(m.name));
+      ((p && p.visits) || []).forEach((v) => (v.meds || v.medicines || []).forEach((m) => { const n = Array.isArray(m) ? m[0] : (m.name || m.medication); if (n) names.add(String(n).replace(/^\[[^\]]*\]\s*/, '').trim()); }));
+      $('rx-med-list').replaceChildren(...[...names].slice(0, 400).map((n) => { const o = document.createElement('option'); o.value = n; return o; }));
+      $('rx-rows').textContent = ''; const first = rxAddRow();
+      $('rx-dialog').showModal(); first.focus();
+      rxDraw(); if (!rxLogo) { await rxLoadLogo(); rxDraw(); }
+    }
+    function rxCheck() {
+      const d = rxData();
+      if (!d.meds.length) { notify('Ugu yaraan hal daawo qor.', 'warn'); return null; }
+      if (!d.name) { notify('Magaca bukaanka geli.', 'warn'); return null; }
+      rxDraw(); return d;
+    }
+    function rxPrint() {
+      if (!rxCheck()) return;
+      const url = $('rx-canvas').toDataURL('image/png');
+      const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+      document.body.append(f);
+      const doc = f.contentDocument;
+      doc.open(); doc.write(`<!doctype html><html><head><title>Rx</title><style>@page{size:A5 portrait;margin:0}html,body{margin:0;padding:0}img{display:block;width:148mm;height:210mm}</style></head><body><img src="${url}"></body></html>`); doc.close();
+      const img = doc.querySelector('img');
+      const go = () => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 60000); };
+      if (img.complete) setTimeout(go, 150); else img.onload = () => setTimeout(go, 150);
+    }
+    async function rxSend() {
+      const d = rxCheck(); if (!d || !selectedNumber) return;
+      const btn = $('rx-send'); btn.disabled = true;
+      try {
+        const blob = await new Promise((res) => $('rx-canvas').toBlob(res, 'image/jpeg', 0.92));
+        if (!blob) throw new Error('Sawirka warqadda lama samayn karin.');
+        const fname = 'Warqadda_daawada_' + (d.name || 'bukaan').replace(/[^A-Z0-9]+/gi, '_').slice(0, 40) + '.jpg';
+        const file = new File([blob], fname, { type: 'image/jpeg' });
+        notify('Warqadda ayaa la dirayaa…');
+        const fileUrl = await uploadFile(file);
+        await rpc('dr_send', { p_token: token, p_number: selectedNumber, p_text: 'Warqadda daawada (' + d.meds.length + ' daawo)', p_url: fileUrl, p_mime: 'image/jpeg', p_name: fname });
+        notify('✅ Warqadda daawada bukaanka waa loo diray.');
+        $('rx-dialog').close();
+        await loadPatients(); await loadThread(true);
+      } catch (error) { notify(`Lama diri karin: ${error.message || 'Khalad ayaa dhacay.'}`, 'error'); }
+      finally { btn.disabled = false; }
+    }
+    ['rx-name', 'rx-id', 'rx-age', 'rx-sex', 'rx-appt', 'rx-doctor'].forEach((id) => $(id).addEventListener('input', rxQueue));
+    $('rx-sex').addEventListener('change', rxQueue);
+    $('rx-open').addEventListener('click', openRx);
+    $('rx-add').addEventListener('click', () => { rxAddRow().focus(); rxQueue(); });
+    $('rx-close').addEventListener('click', () => $('rx-dialog').close());
+    $('rx-close-x').addEventListener('click', () => $('rx-dialog').close());
+    $('rx-print').addEventListener('click', rxPrint);
+    $('rx-send').addEventListener('click', rxSend);
+
     $('medicine-library-close-x').addEventListener('click', closeMedicineLibrary);
     $('medicine-library-close').addEventListener('click', closeMedicineLibrary);
     $('medicine-library-save').addEventListener('click', saveMedicineFromForm);
