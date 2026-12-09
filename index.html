@@ -1048,64 +1048,21 @@
       });
       return { source: 'localStorage', search: q0, total: result.length, patients: result };
     }
-    function drGatewayUrl() {
-      let url = '';
-      try { url = String(localStorage.getItem('bax_dr_gateway_url') || '').trim(); } catch {}
-      if (!url) {
-        try {
-          const cfg = JSON.parse(localStorage.getItem('bax_wa_gw') || '{}') || {};
-          url = String(cfg.url || '').trim();
-        } catch {}
-      }
-      if (!url && location.hostname.endsWith('github.io')) {
-        const entered = window.prompt('Geli URL-ka public ee Baxnaano WhatsApp Gateway (Render):', '');
-        if (entered && entered.trim()) {
-          url = entered.trim();
-          try { localStorage.setItem('bax_dr_gateway_url', url); } catch {}
-        }
-      }
-      while (url.endsWith('/')) url = url.slice(0, -1);
-      return url;
-    }
-    function changeDrGatewayUrl() {
-      const current = drGatewayUrl();
-      const entered = window.prompt('Geli URL-ka public ee Baxnaano WhatsApp Gateway (Render):', current);
-      if (entered === null) return;
-      let value = entered.trim();
-      while (value.endsWith('/')) value = value.slice(0, -1);
-      if (!value) { notify('Gateway URL lama gelin.', 'warn'); return; }
-      let parsed;
-      try { parsed = new URL(value); } catch { notify('URL sax ah geli. Tusaale: https://magaca.onrender.com', 'error'); return; }
-      if (parsed.protocol !== 'https:' || !parsed.hostname || parsed.username || parsed.password || parsed.search || parsed.hash || (parsed.pathname && parsed.pathname !== '/')) {
-        notify('Geli Public HTTPS URL oo keliya, adigoon ku darin path ama token.', 'error');
-        return;
-      }
-      try { localStorage.setItem('bax_dr_gateway_url', parsed.origin); } catch { notify('URL-ka lama kaydin karin browser-ka.', 'error'); return; }
-      Object.keys(clinicCache).forEach(key => delete clinicCache[key]);
-      notify('Gateway URL waa la kaydiyay.');
-      if (selectedNumber) loadClinic(selectedNumber);
-    }
-    function gatewayPatientFile(number, q = '', doctorToken = '') {
-      const url = drGatewayUrl();
-      if (!url) return Promise.resolve(null);
-      if (!url.toLowerCase().startsWith('https://')) return Promise.reject(new Error('Gateway URL-ku waa inuu ku bilaabmaa https://'));
+    // Xogta bukaanka waxay ka timaaddaa bot-ka, iyadoo la marinayo Supabase (odoo-clinical), sidii hore.
+    // Bot-ku codsiga wuu qaataa, diiwaanka uu hayo ayuu ka buuxiyaa, kadibna halkan ayuu ku soo celiyaa. Gateway URL looma baahna.
+    function botPatientFile(number, q = '', doctorToken = '') {
       if (!doctorToken) return Promise.reject(new Error('Fadlan mar kale gal Dr Chat-ka.'));
       const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timer = controller ? window.setTimeout(() => controller.abort(), 10000) : null;
-      return fetch(url + '/api/dr/patient-file', {
+      const timer = controller ? window.setTimeout(() => controller.abort(), 45000) : null;
+      return fetch(`${SUPABASE_URL}/functions/v1/odoo-clinical`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + doctorToken },
-        body: JSON.stringify({ number: String(number), q: String(q || '') }),
-        cache: 'no-store', credentials: 'omit',
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(q ? { token: doctorToken, number: String(number), q: String(q) } : { token: doctorToken, number: String(number) }),
+        cache: 'no-store',
         signal: controller ? controller.signal : undefined
       }).then(async r => {
-        const data = await r.json().catch(() => ({}));
-        if (!r.ok) {
-          const message = data.error || (r.status === 404
-            ? 'Gateway-ga wali ma hayo adeegga xogta bukaanka. Server-ka Gateway-ga waa in la cusboonaysiiyaa.'
-            : 'Gateway HTTP ' + r.status);
-          throw new Error(message);
-        }
+        const data = await r.json().catch(() => null);
+        if (!r.ok || !data || data.error) throw new Error(String((data && (data.error || data.message)) || 'HTTP ' + r.status));
         return data;
       }).finally(() => { if (timer !== null) window.clearTimeout(timer); });
     }
@@ -1113,12 +1070,6 @@
     function renderClinic(data) {
       const box = $('clinic-body'); box.textContent = '';
       const sum = $('clinic-sum'); sum.textContent = '';
-      const gatewayTools = el('div', 'cl-tools');
-      const gatewayButton = el('button', 'btn btn-secondary', 'Beddel Gateway URL');
-      gatewayButton.type = 'button';
-      gatewayButton.addEventListener('click', changeDrGatewayUrl);
-      gatewayTools.append(gatewayButton);
-      box.append(gatewayTools);
       const pts = (data && data.patients) || [];
       if (!pts.length) {
         box.append(el('div', 'cl-note', data && data.search
@@ -1228,7 +1179,8 @@
             addField(body, 'Cabashada', v.complaint || v.chiefComplaint || v.symptoms);
             const dx = Array.isArray(v.diseases) ? v.diseases.slice() : [];
             const diagnosis = v.diagnosis || v.disease;
-            if (diagnosis && !dx.some(d => String(d).toLowerCase() === String(diagnosis).toLowerCase())) {
+            const dxKnown = new Set(dx.map(d => String(d).trim().toLowerCase()));
+            if (diagnosis && String(diagnosis).split(/;\s*/).map(d => d.trim().toLowerCase()).filter(Boolean).some(d => !dxKnown.has(d))) {
               dx.unshift(...String(diagnosis).split(/;\s*|,\s*/).filter(Boolean));
             }
             if (v.custom && !dx.some(d => String(d).toLowerCase() === String(v.custom).toLowerCase())) dx.push(v.custom);
@@ -1254,9 +1206,6 @@
                   return Array.isArray(raw) ? raw.filter(x => x && x.name && x.imageUrl) : [];
                 } catch { return []; }
               })();
-              const keyName = value => String(value || '').toLowerCase()
-                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-                .replace(/[^a-z0-9]+/g, ' ').trim();
               const wrap = el('div', 'cl-table-wrap');
               const table = el('table');
               const trHead = el('tr');
@@ -1267,9 +1216,7 @@
                   ? [m[0], m[1], '', m[2]]
                   : [m.name || m.medication, m.dose || m.dosage, m.freq || m.frequency || m.instructions, m.dur || m.duration || m.qty || m.quantity];
                 const medName = String(vals[0] || '').replace(/^\[[^\]]*\]\s*/, '').trim();
-                const medKey = keyName(medName);
-                const match = library.find(x => keyName(x.name) === medKey) ||
-                  library.find(x => medKey && (keyName(x.name).includes(medKey) || medKey.includes(keyName(x.name))));
+                const match = medicineLibraryMatch(medName, library);
                 const row = el('tr');
                 const nameCell = el('td');
                 if (match && /^https:\/\//i.test(String(match.imageUrl || ''))) {
@@ -1329,40 +1276,61 @@
       f.addEventListener('submit', (e) => { e.preventDefault(); const v = inp.value.trim(); if (v.length >= 4 && selectedNumber) loadClinic(selectedNumber, v); });
       return f;
     }
-    async function loadClinic(number, q = '') {
+    let clinicRecheckTimer = null;
+    async function loadClinic(number, q = '', recheck = 0) {
       const wrap = $('clinic'); if (!number || !token) { wrap.classList.add('hidden'); return; }
       wrap.classList.remove('hidden');
-      if (!q) wrap.open = false;
-      if (!q && clinicCache[number] && Date.now() - clinicCache[number].at < 300000) { renderClinic(clinicCache[number].data); return; }
-      $('clinic-body').textContent = 'Xogta bukaanka ee system-ka ayaa la soo akhrinayaa…'; $('clinic-sum').textContent = '';
+      if (!recheck) {
+        window.clearTimeout(clinicRecheckTimer); clinicRecheckTimer = null;
+        if (!q) wrap.open = false;
+        if (!q && clinicCache[number] && Date.now() - clinicCache[number].at < 300000) { renderClinic(clinicCache[number].data); return; }
+        $('clinic-body').textContent = 'Xogta bukaanka ee system-ka ayaa la soo akhrinayaa…'; $('clinic-sum').textContent = '';
+      }
       try {
         let data = null;
-        let gatewayError = null;
-        // Gateway-ga ayaa ah isha xogta bukaanka ee qalab kasta; Local Storage waa fallback keliya.
-        try { data = await gatewayPatientFile(number, q, token); } catch (error) { gatewayError = error; }
+        let botError = null;
+        // Bot-ka (Supabase) ayaa ah isha xogta bukaanka ee qalab kasta, sidii hore; Local Storage waa fallback keliya.
+        try { data = await botPatientFile(number, q, token); } catch (error) { botError = error; }
         if (selectedNumber !== number) return;
-        if (!data || !Array.isArray(data.patients) || !data.patients.length) {
-          const local = localClinicData(number, q);
-          if (local.patients.length || !data || !data.patients || !data.patients.length) data = local;
+        const fromBot = Boolean(data && Array.isArray(data.patients) && data.patients.length);
+        if (recheck) {
+          // dib-u-eegis aamusan: shaashadda waxba kama beddesho ilaa xogtu timaaddo, qoraalka dhakhtarkuna ma lumo
+          if (!fromBot) { if (!botError) scheduleClinicRecheck(number, recheck); return; }
+          clinicCache[number] = { at: Date.now(), data };
+          const typing = $('clinic-body').querySelector('.cl-search input');
+          if (typing && (typing.value.trim() || document.activeElement === typing)) return;
+          renderClinic(data);
+          return;
         }
+        if (!fromBot) data = localClinicData(number, q);
         if (!data || !Array.isArray(data.patients)) data = { source: 'system', search: q, patients: [] };
-        if (!data.patients.length && gatewayError) {
-          const detail = /failed to fetch|network|load failed|aborted/i.test(String(gatewayError.message || gatewayError))
-            ? 'Gateway-ga lama xiriiri karo. Hubi in Render service-ku Live yahay iyo in URL-ka saxda ah la geliyay.'
-            : String(gatewayError.message || gatewayError);
-          notify('Xogta bukaanka Gateway-ga lagama helin: ' + detail, 'error', 8000);
+        if (!data.patients.length && botError && !/^auth$/i.test(String(botError.message || ''))) {
+          const detail = /failed to fetch|network|load failed|aborted/i.test(String(botError.message || botError))
+            ? 'Internet-ka ama bot-ka lama gaarin. Hubi xiriirka, kadibna mar kale fur wada-hadalka.'
+            : String(botError.message || botError);
+          notify('Xogta bukaanka lama soo helin hadda: ' + detail, 'error', 8000);
         }
-        if (!q || data.patients.length) clinicCache[number] = { at: Date.now(), data };
+        if (data.patients.length) clinicCache[number] = { at: Date.now(), data };
         renderClinic(data);
         if (q) $('clinic').open = true;
+        if (!q && !data.patients.length && !botError) scheduleClinicRecheck(number, 0);
       } catch (e) {
-        if (selectedNumber === number) {
+        if (selectedNumber === number && !recheck) {
           const local = localClinicData(number, q);
           renderClinic(local);
           $('clinic').open = !!q;
           notify('Xogta bukaanka lama soo akhrin karin: ' + (e.message || 'khalad ayaa dhacay.'), 'error', 7000);
         }
       }
+    }
+    // Bot-ku wuxuu jawaabi karaa dhowr ilbiriqsi kadib: laba jeer oo keliya ayaa si aamusan dib loo eegayaa.
+    function scheduleClinicRecheck(number, done) {
+      window.clearTimeout(clinicRecheckTimer); clinicRecheckTimer = null;
+      if (done >= 2) return;
+      clinicRecheckTimer = window.setTimeout(() => {
+        clinicRecheckTimer = null;
+        if (token && selectedNumber === number && clinicFor === number) loadClinic(number, '', done + 1);
+      }, done ? 12000 : 6000);
     }
 
     let clinicFor = null;
@@ -1666,9 +1634,10 @@
     function renderMedicineLibrary() {
       const list = $('medicine-library-list');
       list.textContent = '';
-      const q = String($('medicine-library-search').value || '').trim().toLowerCase();
-      const rows = medicineLibrary.filter(x => !q || [x.name, x.detail].join(' ').toLowerCase().includes(q)).slice(0, 80);
-      if (!rows.length) { list.append(el('p', 'sub', medicineLibrary.length ? 'Raadintaada wax natiijo ah ma helin.' : 'Weli daawo laguma keydin maktabaddan.')); return; }
+      const typed = String($('medicine-library-search').value || '').trim();
+      // magaca la qoray eray-eray ayaa loo eegaa (khalad-qoraal yar, xoogga oo maqan, kala-horreyn kasta); kan ugu dhow ayaa ugu horreeya
+      const rows = medicineLibrary.map((item) => ({ item, score: medicineSearchScore(typed, item) })).filter((x) => x.score > 0)
+        .sort((a, b) => b.score - a.score).slice(0, 80).map((x) => x.item);
       rows.forEach(item => {
         const row = el('div', 'medicine-item');
         if (item.imageUrl) { const img = el('img'); img.src = item.imageUrl; img.alt = item.name; img.loading = 'lazy'; row.append(img); }
@@ -1686,6 +1655,231 @@
         }); actions.append(remove);
         row.append(info, actions); list.append(row);
       });
+      // haddii maktabaddu aysan sawir u hayn magaca la qoray, system-ka ayaa sawirka soo raadinaya (URL lama weydiiyo)
+      const term = typed.replace(/\s+/g, ' ').slice(0, 60);
+      const wantOnline = Boolean(token) && medicineParts(term).names.some((x) => x.length >= 3) && !rows.some((x) => x.imageUrl);
+      if (!wantOnline) {
+        window.clearTimeout(medicineOnlineTimer); medicineOnlineTimer = null;
+        medicineOnline = { term: '', state: 'idle', items: [] };
+        if (!rows.length) list.append(el('p', 'sub', medicineLibrary.length ? 'Raadintaada wax natiijo ah ma helin.' : 'Weli daawo laguma keydin maktabaddan.'));
+        return;
+      }
+      if (medicineOnline.term !== term) {
+        window.clearTimeout(medicineOnlineTimer);
+        medicineOnline = { term, state: 'loading', items: [] };
+        medicineOnlineTimer = window.setTimeout(() => runMedicineOnlineSearch(term), 700);
+      }
+      if (medicineOnline.state === 'loading') { list.append(el('p', 'sub', `Sawirka “${term}” ayaa la raadinayaa…`)); return; }
+      if (!medicineOnline.items.length) { list.append(el('p', 'sub', `“${term}”: sawir lama helin. Hubi magaca, ama hoos ku dar sawirka daawada.`)); return; }
+      list.append(el('p', 'sub', 'Sawirradan internet-ka ayaa laga helay. Dooro kan saxda ah oo xaqiiji baakadka iyo xoogga.'));
+      medicineOnline.items.forEach((item) => {
+        const row = el('div', 'medicine-item');
+        const img = el('img'); img.src = item.thumb; img.alt = item.title; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+        img.addEventListener('error', () => row.remove());
+        const info = el('div', 'medicine-item-info'); info.append(el('strong', '', item.title), el('small', '', 'Internet · ' + item.host));
+        const actions = el('div', 'medicine-item-actions');
+        const attach = el('button', 'btn btn-primary', 'Lifaaq'); attach.type = 'button'; attach.addEventListener('click', () => useOnlineMedicine(item, term, false, attach));
+        const keep = el('button', 'btn btn-secondary', 'Keydi'); keep.type = 'button'; keep.addEventListener('click', () => useOnlineMedicine(item, term, true, keep));
+        actions.append(attach, keep);
+        row.append(img, info, actions); list.append(row);
+      });
+    }
+
+    // ---- magaca daawada oo la isbarbar dhigo: khalad-qoraal yar waa la aqbalaa, laakiin daawo kale ama xoog kale sawirkeeda lama soo saaro ----
+    const MED_FORMS = new Map([['tab', 'tablet'], ['tabs', 'tablet'], ['tablet', 'tablet'], ['tablets', 'tablet'], ['cap', 'capsule'], ['caps', 'capsule'], ['capsule', 'capsule'], ['capsules', 'capsule'],
+      ['syp', 'syrup'], ['syr', 'syrup'], ['syrup', 'syrup'], ['susp', 'syrup'], ['suspension', 'syrup'], ['inj', 'injection'], ['injection', 'injection'], ['amp', 'injection'], ['ampoule', 'injection'], ['vial', 'injection'], ['infusion', 'injection'],
+      ['cream', 'cream'], ['oint', 'cream'], ['ointment', 'cream'], ['gel', 'cream'], ['lotion', 'cream'], ['drop', 'drops'], ['drops', 'drops'], ['sachet', 'sachet'], ['sachets', 'sachet'], ['supp', 'suppository'], ['suppository', 'suppository'],
+      ['spray', 'spray'], ['inhaler', 'inhaler'], ['solution', 'solution'], ['powder', 'powder']]);
+    const MED_NOISE_WORDS = new Set(['bp', 'usp', 'ip', 'eur', 'ph', 'mg', 'ml', 'mcg', 'iu']);
+    const MED_VARIANT_WORDS = new Set(['extra', 'forte', 'plus', 'max', 'ultra', 'night', 'day', 'cold', 'flu', 'sinus', 'junior', 'kids', 'kid', 'child', 'children', 'infant', 'infants', 'baby', 'adult', 'paediatric', 'pediatric', 'xr', 'xl', 'sr', 'er', 'cr', 'mr', 'la', 'retard', 'depot', 'ds', 'duo', 'combi', 'co', 'comp', 'compound', 'hct', 'rapid']);
+    function medicineParts(value) {
+      const text = String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/(\d)[.,](\d)/g, '$1_$2').replace(/[^a-z0-9_%]+/g, ' ')
+        .replace(/(\d)\s+(mg|mcg|ml|iu|g|%)(?![a-z0-9])/g, '$1$2').replace(/_/g, '.').trim();
+      const parts = { names: [], strengths: [], forms: [] };
+      text.split(' ').filter(Boolean).forEach((word) => {
+        const strength = word.match(/^(\d+(?:\.\d+)?)(mg|mcg|ml|iu|g|%)?$/);
+        if (strength) parts.strengths.push(String(Number(strength[1])) + (strength[2] || ''));
+        else if (MED_FORMS.has(word)) parts.forms.push(MED_FORMS.get(word));
+        else if (!MED_NOISE_WORDS.has(word) && !/^\d+x\d+$/.test(word)) parts.names.push(word);
+      });
+      return parts;
+    }
+    function sameMedicineStrength(a, b) {
+      const x = String(a).match(/^([\d.]+)(.*)$/), y = String(b).match(/^([\d.]+)(.*)$/);
+      return Boolean(x && y) && x[1] === y[1] && (!x[2] || !y[2] || x[2] === y[2]);
+    }
+    function medicineWordNear(a, b, strict) {
+      if (a === b) return true;
+      const shortest = Math.min(a.length, b.length);
+      const limit = strict ? (shortest >= 6 ? 1 : 0) : (shortest >= 9 ? 2 : shortest >= 5 ? 1 : 0);
+      if (!limit || Math.abs(a.length - b.length) > limit) return false;
+      let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+      for (let i = 1; i <= a.length; i++) {
+        const row = [i];
+        for (let j = 1; j <= b.length; j++) row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        prev = row;
+      }
+      return prev[b.length] <= limit;
+    }
+    // Daawada dhakhtarku qoray -> sawirka maktabadda ee ISLA daawadaas. Haddii la shakiyo, sawir lama soo saaro.
+    function medicineLibraryMatch(medName, library) {
+      const want = medicineParts(String(medName || '').replace(/^\[[^\]]*\]\s*/, ''));
+      if (!want.names.length) return null;
+      let best = null, bestScore = -Infinity;
+      (library || []).forEach((item) => {
+        if (!item || !item.imageUrl) return;
+        const have = medicineParts(item.name);
+        if (!have.names.length) return;   // magac aan xaraf lahayn weligiis lama mid noqdo daawo kasta
+        if (!have.names.every((word) => want.names.some((x) => medicineWordNear(word, x, true)))) return;
+        const extra = want.names.filter((x) => !have.names.some((word) => medicineWordNear(word, x, true)));
+        if (extra.some((x) => x.length <= 2 || MED_VARIANT_WORDS.has(x))) return;   // Panadol ma aha Panadol Extra; Panomill ma aha Panomill-D
+        const whole = medicineParts([item.name, item.detail].join(' ')), strengths = whole.strengths;
+        const agree = strengths.some((a) => want.strengths.some((b) => sameMedicineStrength(a, b)));
+        if (strengths.length && want.strengths.length && !agree) return;   // 250mg ma aha 500mg
+        if (whole.forms.length && want.forms.length && !whole.forms.some((x) => want.forms.includes(x))) return;   // sharoobo ma aha kiniin
+        const score = have.names.length * 10 + (agree ? 5 : 0) - extra.length;
+        if (score > bestScore) { best = item; bestScore = score; }
+      });
+      return best;
+    }
+    // Raadinta maktabadda: 0 = ma aha; kan ugu sarreeya ayaa ugu horreeya.
+    function medicineSearchScore(query, item) {
+      const raw = String(query || '').trim().toLowerCase();
+      if (!raw) return 1;
+      const text = [item.name, item.detail].join(' ');
+      const want = medicineParts(raw), have = medicineParts(text), own = medicineParts(item.name);
+      let score = 0;
+      for (const word of want.names) {
+        const exact = have.names.includes(word);
+        const starts = !exact && word.length >= 2 && have.names.some((x) => x.startsWith(word));
+        const near = !exact && !starts && have.names.some((x) => medicineWordNear(word, x, false));
+        if (!exact && !starts && !near) { score = 0; break; }
+        score += exact ? 6 : starts ? 4 : 2;
+      }
+      if (score && own.names.length === want.names.length && own.names.every((x) => want.names.includes(x))) score += 10;
+      if (score && want.strengths.length && have.strengths.length) score += want.strengths.some((a) => have.strengths.some((b) => sameMedicineStrength(a, b))) ? 3 : -1;
+      if (score && want.forms.some((x) => have.forms.includes(x))) score += 1;
+      if (score <= 0 && text.toLowerCase().includes(raw)) score = 1;   // sidii hore: qoraalka oo si toos ah loogu helay
+      return Math.max(score, 0);
+    }
+
+    // ---- sawirka daawada oo magaceeda lagu raadiyo: adeegga drug-image ee Supabase (sidii hore), kadibna Wikimedia ----
+    const DRUG_TYPES = ['tablet', 'capsule', 'syrup', 'injection', 'cream', 'drops'];
+    const DRUG_BAD = /structure|formula|skeletal|chemical|molecule|3d|ball|stick|logo|diagram|chart|graph|synthesis|map|plant|flower|clipart|cartoon|vector|illustration/i;
+    const medicineOnlineCache = new Map();
+    let medicineOnline = { term: '', state: 'idle', items: [] };
+    let medicineOnlineTimer = null;
+    async function drugImageRequest(payload) {
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/drug-image`, {
+        method: 'POST',
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, ...payload }),
+        cache: 'no-store'
+      });
+      if (!response.ok) {
+        const details = await response.json().catch(() => null);
+        throw new Error(details?.error || details?.message || `HTTP ${response.status}`);
+      }
+      return response;
+    }
+    async function commonsDrugSearch(query, mustHave) {
+      const u = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=10&prop=imageinfo&iiprop=url|mime&iiurlwidth=600&gsrsearch=' + encodeURIComponent(query);
+      const response = await fetch(u, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`Wikimedia HTTP ${response.status}`);
+      const data = await response.json();
+      return Object.values((data.query && data.query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0)).map((page) => {
+        const info = page.imageinfo && page.imageinfo[0];
+        const title = String(page.title || '').replace(/^File:/i, '').replace(/\.\w+$/, '');
+        if (!info || !/^image\/(jpeg|png|webp)$/i.test(info.mime || '') || DRUG_BAD.test(title) || !title.toLowerCase().includes(mustHave)) return null;
+        const src = info.thumburl || info.url;
+        if (!src || !/^https:\/\//i.test(src)) return null;
+        return { url: src, thumb: src, title: title.slice(0, 80), type: 'other' };
+      }).filter(Boolean);
+    }
+    function uniqueDrugItems(primary, secondary = []) {
+      const result = [], seenUrls = new Set(), seenTitles = new Set();
+      for (const raw of [...(primary || []), ...(secondary || [])]) {
+        const url = String(raw?.url || '').trim();
+        const thumb = String(raw?.thumb || url).trim();
+        if (!/^https:\/\//i.test(url) || !/^https:\/\//i.test(thumb)) continue;
+        let host = '';
+        try { host = new URL(url).hostname.toLowerCase(); } catch { continue; }
+        const title = String(raw?.title || 'Sawirka dawada').replace(/[\u0000-\u001f]/g, '').slice(0, 90);
+        if (DRUG_BAD.test(title)) continue;
+        const key = url.split('?')[0].toLowerCase(), titleKey = title.toLowerCase();
+        if (seenUrls.has(key) || seenTitles.has(titleKey)) continue;
+        seenUrls.add(key); seenTitles.add(titleKey);
+        result.push({ url, thumb, title, host });
+        if (result.length >= 6) break;
+      }
+      return result;
+    }
+    async function searchMedicineOnline(term) {
+      const key = term.toLowerCase();
+      if (medicineOnlineCache.has(key)) return medicineOnlineCache.get(key);
+      let found = [], commons = [], failed = false;
+      const mustHave = medicineParts(term).names.find((x) => x.length >= 3) || key;
+      const unnamed = (item) => String(item?.title || '').toLowerCase().includes(mustHave) ? 0 : 1;
+      try {
+        const data = await (await drugImageRequest({ q: term })).json();
+        if (data?.error) throw new Error(data.error);
+        found = (Array.isArray(data?.items) ? data.items : []).slice().sort((a, b) => unnamed(a) - unnamed(b));   // sawirka cinwaankiisu magaca daawada leeyahay ayaa ugu horreeya
+      } catch { failed = true; }
+      if (found.length < 4) {   // Wikimedia waa kaabe bilaash ah; magaca daawada waa inuu ku jiraa cinwaanka sawirka
+        const results = await Promise.allSettled(DRUG_TYPES.map((type) => commonsDrugSearch(`${term} ${type}`, mustHave)));
+        results.forEach((result) => { if (result.status === 'fulfilled') commons.push(...result.value); else failed = true; });
+        if (!commons.length) { try { commons = await commonsDrugSearch(term, mustHave); } catch { failed = true; } }
+      }
+      const items = uniqueDrugItems(found, commons);
+      if (items.length || !failed) medicineOnlineCache.set(key, items);   // khalad shabakadeed lama xasuusto
+      return items;
+    }
+    async function runMedicineOnlineSearch(term) {
+      medicineOnlineTimer = null;
+      let items = [];
+      try { items = await searchMedicineOnline(term); } catch { items = []; }
+      if (medicineOnline.term !== term) return;   // magaca waa la beddelay intii la sugayay
+      medicineOnline = { term, state: 'done', items };
+      if ($('medicine-library-dialog').open) renderMedicineLibrary();
+    }
+    async function medicineOnlineBlob(item) {
+      let blob = null, directError = null;
+      try {
+        const direct = await fetch(item.thumb || item.url, { mode: 'cors', cache: 'no-store', referrerPolicy: 'no-referrer' });
+        if (!direct.ok) throw new Error(`HTTP ${direct.status}`);
+        blob = await direct.blob();
+      } catch (error) { directError = error; }
+      if (!blob || !blob.type.startsWith('image/')) {
+        try { blob = await (await drugImageRequest({ action: 'get', url: item.url, thumb: item.thumb })).blob(); }
+        catch (proxyError) { throw new Error(`Sawirka waa muuqday, laakiin lama soo dejin karin. ${String(proxyError?.message || directError?.message || '')}`.trim()); }
+      }
+      if (!blob || !blob.type.startsWith('image/')) throw new Error('Natiijadu ma ahayn sawir sax ah.');
+      return blob;
+    }
+    // Lifaaq = fariinta bukaanka ku lifaaq; Keydi = maktabadda ku keydi (Supabase), si mar dambe toos loogu helo.
+    async function useOnlineMedicine(item, term, keep, button) {
+      if (!keep && !selectedNumber) { notify('Marka hore fur wada-hadalka bukaanka.', 'warn'); return; }
+      button.disabled = true;
+      $('medicine-library-error').textContent = '';
+      try {
+        const blob = await medicineOnlineBlob(item);
+        if (blob.size > MAX_FILE_SIZE) throw new Error('Sawirku wuu ka weyn yahay 15MB.');
+        const ext = blob.type.includes('png') ? 'png' : blob.type.includes('webp') ? 'webp' : 'jpg';
+        const name = ($('medicine-name').value.trim() || term).slice(0, 120);
+        const file = new File([blob], `${name.replace(/[^a-z0-9_-]+/gi, '_') || 'dawo'}.${ext}`, { type: blob.type });
+        if (keep) {
+          const imageUrl = await uploadFile(file);
+          await saveMedicineLibraryEntry({ name, detail: $('medicine-detail').value.trim(), imageUrl });
+          $('medicine-name').value = ''; $('medicine-detail').value = '';
+          renderMedicineLibrary(); notify('Daawada waxaa lagu keydiyay maktabadda.');
+        } else {
+          selectedFile = file;
+          showFile(`💊 ${name} — diyaar`); closeMedicineLibrary();
+          notify('Sawirka daawada wuxuu diyaar u yahay in bukaanka loo diro. Riix Dir si aad u xaqiijiso.');
+        }
+      } catch (error) { $('medicine-library-error').textContent = error.message || 'Sawirka lama isticmaali karin.'; }
+      finally { button.disabled = false; }
     }
     async function saveMedicineLibraryEntry({ name, detail = '', imageUrl = '', googlePhotosUrl = '' }) {
       const entry = { id: randomObjectId(), name: String(name || '').trim().slice(0, 120), detail: String(detail || '').trim().slice(0, 180), imageUrl: String(imageUrl || ''), googlePhotosUrl: String(googlePhotosUrl || ''), savedAt: Date.now() };
@@ -1709,6 +1903,13 @@
           if (!file.type.startsWith('image/')) throw new Error('Faylku waa inuu sawir noqdaa.');
           if (file.size > MAX_FILE_SIZE) throw new Error('Sawirku wuu ka weyn yahay 15MB.');
           notify('Sawirka daawada ayaa lagu kaydinayaa…'); imageUrl = await uploadFile(file);
+        }
+        if (name && !file && !googlePhotosUrl) {
+          // sawir ama link lama weydiiyo: magaca ayaa sawirka lagu raadinayaa, dhakhtarkuna kan saxda ah ayuu ka dooranayaa liiska
+          $('medicine-library-search').value = [name, detail].filter(Boolean).join(' ');
+          renderMedicineLibrary();
+          $('medicine-library-list').scrollIntoView({ block: 'nearest' });
+          return;
         }
         await saveMedicineLibraryEntry({ name, detail, imageUrl, googlePhotosUrl });
         $('medicine-name').value = ''; $('medicine-detail').value = ''; $('medicine-google-link').value = ''; $('medicine-image').value = '';
