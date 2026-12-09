@@ -2153,8 +2153,9 @@
       x.font = `bold 36px ${F}`; x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText('Baxnaano Hospital · Mogadishu, Somalia', W / 2, H - 36); x.textAlign = 'left';
     }
     function rxWord(x, X, Y, BLUE, GREEN, F, W) {
-      x.fillStyle = BLUE; x.font = `900 190px ${F}`; x.fillText('BAXNAANO', X, Y + 170);
-      x.fillStyle = GREEN; x.font = `bold 150px ${F}`; x.fillText('HOSPITAL', X + 8, Y + 330);
+      x.font = `900 190px ${F}`; const k = Math.min(1, (W - X - 90) / x.measureText('BAXNAANO').width);
+      x.fillStyle = BLUE; x.font = `900 ${Math.floor(190 * k)}px ${F}`; x.fillText('BAXNAANO', X, Y + 40 + 140 * k);
+      x.fillStyle = GREEN; x.font = `bold ${Math.floor(150 * k)}px ${F}`; x.fillText('HOSPITAL', X + 6, Y + 70 + 270 * k);
     }
     function rxWrap(x, text, X, Y, maxW, lh, maxLines) {
       const words = String(text || '').split(/\s+/).filter(Boolean); let line = '', n = 0, y = Y;
