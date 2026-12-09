@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#875A7B">
+<title>Baxnaano HMS</title>
+<link rel="icon" href="https://tpmsyyhrnciqqcxlfamr.supabase.co/storage/v1/object/public/dr-files/brand/odoo-company-logo.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+/* Baxnaano HMS — own system; look & workflow modelled on the hospital's Odoo 13 screens */
+:root{--brand:#875A7B;--brand-d:#6f4a65;--teal:#00A09D;--teal-d:#008784;--ink:#4c4c4c;--ink2:#212529;--muted:#888;--line:#dee2e6;--bg:#f9f9f9;--sheet:#fff;--red:#d23f3a;--link:#00A09D;--gold:#e0a800}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink2);font:13px/1.5 Roboto,"Helvetica Neue",Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+a{color:var(--link);text-decoration:none;cursor:pointer}
+.hidden{display:none!important}
+/* top bar */
+.o_main_navbar{height:46px;background:var(--brand);color:#fff;display:flex;align-items:center;gap:4px;padding:0 8px;position:sticky;top:0;z-index:20}
+.o_main_navbar .apps{width:40px;height:46px;display:grid;place-items:center;font-size:18px;color:#fff;cursor:pointer}
+.o_main_navbar .apps:hover,.o_main_navbar .menu a:hover,.o_main_navbar .userm:hover{background:rgba(0,0,0,.08)}
+.o_main_navbar .brand{font-size:18px;font-weight:500;padding:0 14px 0 6px;white-space:nowrap}
+.o_main_navbar .menu{display:flex;overflow-x:auto;scrollbar-width:none}
+.o_main_navbar .menu a{color:#fff;padding:0 11px;line-height:46px;white-space:nowrap}
+.o_main_navbar .menu a.on{background:rgba(0,0,0,.12)}
+.o_main_navbar .sp{flex:1}
+.o_main_navbar .userm{display:flex;align-items:center;gap:8px;padding:0 10px;height:46px;cursor:pointer;white-space:nowrap}
+.o_main_navbar .userm .av{width:26px;height:26px;border-radius:50%;background:#fff;color:var(--brand);display:grid;place-items:center;font-weight:700;font-size:12px}
+.dd{position:absolute;right:6px;top:44px;background:#fff;color:var(--ink2);border:1px solid var(--line);box-shadow:0 6px 16px rgba(0,0,0,.18);min-width:200px;z-index:50}
+.dd a{display:block;padding:8px 16px;color:var(--ink2)}.dd a:hover{background:#f2f2f2}
+/* home (app grid) */
+.o_home{min-height:calc(100vh - 0px);background:linear-gradient(135deg,#7b5b75 0%,#a07d8f 55%,#c9a5a9 100%);display:flex;flex-direction:column}
+.o_home .hdr{display:flex;justify-content:flex-end;color:#fff;padding:10px 16px;gap:16px;align-items:center}
+.o_home .grid{max-width:780px;margin:40px auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:26px 8px;padding:0 16px;width:100%}
+.o_app{display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;cursor:pointer;text-align:center;font-size:13px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.o_app .ic{width:70px;height:70px;border-radius:6px;display:grid;place-items:center;font-size:32px;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .12s}
+.o_app:hover .ic{transform:scale(1.06)}
+.o_app.soon{opacity:.45;cursor:default}.o_app.soon:hover .ic{transform:none}
+.o_app small{display:block;font-size:10px;opacity:.9}
+/* control panel */
+.o_cp{background:#fff;border-bottom:1px solid var(--line);padding:8px 16px 6px}
+.o_cp .row1{display:flex;align-items:center;gap:12px;min-height:34px}
+.o_cp .bc{font-size:18px;color:var(--ink);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.o_cp .bc a{color:var(--link)}
+.o_cp .search{flex:1;max-width:520px;display:flex;align-items:center;border-bottom:1px solid #ccc}
+.o_cp .search input{border:0;outline:0;flex:1;padding:6px 4px;background:transparent}
+.o_cp .row2{display:flex;align-items:center;gap:8px;margin-top:6px;min-height:32px;flex-wrap:wrap}
+.o_cp .pager{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--ink)}
+.o_cp .pager button{border:0;background:none;cursor:pointer;font-size:15px;padding:2px 6px;color:var(--ink)}
+.btn{border:1px solid transparent;border-radius:3px;padding:5px 12px;cursor:pointer;font-size:12.5px;text-transform:uppercase;font-weight:500;letter-spacing:.2px;background:#fff;color:var(--ink2)}
+.btn-p{background:var(--teal);color:#fff;border-color:var(--teal)}.btn-p:hover{background:var(--teal-d)}
+.btn-s{background:#fff;color:var(--teal);border-color:transparent}.btn-s:hover{background:#f2f2f2}
+.btn-o{background:var(--teal);color:#fff}
+.btn-d{color:var(--red)}
+.btn:disabled{opacity:.5;cursor:default}
+/* list view */
+.o_list{background:#fff;overflow:auto}
+table.o_lt{width:100%;border-collapse:collapse}
+.o_lt th{text-align:left;font-weight:700;color:var(--ink2);padding:9px 10px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;white-space:nowrap}
+.o_lt td{padding:7px 10px;border-bottom:1px solid #eee;white-space:nowrap}
+.o_lt tbody tr{cursor:pointer}.o_lt tbody tr:hover{background:#f5f5f5}
+.o_lt .num{text-align:right}
+.o_lt input[type=checkbox]{margin:0}
+.o_empty{padding:60px 20px;text-align:center;color:var(--muted)}
+.o_empty b{display:block;font-size:20px;color:var(--ink);margin-bottom:6px;font-weight:400}
+/* form view */
+.o_form_wrap{display:flex;gap:0;align-items:flex-start}
+.o_form_main{flex:1;min-width:0;padding:16px}
+.o_statusbar{display:flex;align-items:center;gap:6px;background:#fff;border-bottom:1px solid var(--line);padding:6px 16px;flex-wrap:wrap}
+.o_statusbar .btn{background:var(--teal);color:#fff}
+.o_sheet{background:var(--sheet);border:1px solid #ddd;box-shadow:0 5px 20px -15px #000;max-width:1140px;margin:0 auto;padding:24px 30px 30px}
+.o_title{font-size:28px;font-weight:400;margin:0 0 2px;color:var(--ink2);word-break:break-word}
+.o_title input{font-size:26px;width:100%}
+.o_sub{color:var(--ink2);margin-bottom:16px}
+.o_group_t{font-size:18px;color:var(--ink);margin:22px 0 10px;font-weight:400}
+.o_groups{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+@media(max-width:760px){.o_groups{grid-template-columns:1fr}}
+.o_f{display:grid;grid-template-columns:150px 1fr;align-items:start;min-height:28px;gap:6px;margin-bottom:4px}
+.o_f>label{font-weight:700;color:var(--ink2);padding-top:4px}
+.o_f>label.lite{font-weight:400;color:#999}
+.o_f .v{padding-top:4px;word-break:break-word}
+.o_f input,.o_f select,.o_f textarea{width:100%;border:0;border-bottom:1px solid #ccc;padding:4px 2px;background:transparent;outline:0;color:var(--ink2)}
+.o_f input:focus,.o_f select:focus,.o_f textarea:focus{border-bottom-color:var(--teal)}
+.o_f .req{background:#d2d2ff33}
+.o_tabs{display:flex;border-bottom:1px solid var(--line);margin-top:24px;flex-wrap:wrap}
+.o_tabs a{padding:8px 12px;color:var(--ink2);border:1px solid transparent;border-bottom:0;margin-bottom:-1px}
+.o_tabs a.on{border-color:var(--line);background:#fff;color:var(--ink2);border-radius:3px 3px 0 0}
+.o_tabp{padding:16px 0}
+.o_buttons{display:flex;border:1px solid var(--line);margin:-24px -30px 18px;flex-wrap:wrap}
+.o_buttons .sb{flex:0 0 auto;min-width:116px;display:flex;gap:8px;align-items:center;padding:6px 12px;border-right:1px solid var(--line);color:var(--ink2);cursor:default}
+.o_buttons .sb i{font-size:18px;color:#999}.o_buttons .sb b{display:block;line-height:1.1}.o_buttons .sb span{font-size:12px;color:#666}
+/* chatter */
+.o_chatter{width:420px;flex:0 0 420px;border-left:1px solid var(--line);background:#fff;min-height:calc(100vh - 140px);padding:10px 14px}
+@media(max-width:1100px){.o_form_wrap{flex-direction:column}.o_chatter{width:100%;flex:auto;border-left:0;border-top:1px solid var(--line)}}
+.o_chatter .ct{display:flex;gap:14px;color:var(--teal);padding:4px 0 10px;border-bottom:1px solid #eee}
+.o_msg{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #f0f0f0}
+.o_msg .av{width:32px;height:32px;border-radius:50%;background:#e9e1e7;color:var(--brand);display:grid;place-items:center;font-weight:700;flex:0 0 32px}
+.o_msg .who{color:#999;font-size:12px}.o_msg .who b{color:var(--ink2)}
+.o_day{text-align:center;color:#999;margin:10px 0;font-size:12px}
+/* misc */
+.o_notify{position:fixed;right:16px;top:58px;z-index:100;display:flex;flex-direction:column;gap:8px}
+.o_notify div{background:#fff;border-left:4px solid var(--teal);box-shadow:0 4px 14px rgba(0,0,0,.18);padding:10px 14px;min-width:240px;max-width:380px}
+.o_notify div.err{border-left-color:var(--red)}
+.login{min-height:100vh;display:grid;place-items:center;background:#f2f2f2}
+.login form{background:#fff;padding:30px 34px;width:min(360px,92vw);box-shadow:0 2px 14px rgba(0,0,0,.1);border-radius:3px}
+.login img{display:block;width:100%;margin:0 auto 18px}
+.login label{display:block;font-weight:700;margin:12px 0 4px}
+.login input{width:100%;padding:8px 10px;border:1px solid #ccc;border-radius:3px}
+.login .btn{width:100%;margin-top:18px;padding:9px}
+.login .err{color:var(--red);margin-top:10px;min-height:18px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:center;z-index:80;padding:12px}
+.modal .box{background:#fff;width:min(560px,96vw);max-height:92vh;overflow:auto;border-radius:3px}
+.modal .mh{padding:14px 18px;border-bottom:1px solid var(--line);font-size:16px;display:flex;justify-content:space-between}
+.modal .mb{padding:16px 18px}.modal .mf{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;background:#eee;color:#555}
+.badge.on{background:#d9f2e6;color:#1d7a4f}.badge.off{background:#f8dcdc;color:#a33}
+.age-red{color:var(--red);font-weight:700}
+@media(max-width:700px){.o_cp .search{max-width:none}.o_sheet{padding:16px}.o_buttons{margin:-16px -16px 14px}.o_f{grid-template-columns:120px 1fr}.o_lt .hide-m{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="o_notify" id="notify"></div>
+<script>
+'use strict';
+const SB_URL = 'https://tpmsyyhrnciqqcxlfamr.supabase.co';
+const SB_KEY = 'sb_publishable_exzgU4lfqJpzI89f8Jjl7w_5vT2d4NR';
+const LOGO = 'https://tpmsyyhrnciqqcxlfamr.supabase.co/storage/v1/object/public/dr-files/a59ff19cdf4ac70371fd1dfbbe2c19cb/rx-header.jpg';
+const TK = 'bax_hms_token';
+const S = { token: null, me: null, ref: null, app: null, view: null };
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
+function notify(msg, err) { const d = document.createElement('div'); if (err) d.className = 'err'; d.textContent = msg; $('#notify').append(d); setTimeout(() => d.remove(), err ? 6000 : 3500); }
+async function rpc(fn, body) {
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  const j = await r.json().catch(() => null);
+  if (!r.ok) { const m = (j && (j.message || j.hint)) || ('HTTP ' + r.status); if (/auth/.test(m)) { logoutLocal(); throw new Error('Session-ka wuu dhacay — mar kale gal.'); } if (/forbidden/.test(m)) throw new Error('Awood uma lihid qaybtan.'); throw new Error(m); }
+  if (j && j.error) throw new Error(j.error);
+  return j;
+}
+const call = (fn, args) => rpc(fn, Object.assign({ p_token: S.token }, args || {}));
+
+// ---------- roles & apps ----------
+const ROLES = { admin: 'Administrator', manager: 'Manager', reception: 'Reception', cashier: 'Cashier', doctor: 'Doctor', nurse: 'Nurse / Triage', pharmacy: 'Pharmacy', lab: 'Laboratory', accountant: 'Accountant' };
+const APPS = [
+  { id: 'registration', name: 'Registration', icon: 'bi-person-vcard', color: '#5b7fbf', roles: ['reception', 'cashier', 'manager'], menus: [['patients', 'Patient']] },
+  { id: 'cashier', name: 'Cashier', icon: 'bi-cash-coin', color: '#3a7d6b', roles: ['cashier', 'reception', 'manager'], soon: 'Step 2–3' },
+  { id: 'doctor', name: 'Doctor', icon: 'bi-clipboard2-pulse', color: '#c0504d', roles: ['doctor', 'nurse'], soon: 'Step 4' },
+  { id: 'pharmacy', name: 'Pharmacy', icon: 'bi-capsule', color: '#2e8bb0', roles: ['pharmacy'], soon: 'Step 5' },
+  { id: 'lab', name: 'Laboratory', icon: 'bi-eyedropper', color: '#8a6bbf', roles: ['lab'], soon: 'Step 6' },
+  { id: 'reports', name: 'Reports', icon: 'bi-graph-up', color: '#d08a2b', roles: ['manager', 'accountant'], soon: 'Step 7' },
+  { id: 'settings', name: 'Settings', icon: 'bi-gear', color: '#6a6a6a', roles: [], menus: [['users', 'Users'], ['departments', 'Departments'], ['doctors', 'Doctors'], ['charges', 'Charges & Prices']] }
+];
+const canApp = (a) => S.me && (S.me.role === 'admin' || a.roles.includes(S.me.role));
+
+// ---------- boot ----------
+async function boot() {
+  S.token = store.get(TK);
+  if (!S.token) return renderLogin();
+  try { S.me = await rpc('hms_me', { p_token: S.token }); } catch { return renderLogin(); }
+  if (S.me.must_change) return renderChangePw(true);
+  route();
+}
+window.addEventListener('hashchange', () => { if (S.me) route(); });
+function go(h) { if (location.hash === '#' + h) route(); else location.hash = h; }
+function logoutLocal() { store.del(TK); S.token = null; S.me = null; S.ref = null; }
+async function logout() { try { await rpc('hms_logout', { p_token: S.token }); } catch {} logoutLocal(); location.hash = ''; renderLogin(); }
+
+function renderLogin() {
+  $('#app').innerHTML = `<div class="login"><form id="lf"><img src="${LOGO}" alt="Baxnaano Hospital">
+    <label for="lu">Username</label><input id="lu" autocomplete="username" autocapitalize="off" required>
+    <label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password" required>
+    <button class="btn btn-p" type="submit">Log in</button><div class="err" id="le"></div>
+    <div style="text-align:center;color:#999;font-size:11px;margin-top:8px">Baxnaano Hospital · HMS</div></form></div>`;
+  $('#lf').onsubmit = async (e) => {
+    e.preventDefault(); $('#le').textContent = '';
+    try { const r = await rpc('hms_login', { p_user: $('#lu').value, p_pass: $('#lp').value }); S.token = r.token; S.me = r.user; store.set(TK, r.token); if (S.me.must_change) renderChangePw(true); else { location.hash = ''; route(); } }
+    catch (err) { $('#le').textContent = err.message; }
+  };
+  $('#lu').focus();
+}
+function renderChangePw(forced) {
+  const html = `<div class="modal"><div class="box"><div class="mh"><span>Beddel password-ka</span>${forced ? '' : '<a id="cx">✕</a>'}</div><div class="mb">
+    ${forced ? '<p>Markii ugu horreysay: fadlan dooro password cusub oo adiga kuu gaar ah.</p>' : ''}
+    <div class="o_f"><label>Password-ka hadda</label><input id="po" type="password"></div>
+    <div class="o_f"><label>Password cusub</label><input id="pn" type="password"></div>
+    <div class="o_f"><label>Ku celi</label><input id="pr" type="password"></div></div>
+    <div class="mf"><button class="btn btn-p" id="ps">Keydi</button></div></div></div>`;
+  if (forced) $('#app').innerHTML = html; else document.body.insertAdjacentHTML('beforeend', html);
+  const m = document.querySelector('.modal:last-of-type');
+  if (!forced) $('#cx', m).onclick = () => m.remove();
+  $('#ps', m).onclick = async () => {
+    if ($('#pn', m).value !== $('#pr', m).value) return notify('Labada password isma eka', true);
+    try { await call('hms_change_password', { p_old: $('#po', m).value, p_new: $('#pn', m).value }); notify('Password-ka waa la beddelay'); S.me.must_change = false; if (forced) { location.hash = ''; route(); } else m.remove(); } catch (e) { notify(e.message, true); }
+  };
+}
+
+// ---------- shell ----------
+function navbar(app, menuOn) {
+  const ini = (S.me.full_name || '?').trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+  return `<div class="o_main_navbar"><a class="apps" href="#" title="Apps"><i class="bi bi-grid-3x3-gap-fill"></i></a><div class="brand">${esc(app.name)}</div>
+    <div class="menu">${(app.menus || []).map(([k, n]) => `<a href="#${app.id}/${k}" class="${k === menuOn ? 'on' : ''}">${esc(n)}</a>`).join('')}</div><div class="sp"></div>
+    <div class="userm" id="um"><span class="av">${esc(ini)}</span><span class="hide-m">${esc(S.me.full_name)}</span><i class="bi bi-caret-down-fill" style="font-size:9px"></i></div></div>`;
+}
+function bindUser() {
+  const um = $('#um'); if (!um) return;
+  um.onclick = (e) => { e.stopPropagation(); let d = $('#udd'); if (d) return d.remove(); um.insertAdjacentHTML('afterend', `<div class="dd" id="udd"><a style="color:#999;cursor:default">${esc(ROLES[S.me.role] || S.me.role)} · ${esc(S.me.username)}</a><a id="cpw">Beddel password</a><a id="lo">Log out</a></div>`); $('#cpw').onclick = () => renderChangePw(false); $('#lo').onclick = logout; };
+  document.addEventListener('click', () => { const d = $('#udd'); if (d) d.remove(); }, { once: true });
+}
+function renderHome() {
+  const ini = (S.me.full_name || '?').trim()[0];
+  $('#app').innerHTML = `<div class="o_home"><div class="hdr"><span>${esc(S.me.full_name)} · ${esc(ROLES[S.me.role])}</span><a style="color:#fff" id="hcp">Password</a><a style="color:#fff" id="hlo">Log out</a></div>
+    <div class="grid">${APPS.filter(canApp).concat(APPS.filter((a) => !canApp(a) && a.soon && S.me.role === 'admin')).filter((v, i, a) => a.indexOf(v) === i).map((a) =>
+      `<div class="o_app ${a.soon ? 'soon' : ''}" data-app="${a.id}"><div class="ic" style="background:${a.color}"><i class="bi ${a.icon}"></i></div><div>${esc(a.name)}${a.soon ? `<small>${esc(a.soon)}</small>` : ''}</div></div>`).join('')}</div></div>`;
+  document.querySelectorAll('.o_app').forEach((el) => { el.onclick = () => { const a = APPS.find((x) => x.id === el.dataset.app); if (a.soon) return notify(a.name + ': waxaa la dhisayaa (' + a.soon + ')'); go(a.id + '/' + a.menus[0][0]); }; });
+  $('#hlo').onclick = logout; $('#hcp').onclick = () => renderChangePw(false);
+}
+async function ensureRef(force) { if (!S.ref || force) S.ref = await call('hms_ref'); return S.ref; }
+
+function route() {
+  const [appId, menu, id] = location.hash.replace(/^#/, '').split('/');
+  const app = APPS.find((a) => a.id === appId);
+  if (!app || app.soon || !canApp(app)) return renderHome();
+  const v = VIEWS[appId + '/' + (menu || app.menus[0][0])];
+  if (!v) return renderHome();
+  v(app, menu || app.menus[0][0], id);
+}
+
+// ---------- generic list/form helpers ----------
+function page(app, menu, cp, body) {
+  $('#app').innerHTML = navbar(app, menu) + `<div class="o_cp">${cp}</div><div id="body">${body || ''}</div>`;
+  bindUser();
+}
+function fld(label, inner, opt) { return `<div class="o_f"><label class="${opt && opt.lite ? 'lite' : ''}">${esc(label)}</label><div class="v">${inner}</div></div>`; }
+function inp(id, val, attrs) { return `<input id="${id}" value="${esc(val ?? '')}" ${attrs || ''}>`; }
+function fmtDate(d, withTime) { if (!d) return ''; const x = new Date(d); if (isNaN(x)) return esc(d); const z = (n) => String(n).padStart(2, '0'); return `${z(x.getMonth() + 1)}/${z(x.getDate())}/${x.getFullYear()}` + (withTime ? ` ${z(x.getHours())}:${z(x.getMinutes())}:${z(x.getSeconds())}` : ''); }
+function ageOf(birth, txt) {
+  if (birth) { const b = new Date(birth), n = new Date(); let m = (n.getFullYear() - b.getFullYear()) * 12 + n.getMonth() - b.getMonth(); if (n.getDate() < b.getDate()) m--; if (m < 0) return txt || ''; return m < 12 ? m + ' M' : Math.floor(m / 12) + ' Y'; }
+  return txt || '';
+}
+async function chatter(entity, id) {
+  const box = $('#chat'); if (!box) return;
+  try {
+    const rows = await call('hms_log', { p_entity: entity, p_id: String(id) });
+    const lab = { patient_save: 'Record updated', import: 'Imported' };
+    box.innerHTML = `<div class="ct"><span>Log</span></div>` + (rows.length ? rows.map((r, i) => {
+      const first = i === rows.length - 1;
+      return `<div class="o_msg"><div class="av">${esc((r.by || '?')[0])}</div><div><div class="who"><b>${esc(r.by || 'System')}</b> · ${fmtDate(r.at, true)}</div><div>${first && r.action === 'patient_save' ? 'Patient Record created' : esc(lab[r.action] || r.action)}</div></div></div>`;
+    }).join('') : '<div class="o_day">Weli wax lama qorin</div>');
+  } catch (e) { box.innerHTML = '<div class="o_day">' + esc(e.message) + '</div>'; }
+}
+
+// ---------- Registration: Patient ----------
+const PL = { q: '', off: 0, lim: 80, total: 0, rows: [] };
+async function patientList(app, menu) {
+  page(app, menu, `<div class="row1"><div class="bc">Patient</div><div class="search"><input id="q" placeholder="Search name, ID# or mobile…" value="${esc(PL.q)}"><i class="bi bi-search" style="color:#666"></i></div></div>
+    <div class="row2"><button class="btn btn-p" id="new">Create</button><div class="pager"><span id="pg"></span><button id="pv" title="Previous"><i class="bi bi-chevron-left"></i></button><button id="nx" title="Next"><i class="bi bi-chevron-right"></i></button></div></div>`,
+    `<div class="o_list"><table class="o_lt"><thead><tr><th style="width:28px"><input type="checkbox" disabled></th><th>Name</th><th>Patient Identification</th><th class="hide-m">Mobile</th><th>Patient Age</th><th>Sex</th></tr></thead><tbody id="tb"><tr><td colspan="6" class="o_empty">Loading…</td></tr></tbody></table></div>`);
+  const load = async () => {
+    try {
+      const r = await call('hms_patient_search', { p_q: PL.q, p_limit: PL.lim, p_offset: PL.off });
+      PL.total = r.total; PL.rows = r.rows;
+      $('#pg').textContent = r.total ? `${PL.off + 1}-${Math.min(PL.off + PL.lim, r.total)} / ${r.total}` : '0';
+      $('#tb').innerHTML = r.rows.length ? r.rows.map((p) => `<tr data-id="${p.id}"><td><input type="checkbox" onclick="event.stopPropagation()"></td><td>${esc(p.name)}</td><td>${esc(p.code)}</td><td class="hide-m">${esc(p.mobile || '')}</td><td>${esc(ageOf(p.birth_date, p.age_text))}</td><td>${p.sex === 'male' ? 'Male' : p.sex === 'female' ? 'Female' : ''}</td></tr>`).join('')
+        : `<tr><td colspan="6"><div class="o_empty"><b>${PL.q ? 'Bukaan lama helin' : 'Weli bukaan ma jiro'}</b>${PL.q ? 'Isku day magac, ID# ama lambar kale.' : 'Riix CREATE si aad u diiwaangeliso bukaanka koowaad.'}</div></td></tr>`;
+      document.querySelectorAll('#tb tr[data-id]').forEach((tr) => { tr.onclick = () => go('registration/patients/' + tr.dataset.id); });
+    } catch (e) { notify(e.message, true); }
+  };
+  let t; $('#q').oninput = () => { clearTimeout(t); t = setTimeout(() => { PL.q = $('#q').value.trim(); PL.off = 0; load(); }, 300); };
+  $('#pv').onclick = () => { if (PL.off > 0) { PL.off = Math.max(0, PL.off - PL.lim); load(); } };
+  $('#nx').onclick = () => { if (PL.off + PL.lim < PL.total) { PL.off += PL.lim; load(); } };
+  $('#new').onclick = () => go('registration/patients/new');
+  load(); $('#q').focus();
+}
+const REGIONS = ['BANAADIR', 'SHABEELLAHA HOOSE', 'SHABEELLAHA DHEXE', 'HIIRAAN', 'GALGADUUD', 'MUDUG', 'BAY', 'BAKOOL', 'GEDO', 'JUBBADA HOOSE', 'JUBBADA DHEXE', 'NUGAAL', 'BARI', 'SOOL', 'SANAAG', 'TOGDHEER', 'WOQOOYI GALBEED', 'AWDAL', 'OUTSIDE SOMALIA'];
+async function patientForm(app, menu, id) {
+  const isNew = id === 'new';
+  let p = { region: 'BANAADIR' };
+  if (!isNew) { try { p = await call('hms_patient_get', { p_id: Number(id) }); } catch (e) { notify(e.message, true); return go('registration/patients'); } }
+  let edit = isNew;
+  const canEdit = ['admin', 'reception', 'cashier', 'manager'].includes(S.me.role);
+  const draw = () => {
+    const V = (k) => esc(p[k] ?? '');
+    const sexTxt = p.sex === 'male' ? 'Male' : p.sex === 'female' ? 'Female' : '';
+    page(app, menu, `<div class="row1"><div class="bc"><a href="#registration/patients">Patient</a> / ${isNew ? 'New' : esc(p.name)}</div></div>
+      <div class="row2">${edit ? '<button class="btn btn-p" id="sv">Save</button><button class="btn btn-s" id="dc">Discard</button>' : (canEdit ? '<button class="btn btn-p" id="ed">Edit</button>' : '') + '<button class="btn btn-s" id="cr">Create</button>'}
+      ${!isNew ? `<div class="pager"><span id="pp"></span><button id="pv"><i class="bi bi-chevron-left"></i></button><button id="nx"><i class="bi bi-chevron-right"></i></button></div>` : ''}</div>`,
+      `${!isNew && !edit ? `<div class="o_statusbar"><button class="btn" id="pcard"><i class="bi bi-printer"></i> Print Card</button></div>` : ''}
+      <div class="o_form_wrap"><div class="o_form_main"><div class="o_sheet">
+        <div class="o_buttons">${[['bi-clipboard2-pulse', 'OP Procedure'], ['bi-capsule', 'Prescription'], ['bi-image', 'Imaging'], ['bi-hospital', 'Inpatient'], ['bi-eyedropper', 'Labtest'], ['bi-scissors', 'Surgery'], ['bi-calendar-check', 'Appointment']].map(([i, n]) => `<div class="sb" title="Waxay shaqeyn doonaan marka qaybahaas la dhiso"><i class="bi ${i}"></i><div><b>0</b><span>${n}</span></div></div>`).join('')}</div>
+        ${edit ? `<div class="o_title">${inp('f_name', p.name, 'placeholder="Patient Name" class="req" style="text-transform:uppercase"')}</div>` : `<h1 class="o_title">${V('name')}</h1>`}
+        <div class="o_sub">${isNew ? '<span style="color:#999">ID# waxaa la bixinayaa marka la keydiyo</span>' : V('code')}</div>
+        <div class="o_group_t">General Information</div>
+        <div class="o_groups"><div>
+          ${fld('Mother', edit ? inp('f_mother', p.mother) : V('mother'), { lite: !p.mother && !edit })}
+          ${fld('Mobile', edit ? inp('f_mobile', p.mobile, 'inputmode="tel" placeholder="061…"') : V('mobile'))}
+          ${fld('Sex', edit ? `<select id="f_sex" class="req"><option value=""></option><option value="male" ${p.sex === 'male' ? 'selected' : ''}>Male</option><option value="female" ${p.sex === 'female' ? 'selected' : ''}>Female</option></select>` : sexTxt)}
+          ${fld('Address', edit ? inp('f_address', p.address, 'placeholder="Degmada / xaafadda"') + `<select id="f_region" style="margin-top:4px">${REGIONS.map((r) => `<option ${r === (p.region || 'BANAADIR') ? 'selected' : ''}>${r}</option>`).join('')}</select>` : V('address') + (p.region ? '<br>' + V('region') : ''))}
+        </div><div>
+          ${fld('Age', edit ? `<div style="display:flex;gap:6px">${inp('f_agen', '', 'type="number" min="0" max="130" placeholder="e.g. 35" style="width:90px"')}<select id="f_ageu" style="width:90px"><option value="Y">Years</option><option value="M">Months</option><option value="D">Days</option></select></div>` : esc(ageOf(p.birth_date, p.age_text)))}
+          ${fld('Birth Date', edit ? inp('f_birth', p.birth_date || '', 'type="date"') : fmtDate(p.birth_date))}
+          ${fld('Blood Group', edit ? `<select id="f_blood"><option value=""></option>${['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((b) => `<option ${p.blood_group === b ? 'selected' : ''}>${b}</option>`).join('')}</select>` : V('blood_group'), { lite: !p.blood_group && !edit })}
+        </div></div>
+        <div class="o_tabs"><a class="on" data-t="t1">Personal</a><a data-t="t2">Notes</a></div>
+        <div class="o_tabp" id="t1"><div class="o_groups"><div>
+          ${fld('Phone', edit ? inp('f_phone', p.phone, 'inputmode="tel"') : V('phone'), { lite: !p.phone && !edit })}
+          ${fld('Email', edit ? inp('f_email', p.email, 'type="email"') : V('email'), { lite: !p.email && !edit })}
+        </div><div>
+          ${fld('Profession', edit ? inp('f_prof', p.profession) : V('profession'), { lite: !p.profession && !edit })}
+          ${fld('Patient Deceased ?', edit ? `<input type="checkbox" id="f_dec" ${p.deceased ? 'checked' : ''} style="width:auto">` : (p.deceased ? 'Yes' : '<input type="checkbox" disabled>'))}
+        </div></div></div>
+        <div class="o_tabp hidden" id="t2">${edit ? `<div class="o_f" style="grid-template-columns:1fr"><textarea id="f_note" rows="4" placeholder="Qoraal ku saabsan bukaanka…">${V('note')}</textarea></div>` : (p.note ? `<div style="white-space:pre-wrap">${V('note')}</div>` : '<span style="color:#999">—</span>')}</div>
+      </div></div><div class="o_chatter" id="chat"><div class="o_day">${isNew ? 'Log-ka wuxuu bilaabanayaa marka la keydiyo' : 'Loading…'}</div></div></div>`);
+    document.querySelectorAll('.o_tabs a').forEach((a) => { a.onclick = () => { document.querySelectorAll('.o_tabs a').forEach((x) => x.classList.toggle('on', x === a)); ['t1', 't2'].forEach((t) => $('#' + t).classList.toggle('hidden', t !== a.dataset.t)); }; });
+    if (edit) {
+      const syncAge = () => { const n = $('#f_agen').value, u = $('#f_ageu').value; if (n === '') return; const d = new Date(); if (u === 'Y') d.setFullYear(d.getFullYear() - Number(n)); else if (u === 'M') d.setMonth(d.getMonth() - Number(n)); else d.setDate(d.getDate() - Number(n)); $('#f_birth').value = d.toISOString().slice(0, 10); };
+      $('#f_agen').oninput = syncAge; $('#f_ageu').onchange = syncAge;
+      $('#sv').onclick = save; $('#dc').onclick = () => { if (isNew) go('registration/patients'); else { edit = false; draw(); } };
+      $('#f_name').focus();
+    } else {
+      if ($('#ed')) $('#ed').onclick = () => { edit = true; draw(); };
+      $('#cr').onclick = () => go('registration/patients/new');
+      if ($('#pcard')) $('#pcard').onclick = () => printCard(p);
+    }
+    if (!isNew) {
+      const i = PL.rows.findIndex((r) => String(r.id) === String(id));
+      if (i >= 0) { $('#pp').textContent = `${PL.off + i + 1} / ${PL.total}`; $('#pv').onclick = () => { if (i > 0) go('registration/patients/' + PL.rows[i - 1].id); }; $('#nx').onclick = () => { if (i < PL.rows.length - 1) go('registration/patients/' + PL.rows[i + 1].id); }; }
+      else { $('#pv').style.visibility = $('#nx').style.visibility = 'hidden'; }
+      chatter('patient', id);
+    }
+  };
+  const save = async () => {
+    const g = (k) => ($('#' + k) ? $('#' + k).value.trim() : '');
+    const body = { name: g('f_name'), mother: g('f_mother'), mobile: g('f_mobile'), sex: g('f_sex'), address: g('f_address'), region: g('f_region'), birth_date: g('f_birth'), blood_group: g('f_blood'), phone: g('f_phone'), email: g('f_email'), profession: g('f_prof'), deceased: $('#f_dec') ? $('#f_dec').checked : false, note: $('#f_note') ? $('#f_note').value : p.note };
+    if (!isNew) body.id = p.id;
+    if (!body.name) return notify('Magaca bukaanka geli', true);
+    if (!body.sex) return notify('Dooro Sex', true);
+    if (!body.mobile) return notify('Mobile-ka bukaanka geli', true);
+    $('#sv').disabled = true;
+    try { const r = await call('hms_patient_save', { p: body }); notify(isNew ? 'Bukaanka waa la diiwaangeliyay' : 'Waa la keydiyay'); PL.rows = []; if (isNew) go('registration/patients/' + r.id); else { p = await call('hms_patient_get', { p_id: p.id }); edit = false; draw(); } }
+    catch (e) { notify(e.message, true); $('#sv').disabled = false; }
+  };
+  draw();
+}
+function printCard(p) {
+  const w = window.open('', '_blank', 'width=520,height=360'); if (!w) return notify('Popup-ka u ogolow si kaarka loo daabaco', true);
+  w.document.write(`<!doctype html><title>Card</title><style>@page{size:85.6mm 54mm;margin:0}body{margin:0;font-family:Arial}.c{width:85.6mm;height:54mm;padding:3mm 4mm;box-sizing:border-box;border:1px solid #ccc}img{width:100%;height:14mm;object-fit:contain}h2{margin:2mm 0 1mm;font-size:13pt}p{margin:.6mm 0;font-size:9pt}b{display:inline-block;width:22mm}</style>
+  <div class="c"><img src="${LOGO}"><h2>${esc(p.name)}</h2><p><b>ID#</b>${esc(p.code)}</p><p><b>Mobile</b>${esc(p.mobile || '')}</p><p><b>Sex / Age</b>${p.sex === 'male' ? 'Male' : 'Female'} · ${esc(ageOf(p.birth_date, p.age_text))}</p></div><script>onload=()=>{print()}<\/script>`);
+  w.document.close();
+}
+
+// ---------- Settings ----------
+async function usersView(app, menu) {
+  page(app, menu, `<div class="row1"><div class="bc">Users</div></div><div class="row2"><button class="btn btn-p" id="new">Create</button></div>`, `<div class="o_list"><table class="o_lt"><thead><tr><th>Name</th><th>Username</th><th>Role</th><th class="hide-m">Doctor</th><th>Status</th><th class="hide-m">Last login</th></tr></thead><tbody id="tb"></tbody></table></div>`);
+  await ensureRef();
+  const rows = await call('hms_users').catch((e) => { notify(e.message, true); return []; });
+  $('#tb').innerHTML = rows.map((u, i) => `<tr data-i="${i}"><td>${esc(u.full_name)}</td><td>${esc(u.username)}</td><td>${esc(ROLES[u.role] || u.role)}</td><td class="hide-m">${esc(u.doctor || '')}</td><td><span class="badge ${u.active ? 'on' : 'off'}">${u.active ? 'Active' : 'Disabled'}</span></td><td class="hide-m">${fmtDate(u.last_login, true)}</td></tr>`).join('');
+  document.querySelectorAll('#tb tr').forEach((tr) => { tr.onclick = () => userModal(rows[tr.dataset.i]); });
+  $('#new').onclick = () => userModal({ active: true, role: 'reception' });
+}
+function userModal(u) {
+  const docs = (S.ref.doctors || []).filter((d) => d.active);
+  document.body.insertAdjacentHTML('beforeend', `<div class="modal"><div class="box"><div class="mh"><span>${u.id ? 'User: ' + esc(u.full_name) : 'New user'}</span><a id="mx">✕</a></div><div class="mb">
+    ${fld('Full name', inp('u_name', u.full_name))}${fld('Username', inp('u_user', u.username, 'autocapitalize="off" placeholder="e.g. cashier1"'))}
+    ${fld('Role', `<select id="u_role">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${v}</option>`).join('')}</select>`)}
+    ${fld('Doctor (if doctor)', `<select id="u_doc"><option value=""></option>${docs.map((d) => `<option value="${d.id}" ${String(u.doctor_id) === String(d.id) ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select>`)}
+    ${fld(u.id ? 'New password' : 'Password', inp('u_pw', '', 'type="text" autocomplete="off" placeholder="' + (u.id ? 'ka tag bannaan haddii aan la beddelayn' : 'ugu yaraan 6 xaraf') + '"'))}
+    ${fld('Active', `<input type="checkbox" id="u_act" ${u.active !== false ? 'checked' : ''} style="width:auto">`)}
+    <p style="color:#888;font-size:12px">Qofku marka ugu horreysa uu galo wuxuu dooranayaa password u gaar ah.</p></div>
+    <div class="mf"><button class="btn btn-s" id="mc">Cancel</button><button class="btn btn-p" id="ms">Save</button></div></div></div>`);
+  const m = document.querySelector('.modal:last-of-type'), close = () => m.remove();
+  $('#mx', m).onclick = close; $('#mc', m).onclick = close;
+  $('#ms', m).onclick = async () => {
+    const b = { id: u.id, full_name: $('#u_name', m).value, username: $('#u_user', m).value.trim().toLowerCase(), role: $('#u_role', m).value, doctor_id: $('#u_doc', m).value, password: $('#u_pw', m).value, active: $('#u_act', m).checked };
+    try { await call('hms_user_save', { p: b }); notify('User-ka waa la keydiyay'); close(); route(); } catch (e) { notify(e.message, true); }
+  };
+}
+function refList(kind, title, cols, rowsOf, editFields) {
+  return async (app, menu) => {
+    page(app, menu, `<div class="row1"><div class="bc">${title}</div></div><div class="row2">${S.me.role === 'admin' ? '<button class="btn btn-p" id="new">Create</button>' : ''}<div class="pager"><span id="pg"></span></div></div>`,
+      `<div class="o_list"><table class="o_lt"><thead><tr>${cols.map((c) => `<th class="${c[2] || ''}">${c[0]}</th>`).join('')}</tr></thead><tbody id="tb"></tbody></table></div>`);
+    await ensureRef(true);
+    const rows = rowsOf(S.ref);
+    $('#pg').textContent = rows.length + ' records';
+    $('#tb').innerHTML = rows.length ? rows.map((r, i) => `<tr data-i="${i}">${cols.map((c) => `<td class="${c[2] || ''}">${c[1](r)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length}"><div class="o_empty"><b>Weli wax ma jiraan</b>Riix CREATE.</div></td></tr>`;
+    document.querySelectorAll('#tb tr[data-i]').forEach((tr) => { tr.onclick = () => S.me.role === 'admin' && refModal(kind, title, rows[tr.dataset.i], editFields); });
+    if ($('#new')) $('#new').onclick = () => refModal(kind, title, { active: true }, editFields);
+  };
+}
+function refModal(kind, title, r, fields) {
+  document.body.insertAdjacentHTML('beforeend', `<div class="modal"><div class="box"><div class="mh"><span>${esc(title)}</span><a id="mx">✕</a></div><div class="mb">${fields.map((f) => fld(f.label, f.input(r))).join('')}${fld('Active', `<input type="checkbox" id="r_act" ${r.active !== false ? 'checked' : ''} style="width:auto">`)}</div>
+    <div class="mf"><button class="btn btn-s" id="mc">Cancel</button><button class="btn btn-p" id="ms">Save</button></div></div></div>`);
+  const m = document.querySelector('.modal:last-of-type'), close = () => m.remove();
+  $('#mx', m).onclick = close; $('#mc', m).onclick = close;
+  $('#ms', m).onclick = async () => {
+    const b = { id: r.id, active: $('#r_act', m).checked }; fields.forEach((f) => { b[f.key] = $('#' + f.id, m).value; });
+    try { await call('hms_ref_save', { p_kind: kind, p: b }); notify('Waa la keydiyay'); close(); route(); } catch (e) { notify(e.message, true); }
+  };
+}
+const deptSel = (id, val) => `<select id="${id}"><option value=""></option>${(S.ref.departments || []).map((d) => `<option value="${d.id}" ${String(val) === String(d.id) ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select>`;
+const docSel = (id, val) => `<select id="${id}"><option value="">(All doctors)</option>${(S.ref.doctors || []).map((d) => `<option value="${d.id}" ${String(val) === String(d.id) ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select>`;
+const act = (r) => `<span class="badge ${r.active ? 'on' : 'off'}">${r.active ? 'Active' : 'Archived'}</span>`;
+const docName = (id) => ((S.ref.doctors || []).find((d) => d.id === id) || {}).name || '';
+const VIEWS = {
+  'registration/patients': (a, m, id) => (id ? patientForm(a, m, id) : patientList(a, m)),
+  'settings/users': usersView,
+  'settings/departments': refList('department', 'Departments', [['Name', (r) => esc(r.name)], ['Status', act]], (R) => R.departments, [{ key: 'name', id: 'r_name', label: 'Name', input: (r) => inp('r_name', r.name) }]),
+  'settings/doctors': refList('doctor', 'Doctors', [['Name', (r) => esc(r.name)], ['Department', (r) => esc(r.department || '')], ['Phone', (r) => esc(r.phone || ''), 'hide-m'], ['Status', act]], (R) => R.doctors,
+    [{ key: 'name', id: 'r_name', label: 'Name', input: (r) => inp('r_name', r.name) }, { key: 'department_id', id: 'r_dep', label: 'Department', input: (r) => deptSel('r_dep', r.department_id) }, { key: 'phone', id: 'r_ph', label: 'Phone', input: (r) => inp('r_ph', r.phone) }]),
+  'settings/charges': refList('charge', 'Charges & Prices', [['Charge', (r) => esc(r.name)], ['Doctor', (r) => esc(docName(r.doctor_id) || 'All')], ['Price ($)', (r) => Number(r.price).toFixed(2), 'num'], ['Status', act]], (R) => R.charges,
+    [{ key: 'name', id: 'r_name', label: 'Charge name', input: (r) => inp('r_name', r.name, 'placeholder="e.g. MORNING"') }, { key: 'doctor_id', id: 'r_doc', label: 'Doctor', input: (r) => docSel('r_doc', r.doctor_id) }, { key: 'price', id: 'r_pr', label: 'Price ($)', input: (r) => inp('r_pr', r.price ?? '', 'type="number" step="0.01" min="0"') }])
+};
+boot();
+</script>
+</body>
+</html>
