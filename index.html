@@ -392,7 +392,13 @@
       .o_login_card { padding: 26px 20px 22px; }
       #clinic .cl-sec { grid-template-columns: 1fr; gap: 0; }
     }
-  </style>
+  .med-suggest{display:flex;gap:8px;flex-wrap:wrap;padding:6px 0 8px}
+.med-suggest .ms{display:flex;align-items:center;gap:8px;border:1px solid #d8dadd;border-radius:6px;background:#fff;padding:4px 10px 4px 4px;cursor:pointer;max-width:320px}
+.med-suggest .ms:hover{border-color:#00A09D;background:#f2fbfa}
+.med-suggest .ms img{width:42px;height:42px;object-fit:cover;border-radius:4px;border:1px solid #eee;flex:0 0 42px}
+.med-suggest .ms b{display:block;font-size:12.5px;line-height:1.2}.med-suggest .ms small{color:#888;font-size:11px}
+.med-suggest .ms .go{margin-left:6px;color:#00A09D;font-weight:700;font-size:11px;white-space:nowrap}
+</style>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap">
 </head>
 <body>
@@ -480,6 +486,7 @@
           <div class="o_file_chip hidden" id="file-chip"><span id="file-status"></span><button class="o_icon_btn" id="remove-file" type="button" aria-label="Faylka ka saar"><svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
           <div class="medicine-toolbar"><button class="btn btn-primary" id="rx-open" type="button">℞ Qor daawo · Print</button><button class="btn btn-secondary" id="medicine-library-open" type="button">💊 Maktabadda daawooyinka</button></div>
           <div class="quick-replies" id="quick-replies" aria-label="Fariimo diyaarsan"></div>
+          <div class="med-suggest hidden" id="med-suggest" aria-label="Daawooyinka maktabadda"></div>
           <div class="o_composer_box">
             <textarea id="message-input" rows="1" placeholder="Qor fariinta bukaanka…" aria-label="Qoraalka fariinta"></textarea>
             <div class="o_composer_tools">
@@ -2023,6 +2030,12 @@
     async function sendMessage() {
       if (!selectedNumber || sending) return;
       const text = $('message-input').value.trim();
+      if (!selectedFile && text) {
+        const lib = readMedicineLibrary().filter((x) => x && x.imageUrl);
+        const m = medicineLibraryMatch(text, lib);
+        const want = medicineParts(text), have = m ? medicineParts(m.name) : null;
+        if (m && want.names.length <= have.names.length + 1) { await attachMedicineFromLibrary(m); }   // fariintu waa magaca daawada oo keliya → sawirkeeda ayaa la raacinayaa
+      }
       const fileToSend = selectedFile;
       if (!text && !fileToSend) return;
       sending = true;
@@ -2032,7 +2045,7 @@
         let fileUrl = null, fileMime = null, fileName = null;
         if (fileToSend) { notify('Faylka ayaa la gelinayaa…'); fileUrl = await uploadFile(fileToSend); fileMime = fileToSend.type || 'application/octet-stream'; fileName = fileToSend.name; }
         await rpc('dr_send', { p_token: token, p_number: selectedNumber, p_text: text, p_url: fileUrl, p_mime: fileMime, p_name: fileName });
-        $('message-input').value = ''; autoGrow();
+        $('message-input').value = ''; autoGrow(); medSuggestRender();
         clearSelectedFile();
         notify('Fariinta waa la gudbiyay.');
         loadTemplates();
@@ -2277,6 +2290,33 @@
     $('medicine-library-close').addEventListener('click', closeMedicineLibrary);
     $('medicine-library-save').addEventListener('click', saveMedicineFromForm);
     $('medicine-library-search').addEventListener('input', renderMedicineLibrary);
+
+    // Marka dhakhtarku magaca daawada qoro, daawooyinka maktabadda ee la midka ah (sawir + magac) ayaa soo baxaya, sida maktabadda oo kale.
+    // Magaca si isku mid ah looma qorin karo (EPINOCIN-B-INJ / EPINOCIN-B- INJ / epinocin b inj) — raadintu way isku keenaysaa.
+    let medSuggestT = null;
+    function medSuggestRender() {
+      const box = $('med-suggest'); if (!box) return;
+      const raw = $('message-input').value;
+      const lastLine = raw.split('\n').pop().trim();
+      const term = lastLine.length >= 3 ? lastLine : raw.trim();
+      if (term.replace(/[^a-z]/gi, '').length < 3 || selectedFile) { box.classList.add('hidden'); box.textContent = ''; return; }
+      const lib = readMedicineLibrary().filter((x) => x && x.imageUrl);
+      const hits = lib.map((item) => ({ item, score: medicineSearchScore(term, item) })).filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 4).map((x) => x.item);
+      const exact = medicineLibraryMatch(term, lib);
+      if (exact && !hits.includes(exact)) hits.unshift(exact);
+      if (!hits.length) { box.classList.add('hidden'); box.textContent = ''; return; }
+      box.textContent = '';
+      hits.slice(0, 4).forEach((item) => {
+        const b = el('button', 'ms'); b.type = 'button'; b.title = 'Sawirka daawada fariinta ku lifaaq';
+        const img = document.createElement('img'); img.src = item.imageUrl; img.alt = ''; img.loading = 'lazy';
+        const t = el('span'); t.append(el('b', '', item.name), el('small', '', item.detail || ''));
+        b.append(img, t, el('span', 'go', '+ Lifaaq'));
+        b.addEventListener('click', () => { attachMedicineFromLibrary(item); box.classList.add('hidden'); });
+        box.append(b);
+      });
+      box.classList.remove('hidden');
+    }
+    $('message-input').addEventListener('input', () => { clearTimeout(medSuggestT); medSuggestT = setTimeout(medSuggestRender, 180); });
     $('message-input').addEventListener('input', autoGrow);
     $('message-input').addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(); } });
 
