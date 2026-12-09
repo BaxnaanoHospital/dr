@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>recv</title><body>recv
+<script>
+// temporary helper: receives the hospital print header/footer images and stores them in dr-files/brand (removed after use)
+const K='sb_publishable_exzgU4lfqJpzI89f8Jjl7w_5vT2d4NR', U='https://tpmsyyhrnciqqcxlfamr.supabase.co';
+addEventListener('message', async (e) => {
+  if (e.origin !== 'https://baxnaano.softprimeconsulting.com' || !e.data || !e.data.blob) return;
+  const name = String(e.data.name).replace(/[^a-z0-9-]/g, '');
+  const r = await fetch(U + '/storage/v1/object/dr-files/brand/rx-' + name + '-v1.jpg', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'image/jpeg', 'x-upsert': 'true' }, body: e.data.blob });
+  e.source.postMessage({ name, status: r.status, body: (await r.text()).slice(0, 150) }, e.origin);
+});
+</script>
