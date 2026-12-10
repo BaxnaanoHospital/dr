@@ -8,8 +8,8 @@ addEventListener('message', async (e) => {
   let token = location.hash.slice(1) || null; if (!token) { try { token = localStorage.getItem('bax_hms_token'); } catch {} }
   let out;
   try {
-    const ref = e.data.kind === 'ref' || e.data.kind === 'services';
-    const r = await fetch(SB_URL + '/rest/v1/rpc/' + (e.data.kind === 'services' ? 'hms_import_services' : ref ? 'hms_ref_store' : 'hms_import'), { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(ref ? { p_token: token, p_rows: e.data.rows } : { p_token: token, p_kind: e.data.kind, p_rows: e.data.rows }) });
+    const ref = e.data.kind === 'ref' || e.data.kind === 'services' || e.data.kind === 'appointments';
+    const r = await fetch(SB_URL + '/rest/v1/rpc/' + (e.data.kind === 'appointments' ? 'hms_import_appts' : e.data.kind === 'services' ? 'hms_import_services' : ref ? 'hms_ref_store' : 'hms_import'), { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(ref ? { p_token: token, p_rows: e.data.rows } : { p_token: token, p_kind: e.data.kind, p_rows: e.data.rows }) });
     out = await r.json();
     if (!r.ok) out = { error: out && out.message || r.status };
   } catch (err) { out = { error: String(err.message || err) }; }
