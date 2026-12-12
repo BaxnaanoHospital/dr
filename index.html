@@ -722,6 +722,7 @@
       startPolling();
       startBotStatus();
       loadTemplates();
+      syncMedicineLibrary();
     }
 
     function startPolling() { stopPolling(); pollTimer = window.setInterval(() => { if (!isComposerBusy()) loadPatients(); }, POLL_INTERVAL_MS); }
@@ -1696,6 +1697,21 @@
         return Array.isArray(value) ? value.filter(x => x && x.name) : [];
       } catch { return []; }
     }
+    // Maktabadda daawooyinka waxay ku kaydsan tahay database-ka (dhammaan qalabka iyo dhakhaatiirta isku maktabad); browser-ku waa nuqul keliya.
+    async function syncMedicineLibrary() {
+      if (!token) return;
+      try {
+        const local = readMedicineLibrary();
+        if (local.length) await rpc('dr_med_save', { p_token: token, p_items: local });   // kuwa browser-kan oo keliya ku jira -> database
+        const d = await rpc('dr_meds', { p_token: token });
+        if (d && d.ok && Array.isArray(d.items)) {
+          medicineLibrary = d.items;
+          try { localStorage.setItem(MEDICINE_LIBRARY_KEY, JSON.stringify(d.items.slice(0, 300))); } catch {}
+          if ($('medicine-library-dialog')?.open) renderMedicineLibrary();
+          medSuggestRender();
+        }
+      } catch (e) { console.warn('medicine library sync', e); }
+    }
     function writeMedicineLibrary() {
       try { localStorage.setItem(MEDICINE_LIBRARY_KEY, JSON.stringify(medicineLibrary.slice(0, 300))); return true; }
       catch { notify('Maktabadda browser-ka boos kuma filna. Ka saar sawirro hore ama isticmaal qalab kale.', 'error'); return false; }
@@ -1705,6 +1721,7 @@
       $('medicine-library-error').textContent = '';
       $('medicine-library-search').value = '';
       renderMedicineLibrary();
+      syncMedicineLibrary();
       const d = $('medicine-library-dialog');
       if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
     }
@@ -1733,6 +1750,7 @@
         }
         const remove = el('button', 'btn btn-secondary', 'Ka saar'); remove.type = 'button'; remove.addEventListener('click', () => {
           medicineLibrary = medicineLibrary.filter(x => x.id !== item.id); writeMedicineLibrary(); renderMedicineLibrary();
+          rpc('dr_med_delete', { p_token: token, p_id: item.id }).catch(() => {});
         }); actions.append(remove);
         row.append(info, actions); list.append(row);
       });
@@ -1978,6 +1996,8 @@
       if (!entry.imageUrl && !entry.googlePhotosUrl) throw new Error('Ku dar sawir ama Google Photos link.');
       medicineLibrary = [entry, ...medicineLibrary.filter(x => !(x.name.toLowerCase() === entry.name.toLowerCase() && x.detail.toLowerCase() === entry.detail.toLowerCase()))].slice(0, 300);
       if (!writeMedicineLibrary()) throw new Error('Maktabadda lama keydin.');
+      const r = await rpc('dr_med_save', { p_token: token, p_items: [entry] });
+      if (!r || !r.ok) throw new Error('Maktabadda database-ka lama keydin.');
       return entry;
     }
     async function saveMedicineFromForm() {
