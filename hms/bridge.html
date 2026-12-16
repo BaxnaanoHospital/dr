@@ -4,10 +4,17 @@
 // and stores them in the HMS through hms_import (which checks that the session belongs to an admin).
 const SB_URL = 'https://tpmsyyhrnciqqcxlfamr.supabase.co', SB_KEY = 'sb_publishable_exzgU4lfqJpzI89f8Jjl7w_5vT2d4NR';
 addEventListener('message', async (e) => {
-  if (e.origin !== 'https://baxnaano.softprimeconsulting.com' || !e.data || !e.data.kind) return;
+  if (!['https://baxnaano.softprimeconsulting.com', 'https://baxnaano.live.softprime.so'].includes(e.origin) || !e.data || !e.data.kind) return;
   let token = location.hash.slice(1) || null; if (!token) { try { token = localStorage.getItem('bax_hms_token'); } catch {} }
   let out;
   try {
+    if (e.data.kind === 'blob_read' || e.data.kind === 'blob_write') {   // the bot's hospital file (patients + visits): read it, or write a new version
+      const fn = e.data.kind === 'blob_read' ? 'hms_blob_read' : 'hms_blob_write';
+      const body = e.data.kind === 'blob_read' ? { p_token: token } : { p_token: token, p_ver: e.data.ver, p_part: e.data.part, p_data: e.data.data, p_total: e.data.total };
+      const r0 = await fetch(SB_URL + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      out = await r0.json(); if (!r0.ok) out = { error: out && out.message || r0.status };
+      e.source.postMessage({ seq: e.data.seq, kind: e.data.kind, out }, e.origin); return;
+    }
     const ref = e.data.kind === 'ref' || e.data.kind === 'services' || e.data.kind === 'appointments';
     const r = await fetch(SB_URL + '/rest/v1/rpc/' + (e.data.kind === 'appointments' ? 'hms_import_appts' : e.data.kind === 'services' ? 'hms_import_services' : ref ? 'hms_ref_store' : 'hms_import'), { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(ref ? { p_token: token, p_rows: e.data.rows } : { p_token: token, p_kind: e.data.kind, p_rows: e.data.rows }) });
     out = await r.json();
