@@ -398,6 +398,13 @@
 .med-suggest .ms img{width:42px;height:42px;object-fit:cover;border-radius:4px;border:1px solid #eee;flex:0 0 42px}
 .med-suggest .ms b{display:block;font-size:12.5px;line-height:1.2}.med-suggest .ms small{color:#888;font-size:11px}
 .med-suggest .ms .go{margin-left:6px;color:#00A09D;font-weight:700;font-size:11px;white-space:nowrap}
+
+    .ms-web { margin-top: 6px; padding: 8px; border: 1px dashed #cbd5e1; border-radius: 10px; background: #f8fafc; }
+    .ms-web-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; color: #475569; margin-bottom: 6px; }
+    .ms-web-row { display: flex; gap: 8px; overflow-x: auto; }
+    .ms-web-c { flex: 0 0 auto; width: 112px; display: flex; flex-direction: column; gap: 4px; }
+    .ms-web-c img { width: 112px; height: 84px; object-fit: cover; border-radius: 8px; background: #e2e8f0; }
+    .ms-web-c button { font-size: 11.5px; padding: 4px 6px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; }
 </style>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap">
 </head>
@@ -2061,8 +2068,8 @@
       if (!selectedNumber || sending) return;
       const text = $('message-input').value.trim();
       // Daawo kasta oo maktabadda ku jirta oo dhakhtarku qoray -> sawirkeeda ayaa si toos ah fariinta ula socda (mid kasta sawir gaar ah).
-      let medPics = (!selectedFile && text) ? medicinesInText(text, readMedicineLibrary()) : [];
-      if (medPics.length) { await attachMedicineFromLibrary(medPics[0]); medPics = medPics.slice(1); }
+      let medPics = text ? medicinesInText(text, readMedicineLibrary()) : [];
+      if (medPics.length && !selectedFile) { await attachMedicineFromLibrary(medPics[0]); medPics = medPics.slice(1); }
       const fileToSend = selectedFile;
       if (!text && !fileToSend) return;
       sending = true;
@@ -2338,7 +2345,8 @@
       if (raw.replace(/[^a-z]/gi, '').length < 3) { box.classList.add('hidden'); box.textContent = ''; return; }
       // Kaliya daawooyinka la qoray ee maktabadda ku jira; haddii aysan ku jirin, waxba lama soo saaro (sawir daawo kale ma soo baxo).
       const hits = medicinesInText(raw, readMedicineLibrary());
-      if (!hits.length) { box.classList.add('hidden'); box.textContent = ''; return; }
+      const misses = medicineMisses(raw, readMedicineLibrary());
+      if (!hits.length && !misses.length) { box.classList.add('hidden'); box.textContent = ''; return; }
       box.textContent = '';
       hits.forEach((item) => {
         const b = el('div', 'ms'); b.title = 'Sawirkan fariinta ayuu la socdaa';
@@ -2349,7 +2357,71 @@
         b.append(img, t, x);
         box.append(b);
       });
+      // Daawo aan maktabadda ku jirin: sawirro internet-ka ah ayaa la soo bandhigayaa — dhakhtarku mid ayuu doortaa (Lifaaq / + Maktabadda) ama iska dhaafaa.
+      misses.forEach((term) => {
+        const wrap = el('div', 'ms-web');
+        const head = el('div', 'ms-web-h');
+        head.append(el('span', '', `🌐 ${term} — maktabadda kuma jiro. Dooro sawir ama iska dhaaf:`));
+        const skip = el('button', 'go', '✕ Iska dhaaf'); skip.type = 'button';
+        skip.addEventListener('click', () => { medSkip.add('web:' + term.toLowerCase()); medSuggestRender(); });
+        head.append(skip); wrap.append(head);
+        const row = el('div', 'ms-web-row'); wrap.append(row);
+        const st = medWeb.get(term.toLowerCase());
+        if (!st) { row.append(el('small', '', '⏳ Sawirro ayaa la raadinayaa…')); medWebSearch(term); }
+        else if (!st.items.length) row.append(el('small', '', 'Sawir la isku hallayn karo lama helin.'));
+        else st.items.slice(0, 4).forEach((item) => {
+          const c = el('div', 'ms-web-c');
+          const img = document.createElement('img'); img.src = item.thumb; img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; img.title = item.title || '';
+          const a = el('button', '', 'Lifaaq'); a.type = 'button'; a.title = 'Fariintan ku lifaaq';
+          const k = el('button', '', '+ Maktabadda'); k.type = 'button'; k.title = 'Maktabadda ku keydi (mar dambe toos ayuu u soo baxayaa)';
+          a.addEventListener('click', () => medWebUse(item, term, false, a));
+          k.addEventListener('click', () => medWebUse(item, term, true, k));
+          c.append(img, a, k); row.append(c);
+        });
+        box.append(wrap);
+      });
       box.classList.remove('hidden');
+    }
+    // Qaybaha fariinta oo u eg daawo (tab/cap/inj/syrup/mg…) laakiin maktabadda aan ku jirin
+    const medWeb = new Map();
+    function medicineMisses(text, library) {
+      const lib = (library || []).filter((x) => x && x.imageUrl), out = [];
+      String(text || '').split(/\n|[;,،]|\s+\d+[.)]\s+|^\s*\d+[.)]\s+/).map((x) => x.trim()).forEach((seg) => {
+        if (!/\b(tab|tabs|tablet|cap|caps|capsule|inj|injection|cirbad\w*|irbad\w*|kiniin\w*|syrup|syrub|syr|sharoob\w*|susp|suspension|drops?|cream|gel|spray|amp|mg|ml|mcg|iu)\b|\d+\s*(mg|ml|mcg)/i.test(seg)) return;
+        if (medicineLibraryMatch(seg, lib)) return;
+        const name = seg.replace(/^\s*\d+[.)]\s*/, '').replace(/\b\d+\s*[x×*]\s*\d+\b.*$/i, '').replace(/\b\d+\s*(maalmood|maalin|days?|toddobaad|week|bil)\b.*$/i, '').replace(/\b(qaado|qaad|subax|habeen|duhur|cuntada|kadib|ka\s+hor)\b.*$/i, '').trim().split(/\s+/).slice(0, 4).join(' ');
+        if (name.replace(/[^a-z]/gi, '').length < 4 || medSkip.has('web:' + name.toLowerCase()) || out.some((x) => x.toLowerCase() === name.toLowerCase())) return;
+        out.push(name);
+      });
+      return out.slice(0, 2);
+    }
+    let medWebBusy = new Set();
+    async function medWebSearch(term) {
+      const key = term.toLowerCase(); if (medWebBusy.has(key)) return; medWebBusy.add(key);
+      await new Promise((r) => setTimeout(r, 900));
+      if (!medicineMisses($('message-input').value, readMedicineLibrary()).some((x) => x.toLowerCase() === key)) { medWebBusy.delete(key); return; }   // wuu beddelay intii la sugayay
+      let items = []; try { items = await searchMedicineOnline(term); } catch {}
+      medWeb.set(key, { items }); medWebBusy.delete(key); medSuggestRender();
+    }
+    async function medWebUse(item, term, keep, button) {
+      if (!keep && !selectedNumber) { notify('Marka hore fur wada-hadalka bukaanka.', 'warn'); return; }
+      button.disabled = true;
+      try {
+        const blob = await medicineOnlineBlob(item);
+        const ext = blob.type.includes('png') ? 'png' : blob.type.includes('webp') ? 'webp' : 'jpg';
+        const file = new File([blob], `${term.replace(/[^a-z0-9_-]+/gi, '_') || 'dawo'}.${ext}`, { type: blob.type });
+        if (keep) {
+          const imageUrl = await uploadFile(file);
+          await saveMedicineLibraryEntry({ name: term, detail: '', imageUrl });
+          notify(`${term} — maktabadda waa lagu keydiyay; sawirkeedu fariinta ayuu la socdaa.`);
+        } else {
+          selectedFile = file; showFile(`💊 ${term} — diyaar`);
+          medSkip.add('web:' + term.toLowerCase());
+          notify('Sawirka daawada fariinta ayuu la socdaa marka aad Dir riixdo.');
+        }
+        medSuggestRender();
+      } catch (error) { notify(error.message || 'Sawirka lama isticmaali karin.', 'warn'); }
+      finally { button.disabled = false; }
     }
     $('message-input').addEventListener('input', () => { clearTimeout(medSuggestT); medSuggestT = setTimeout(medSuggestRender, 180); });
     $('message-input').addEventListener('input', autoGrow);
