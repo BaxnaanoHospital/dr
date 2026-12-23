@@ -15,6 +15,7 @@ body{font-family:Roboto,'Segoe UI',Arial,sans-serif;background:#eef1f5;color:#1f
 .now .dr{font-size:5vmin;font-weight:700;color:#017e84}.now .ar{font-size:5vmin;color:#9ca3af}
 .now.flash{animation:fl 1s ease-in-out 5}@keyframes fl{50%{background:#fff4d6}}
 .now .idle{font-size:5vmin;color:#6b7280;margin-top:2vmin}
+.left{display:flex;flex-direction:column;gap:2.4vmin;min-height:0}.left .now{flex:1}.res{background:#fff;border-radius:2vmin;box-shadow:0 .4vmin 1.6vmin rgba(0,0,0,.08);display:flex;align-items:center;justify-content:space-between;padding:2vmin 3vmin;border-left:1.2vmin solid #714B67}.res .rl{display:flex;align-items:center;gap:2vmin}.res .rimg{height:8vmin;border-radius:1vmin}.res b{display:block;font-size:3.4vmin;letter-spacing:.15em;color:#714B67}.res small{font-size:2.6vmin;color:#6b7280}.res .rn{font-size:11vmin;font-weight:800;color:#111827;min-width:14vmin;text-align:center}.res.flash{animation:fl 1s ease-in-out 5}
 .list{background:#fff;border-radius:2vmin;box-shadow:0 .4vmin 1.6vmin rgba(0,0,0,.08);display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .list h3{background:#f9fafb;border-bottom:1px solid #e5e7eb;padding:1.8vmin 2.4vmin;font-size:2.8vmin;letter-spacing:.12em;color:#4b5563;display:flex;justify-content:space-between}
 .rows{flex:1;overflow:hidden}
@@ -33,7 +34,10 @@ body{font-family:Roboto,'Segoe UI',Arial,sans-serif;background:#eef1f5;color:#1f
 </style></head><body>
 <div class="top"><img class="lg" style="display:none" alt=""><div class="t"><b>BAXNAANO HOSPITAL</b><small>Zoobe · ka soo horjeedka Xayaat Market</small></div><div class="clk"><b id="clk">--:--</b><small id="day"></small></div></div>
 <div class="wrap">
+ <div class="left">
  <div class="now" id="now"><div class="lab">HADDA GALAYA</div><div id="nowIn"><div class="idle">Fadlan sug — waa laguu yeedhi doonaa</div></div></div>
+ <div class="res" id="resBox"><div class="rl"><img class="lg rimg" style="display:none" alt=""><div><b>JAWAABAHA</b><small id="resW">Ka qaado Shaybaarka</small></div></div><div class="rn" id="resN">—</div></div>
+ </div>
  <div class="list"><h3><span>SAFKA MAANTA</span><span id="cnt"></span></h3><div class="rows" id="rows"></div></div>
 </div>
 <div class="tick"><div id="tk"></div></div>
@@ -46,7 +50,7 @@ body{font-family:Roboto,'Segoe UI',Arial,sans-serif;background:#eef1f5;color:#1f
 <script>
 const SBU='https://tpmsyyhrnciqqcxlfamr.supabase.co',AK='sb_publishable_exzgU4lfqJpzI89f8Jjl7w_5vT2d4NR',K=(()=>{let k=(new URLSearchParams(location.search).get('k')||'').trim();try{if(k)localStorage.setItem('tvk',k);else k=localStorage.getItem('tvk')||'';}catch(e){}return k;})();
 const rpc=(f,b)=>fetch(SBU+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:AK,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
-(async()=>{try{const l=await rpc('tv_logo',{p_key:K});if(l&&l.b64)document.querySelectorAll('img.lg').forEach(i=>{i.src='data:'+(l.mime||'image/jpeg')+';base64,'+l.b64;i.style.display='';});}catch(e){}})();const STABLE="";const fresh={};let lastAt=0;let last='',first=true,ac=null,siren=null,audioOn=false,fails=0;const q=[];let playing=false;
+(async()=>{try{const l=await rpc('tv_logo',{p_key:K});if(l&&l.b64)document.querySelectorAll('img.lg').forEach(i=>{i.src='data:'+(l.mime||'image/jpeg')+';base64,'+l.b64;i.style.display='';});}catch(e){}})();const STABLE="";const fresh={};let lastAt=0;let lastRes=null,firstRes=true;let last='',first=true,ac=null,siren=null,audioOn=false,fails=0;const q=[];let playing=false;
 const DAYS=['Axad','Isniin','Talaado','Arbaco','Khamiis','Jimce','Sabti'];const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function tick(){const d=new Date(Date.now()+(new Date().getTimezoneOffset()+180)*60000);clk.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');day.textContent=DAYS[d.getDay()]+' · '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();}
 setInterval(tick,5000);tick();
@@ -72,6 +76,8 @@ async function poll(){try{const s=await rpc('tv_get',{p_key:K});if(!s||s.error){
  if(c&&c.id!==last){show(c);if(!first&&!(c.at<=lastAt)){chime();fresh[c.id]=Date.now();}else{played[c.id]=1;}last=c.id;lastAt=Math.max(lastAt,c.at||0);}
  first=false;
  (s.calls||[]).slice(0,3).reverse().forEach(x=>{if(x.audio&&fresh[x.id]&&!played[x.id]&&Date.now()-fresh[x.id]<180000&&audioOn)playAudio(x);});
+ if(s.res&&s.res.no){resN.textContent=s.res.no;resW.textContent='Ka qaado '+(s.resWhere||'Shaybaarka');if(s.res.id!==lastRes){if(lastRes!==null&&!firstRes){resBox.classList.remove('flash');void resBox.offsetWidth;resBox.classList.add('flash');chime();fresh[s.res.id]=Date.now();}else{played[s.res.id]=1;}lastRes=s.res.id;}if(s.res.audio&&fresh[s.res.id]&&!played[s.res.id]&&audioOn)playAudio({id:s.res.id,audio:s.res.audio});}else{resN.textContent='—';}
+ firstRes=false;
  em.classList.toggle('on',!!(s.emer&&s.emer.on));emt.textContent=s.emer?s.emer.text:'';emerLoop(s.emer&&s.emer.on?s.emer:null);
 }catch(e){fails++;if(fails>2)off.style.display='block';}}
 setInterval(poll,2000);poll();

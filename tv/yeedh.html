@@ -26,6 +26,7 @@ label.sw{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px}
 <div id="off">Xiriirka ayaa dib loo samaynayaa…</div>
 <main>
 <div class="top2"><button class="btn tea" onclick="again()">🔁 Dib u yeedh</button></div>
+<div class="card" style="padding:12px 14px;border-left:5px solid #714B67"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><b style="font-size:15px;color:#111827">📄 Jawaabaha (natiijooyinka)</b><div style="color:#6b7280;font-size:12.5px">Hadda: <b id="rNow" style="font-size:20px;color:#714B67">—</b></div></div><button class="btn pur" onclick="resCmd('next')">Ku xiga ▶</button><button class="btn tea" onclick="resCmd('again')">🔁</button></div><div class="f"><input id="rIn" type="number" inputmode="numeric" placeholder="Lambarka jawaabta"><button class="btn pur" onclick="resCmd(rIn.value)">📢 Yeedh</button><button class="btn gry" onclick="if(confirm('Jawaabaha eber ka bilow?'))resCmd('reset')">0</button></div></div>
 <div class="last" id="lastBox" style="display:none"><small>U dambeeyay ee la yeedhay</small><b id="lastT"></b></div>
 <div id="docs"></div>
 <div class="more"><h4>Bukaan aan Odoo ku jirin</h4><div class="f"><input id="mn" type="number" inputmode="numeric" placeholder="Lambar"><input id="mp" placeholder="Magaca (ikhtiyaari)"></div><div class="f"><select id="md"></select><button class="btn pur" onclick="manual()">📢 Yeedh</button></div>
@@ -45,12 +46,14 @@ function draw(){
  const docsL=Object.keys(by);
  docs.innerHTML=docsL.length?docsL.map((d,di)=>{const l=by[d];const w=l.filter(v=>v.st==='wait').length;return '<div class="card"><div class="ch"><b>'+esc(d)+'</b><span style="color:#6b7280;font-size:13px">'+w+' sugaya</span><button class="btn pur" style="padding:8px 12px" data-d="'+esc(d)+'" onclick="nextD(this.dataset.d)">Ku xiga ▶</button></div>'+l.map(v=>'<div class="r '+v.st+'"><div class="n">'+(v.no||'·')+'</div><div class="p"><b>'+esc(v.name)+'</b><small>'+(v.st==='in'?'Gudaha':v.st==='done'?'Dhammaaday':v.st==='away'?'Maqan — yeedh markuu yimaado':'Sugaya')+'</small></div>'+(v.st!=='done'?'<div class="acts"><button class="call" data-id="'+esc(v.id)+'" onclick="callId(this.dataset.id)">📢</button>'+(v.st!=='in'?'<button class="mini g" data-id="'+esc(v.id)+'" onclick="entered(this.dataset.id)">✅ Galay</button>':'')+(v.st!=='away'?'<button class="mini" data-id="'+esc(v.id)+'" onclick="absent(this.dataset.id)">🚫 Maqan</button>':'')+'<button class="mini u" data-id="'+esc(v.id)+'" onclick="urgent(this.dataset.id)">🚨</button></div>':'')+'</div>').join('')+'</div>';}).join(''):'<div class="card"><div class="empty">Odoo: weli bukaan maanta lama diiwaangelin.<br>Bukaan aan Odoo ku jirin hoos ka yeedh.</div></div>';
  const cur=md.value;md.innerHTML=(docsL.length?docsL:['Dr. Yaxye']).map(d=>'<option>'+esc(d)+'</option>').join('');if(cur)md.value=cur;
+ rNow.textContent=S.res&&S.res.no?S.res.no:'—';
  const c=(S.calls||[])[0];lastBox.style.display=c?'':'none';if(c)lastT.textContent=(c.name?c.name+' · ':'')+(c.no?'#'+c.no+' · ':'')+c.doc;
  if(document.activeElement!==tk)tk.value=S.ticker||'';au.checked=!!S.auto;
  const on=!!(S.emer&&S.emer.on);eb.textContent=on?'✅ Dami':'🚨';eb.className='btn '+(on?'gry':'red');
 }
 async function callId(id){const r=await post('/tv/api/call',{id});r.ok?msg('📢 Waa la yeedhay'):msg('⚠️ '+r.error);load();}
 async function entered(id){const r=await post('/tv/api/call',{entered:id});r.ok?msg('✅ Wuu galay — shaashadda waa laga saaray'):msg('⚠️ '+r.error);load();}
+async function resCmd(v){if(!v)return;const r=await post('/tv/api/call',{res:v});r.ok?msg(v==='reset'?'Eber':'📄 Jawaab ayaa la yeedhay'):msg('⚠️ '+r.error);rIn.value='';load();}
 async function absent(id){const r=await post('/tv/api/call',{absent:id});r.ok?msg('🚫 Maqan — kan xiga ayaa la yeedhay'):msg('⚠️ '+r.error);load();}
 async function urgent(id){if(!confirm('Bukaankan DEGDEG ahaan hadda u yeedh?'))return;const r=await post('/tv/api/call',{urgent:id});r.ok?msg('🚨 Degdeg ayaa loogu yeedhay'):msg('⚠️ '+r.error);load();}
 async function nextD(d){const r=await post('/tv/api/call',{next:1,doc:d});r.ok?msg('📢 Waa la yeedhay'):msg('⚠️ '+r.error);load();}
