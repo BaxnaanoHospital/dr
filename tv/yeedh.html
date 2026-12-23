@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="so"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>TV — Yeedh</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Roboto,'Segoe UI',system-ui,sans-serif;background:#f3f4f6;color:#374151;font-size:15px}
+.nav{background:#714B67;color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px;position:sticky;top:0;z-index:5}
+.nav img{height:32px;border-radius:6px;background:#fff;padding:2px}.nav b{font-size:16px}.nav small{display:block;opacity:.85;font-size:12px}.nav .sp{flex:1}
+.btn{border:0;border-radius:6px;padding:10px 14px;font-size:15px;font-weight:600;cursor:pointer}
+.red{background:#d23f3a;color:#fff}.pur{background:#714B67;color:#fff}.tea{background:#017e84;color:#fff}.gry{background:#e5e7eb;color:#374151}
+main{padding:12px;max-width:720px;margin:0 auto}
+.top2{display:flex;gap:8px;margin-bottom:12px}.top2 .btn{flex:1;padding:14px}
+.last{background:#fff;border-radius:8px;padding:12px 14px;margin-bottom:12px;border-left:5px solid #017e84}.last small{color:#6b7280}.last b{display:block;font-size:18px;color:#111827;margin-top:2px}
+.card{background:#fff;border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.05);overflow:hidden;margin-bottom:12px}
+.ch{padding:10px 14px;background:#f9fafb;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;gap:8px}.ch b{flex:1;font-size:15px;color:#111827}
+.r{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #f0f1f3}.r:last-child{border-bottom:0}
+.n{width:38px;height:38px;border-radius:50%;background:#f3e8ef;color:#714B67;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 38px}
+.r.in .n{background:#017e84;color:#fff}.r.done{opacity:.45}
+.p{flex:1;min-width:0}.p b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#111827}.p small{color:#6b7280;font-size:12.5px}
+.call{background:#714B67;color:#fff;border:0;border-radius:6px;padding:10px 12px;font-weight:700;font-size:14px}
+.empty{color:#9ca3af;text-align:center;padding:18px;line-height:1.6}
+.more{background:#fff;border-radius:8px;padding:12px 14px}.more h4{margin:0 0 8px;font-size:13px;color:#6b7280;text-transform:uppercase;letter-spacing:.05em}
+.f{display:flex;gap:6px;margin-top:6px}.f input,.f select,textarea{flex:1;min-width:0;border:1px solid #d1d5db;border-radius:6px;padding:9px;font-size:14px;font-family:inherit}textarea{width:100%}
+label.sw{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px}
+#msg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:6px;display:none;z-index:9}
+#off{display:none;background:#b45309;color:#fff;text-align:center;padding:6px;font-size:13px}
+</style></head><body>
+<div class="nav"><img class="lg" style="display:none" alt=""><div><b>TV-ga — Yeedh bukaanka</b><small>Baxnaano Hospital</small></div><div class="sp"></div><button class="btn red" id="eb" onclick="emer()">🚨</button></div>
+<div id="off">Xiriirka ayaa dib loo samaynayaa…</div>
+<main>
+<div class="top2"><button class="btn tea" onclick="again()">🔁 Dib u yeedh</button></div>
+<div class="last" id="lastBox" style="display:none"><small>U dambeeyay ee la yeedhay</small><b id="lastT"></b></div>
+<div id="docs"></div>
+<div class="more"><h4>Bukaan aan Odoo ku jirin</h4><div class="f"><input id="mn" type="number" inputmode="numeric" placeholder="Lambar"><input id="mp" placeholder="Magaca (ikhtiyaari)"></div><div class="f"><select id="md"></select><button class="btn pur" onclick="manual()">📢 Yeedh</button></div>
+<h4 style="margin-top:14px">Qoraalka hoose ee TV-ga</h4><textarea id="tk" rows="2"></textarea><div class="f"><button class="btn gry" onclick="saveTk()">Keydi</button></div>
+<label class="sw"><input type="checkbox" id="au" onchange="setAuto()"> Si toos ah u yeedh marka Odoo bukaanka dhakhtarka u geliyo</label></div>
+</main><div id="msg"></div>
+<script>
+const SBU='https://tpmsyyhrnciqqcxlfamr.supabase.co',AK='sb_publishable_exzgU4lfqJpzI89f8Jjl7w_5vT2d4NR',K=new URLSearchParams(location.search).get('k')||'';
+const rpc=(f,b)=>fetch(SBU+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:AK,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+(async()=>{try{const l=await rpc('tv_logo',{p_key:K});if(l&&l.b64)document.querySelectorAll('img.lg').forEach(i=>{i.src='data:'+(l.mime||'image/jpeg')+';base64,'+l.b64;i.style.display='';});}catch(e){}})();const STABLE="";let S={},fails=0;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const msg=t=>{const m=document.getElementById('msg');m.textContent=t;m.style.display='block';clearTimeout(window._m);window._m=setTimeout(()=>m.style.display='none',2500);};
+const post=(p,b)=>{if(/emer/.test(p))b={emer:!!b.on,text:b.text};return rpc('tv_cmd',{p_key:K,p_cmd:b}).then(r=>r&&r.ok?{ok:true,call:{name:b.name||'',no:b.no||'',doc:b.doc||''},queued:true}:{error:(r&&r.error)==='slow'?'sug daqiiqad':'lama dirin'});};
+async function load(){try{const s=await rpc('tv_get',{p_key:K});if(!s||s.error){if(s&&s.error==='forbidden'){document.body.innerHTML='<h2 style="font-family:sans-serif;text-align:center;margin-top:20vh">Link-gan ma shaqeeyo — link cusub WhatsApp-ka ka weydii: tv</h2>';return;}throw 0;}S=s;if(!s.live)throw 0;fails=0;off.style.display='none';draw();}catch(e){fails++;if(fails>1)off.style.display='block';if(fails>=5&&STABLE.indexOf('http')===0)location.reload();}}
+function draw(){
+ const by={};(S.queue||[]).forEach(v=>{(by[v.doc]=by[v.doc]||[]).push(v);});
+ const docsL=Object.keys(by);
+ docs.innerHTML=docsL.length?docsL.map((d,di)=>{const l=by[d];const w=l.filter(v=>v.st==='wait').length;return '<div class="card"><div class="ch"><b>'+esc(d)+'</b><span style="color:#6b7280;font-size:13px">'+w+' sugaya</span><button class="btn pur" style="padding:8px 12px" data-d="'+esc(d)+'" onclick="nextD(this.dataset.d)">Ku xiga ▶</button></div>'+l.map(v=>'<div class="r '+v.st+'"><div class="n">'+(v.no||'·')+'</div><div class="p"><b>'+esc(v.name)+'</b><small>'+(v.st==='in'?'Gudaha':v.st==='done'?'Dhammaaday':'Sugaya')+'</small></div>'+(v.st!=='done'?'<button class="call" data-id="'+esc(v.id)+'" onclick="callId(this.dataset.id)">📢 Yeedh</button>':'')+'</div>').join('')+'</div>';}).join(''):'<div class="card"><div class="empty">Odoo: weli bukaan maanta lama diiwaangelin.<br>Bukaan aan Odoo ku jirin hoos ka yeedh.</div></div>';
+ const cur=md.value;md.innerHTML=(docsL.length?docsL:['Dr. Yaxye']).map(d=>'<option>'+esc(d)+'</option>').join('');if(cur)md.value=cur;
+ const c=(S.calls||[])[0];lastBox.style.display=c?'':'none';if(c)lastT.textContent=(c.name?c.name+' · ':'')+(c.no?'#'+c.no+' · ':'')+c.doc;
+ if(document.activeElement!==tk)tk.value=S.ticker||'';au.checked=!!S.auto;
+ const on=!!(S.emer&&S.emer.on);eb.textContent=on?'✅ Dami':'🚨';eb.className='btn '+(on?'gry':'red');
+}
+async function callId(id){const r=await post('/tv/api/call',{id});r.ok?msg('📢 Waa la yeedhay'):msg('⚠️ '+r.error);load();}
+async function nextD(d){const r=await post('/tv/api/call',{next:1,doc:d});r.ok?msg('📢 Waa la yeedhay'):msg('⚠️ '+r.error);load();}
+async function again(){const r=await post('/tv/api/call',{again:1});r.ok?msg('🔁 Dib ayaa loo yeedhay'):msg('⚠️ '+r.error);load();}
+async function manual(){const r=await post('/tv/api/call',{no:mn.value,name:mp.value,doc:md.value});if(r.ok){msg('📢 Waa la yeedhay');mn.value='';mp.value='';}else msg('⚠️ '+r.error);load();}
+async function emer(){const on=!(S.emer&&S.emer.on);if(on&&!confirm('Degdegga TV-ga ku shid?'))return;await post('/tv/api/emer',{on,text:'Fadlan jidka bannaanee — xaalad degdeg ah'});load();}
+async function saveTk(){await post('/tv/api/cfg',{ticker:tk.value});msg('✅ Waa la keydiyay');}
+async function setAuto(){await post('/tv/api/cfg',{auto:au.checked});msg(au.checked?'✅ Si toos ah':'Gacanta keliya');}
+load();setInterval(load,4000);
+</script></body></html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="so"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Baxnaano Hospital</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;overflow:hidden}
+body{font-family:Roboto,'Segoe UI',Arial,sans-serif;background:#eef1f5;color:#1f2937;display:flex;flex-direction:column}
+.top{background:#714B67;color:#fff;display:flex;align-items:center;gap:2vmin;padding:1.6vmin 3vmin}
+.top img{height:9vmin;border-radius:1.4vmin;background:#fff;padding:.6vmin}.top .t{flex:1;min-width:0}.top b{display:block;font-size:4.4vmin;font-weight:700;letter-spacing:.02em}.top small{font-size:2.3vmin;opacity:.85}
+.top .clk{text-align:right}.top .clk b{font-size:6vmin;font-weight:300}.top .clk small{display:block}
+.wrap{flex:1;display:grid;grid-template-columns:1fr 1.15fr;gap:2.4vmin;padding:2.4vmin;min-height:0}
+@media (orientation:portrait){.wrap{grid-template-columns:1fr;grid-template-rows:auto 1fr}}
+.now{background:#fff;border-radius:2vmin;box-shadow:0 .4vmin 1.6vmin rgba(0,0,0,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3vmin;border-top:1.2vmin solid #017e84}
+.now .lab{font-size:3vmin;letter-spacing:.25em;color:#017e84;font-weight:700}
+.now .nm{font-size:8.5vmin;font-weight:800;color:#111827;line-height:1.1;margin:2vmin 0 1.6vmin;word-break:break-word}
+.now .row{display:flex;align-items:center;gap:2.4vmin;justify-content:center;flex-wrap:wrap}
+.num{display:inline-flex;align-items:center;justify-content:center;min-width:13vmin;height:13vmin;border-radius:50%;background:#714B67;color:#fff;font-size:7vmin;font-weight:800;padding:0 2vmin}
+.now .dr{font-size:5vmin;font-weight:700;color:#017e84}.now .ar{font-size:5vmin;color:#9ca3af}
+.now.flash{animation:fl 1s ease-in-out 5}@keyframes fl{50%{background:#fff4d6}}
+.now .idle{font-size:5vmin;color:#6b7280;margin-top:2vmin}
+.list{background:#fff;border-radius:2vmin;box-shadow:0 .4vmin 1.6vmin rgba(0,0,0,.08);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.list h3{background:#f9fafb;border-bottom:1px solid #e5e7eb;padding:1.8vmin 2.4vmin;font-size:2.8vmin;letter-spacing:.12em;color:#4b5563;display:flex;justify-content:space-between}
+.rows{flex:1;overflow:hidden}
+.r{display:grid;grid-template-columns:10vmin 1fr auto;align-items:center;gap:2vmin;padding:1.5vmin 2.4vmin;border-bottom:1px solid #f0f1f3}
+.r .n{width:9vmin;height:9vmin;border-radius:50%;background:#f3e8ef;color:#714B67;font-weight:800;font-size:4.2vmin;display:flex;align-items:center;justify-content:center}
+.r .p{min-width:0}.r .p b{display:block;font-size:4vmin;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r .p small{font-size:2.6vmin;color:#6b7280}
+.chip{font-size:2.4vmin;font-weight:700;border-radius:3vmin;padding:.6vmin 1.8vmin;white-space:nowrap}
+.chip.in{background:#d1fae5;color:#065f46}.chip.wait{background:#fef3c7;color:#92400e}
+.r.in .n{background:#017e84;color:#fff}
+.tick{background:#714B67;color:#fff;height:7vmin;display:flex;align-items:center;overflow:hidden;white-space:nowrap;font-size:3vmin}
+.tick div{display:inline-block;padding-left:100%;animation:mq 30s linear infinite}@keyframes mq{to{transform:translateX(-100%)}}
+.emer{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#b3001b;color:#fff;z-index:9;text-align:center;animation:pulse 1s infinite;padding:4vmin}
+.emer.on{display:flex}.emer h1{font-size:13vmin;font-weight:900}.emer p{font-size:6vmin;margin-top:2vmin;font-weight:700}@keyframes pulse{50%{background:#ff1f3d}}
+.tap{position:fixed;inset:0;background:rgba(17,24,39,.9);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;font-size:4.4vmin;cursor:pointer;text-align:center;padding:5vmin;gap:2vmin}.tap b{font-size:7vmin}
+.off{position:fixed;top:1vmin;left:50%;transform:translateX(-50%);background:#b45309;color:#fff;border-radius:1vmin;padding:.6vmin 2vmin;font-size:2.4vmin;display:none;z-index:8}
+</style></head><body>
+<div class="top"><img class="lg" style="display:none" alt=""><div class="t"><b>BAXNAANO HOSPITAL</b><small>Zoobe · ka soo horjeedka Xayaat Market</small></div><div class="clk"><b id="clk">--:--</b><small id="day"></small></div></div>
+<div class="wrap">
+ <div class="now" id="now"><div class="lab">HADDA GALAYA</div><div id="nowIn"><div class="idle">Fadlan sug — waa laguu yeedhi doonaa</div></div></div>
+ <div class="list"><h3><span>SAFKA MAANTA</span><span id="cnt"></span></h3><div class="rows" id="rows"></div></div>
+</div>
+<div class="tick"><div id="tk"></div></div>
+<div class="off" id="off">Xiriirka ayaa dib loo samaynayaa…</div>
+<div class="emer" id="em"><h1>🚨 DEGDEG 🚨</h1><p id="emt"></p></div>
+<div class="tap" id="tap" onclick="unlock()"><b>📺 Baxnaano TV</b>Shaashadda hal mar taabo (ama riix OK-ga remote-ka) si codka yeedhitaanku u shaqeeyo.</div>
+<script>
+const SBU='https://tpmsyyhrnciqqcxlfamr.supabase.co',AK='sb_publishable_exzgU4lfqJpzI89f8Jjl7w_5vT2d4NR',K=new URLSearchParams(location.search).get('k')||'';
+const rpc=(f,b)=>fetch(SBU+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:AK,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+(async()=>{try{const l=await rpc('tv_logo',{p_key:K});if(l&&l.b64)document.querySelectorAll('img.lg').forEach(i=>{i.src='data:'+(l.mime||'image/jpeg')+';base64,'+l.b64;i.style.display='';});}catch(e){}})();const STABLE="";let last='',first=true,ac=null,siren=null,audioOn=false,fails=0;const q=[];let playing=false;
+const DAYS=['Axad','Isniin','Talaado','Arbaco','Khamiis','Jimce','Sabti'];const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function tick(){const d=new Date(Date.now()+(new Date().getTimezoneOffset()+180)*60000);clk.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');day.textContent=DAYS[d.getDay()]+' · '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();}
+setInterval(tick,5000);tick();
+function unlock(){tap.style.display='none';audioOn=true;try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){}try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();}catch(e){}}
+document.addEventListener('keydown',()=>{if(tap.style.display!=='none')unlock();});
+function chime(){if(!ac)return;const t=ac.currentTime;[659,880,1047].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.3);g.gain.linearRampToValueAtTime(.3,t+i*.3+.03);g.gain.exponentialRampToValueAtTime(.001,t+i*.3+.9);o.connect(g).connect(ac.destination);o.start(t+i*.3);o.stop(t+i*.3+1);});}
+function sirenOn(on){if(!ac)return;if(on&&!siren){const o=ac.createOscillator(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();o.type='sawtooth';o.frequency.value=700;l.frequency.value=1.2;lg.gain.value=300;l.connect(lg).connect(o.frequency);g.gain.value=.18;o.connect(g).connect(ac.destination);o.start();l.start();siren={o,l};}if(!on&&siren){try{siren.o.stop();siren.l.stop();}catch(e){}siren=null;}}
+async function playNext(){if(playing||!q.length)return;playing=true;const c=q.shift();chime();await new Promise(r=>setTimeout(r,1300));if(c.audio&&audioOn){await new Promise(r=>{const a=new Audio(c.audio);a.onended=r;a.onerror=r;a.play().catch(r);});}playing=false;playNext();}
+function show(c){nowIn.innerHTML='<div class="nm">'+esc(c.name||('Lambarka '+c.no))+'</div><div class="row">'+(c.no?'<span class="num">'+c.no+'</span>':'')+'<span class="ar">➜</span><span class="dr">'+esc(c.doc||'')+'</span></div>';now.classList.remove('flash');void now.offsetWidth;now.classList.add('flash');}
+async function poll(){try{const s=await rpc('tv_get',{p_key:K});if(!s||s.error){if(s&&s.error==='forbidden'){document.body.innerHTML='<h2 style="font-family:sans-serif;text-align:center;margin-top:20vh">Link-gan ma shaqeeyo — link cusub WhatsApp-ka ka weydii: tv</h2>';return;}throw 0;}if(!s.live)throw 0;fails=0;off.style.display='none';
+ tk.textContent=s.ticker||'';
+ const L=(s.queue||[]).filter(v=>v.st!=='done');cnt.textContent=L.length?L.length+' qof':'';
+ rows.innerHTML=L.length?L.slice(0,9).map(v=>'<div class="r '+v.st+'"><div class="n">'+(v.no||'·')+'</div><div class="p"><b>'+esc(v.name)+'</b><small>'+esc(v.doc)+'</small></div><span class="chip '+v.st+'">'+(v.st==='in'?'Gudaha':'Sugaya')+'</span></div>').join(''):'<div class="r"><div></div><div class="p"><small>Safka maanta weli lama bilaabin</small></div><div></div></div>';
+ const c=(s.calls||[])[0];
+ if(c&&c.id!==last){show(c);if(!first)q.push({id:c.id,audio:c.audio,at:Date.now()});last=c.id;}
+ first=false;if(c){const it=q.find(x=>x.id===c.id);if(it&&c.audio)it.audio=c.audio;}
+ if(q.length&&(q[0].audio||Date.now()-q[0].at>9000))playNext();
+ em.classList.toggle('on',!!(s.emer&&s.emer.on));emt.textContent=s.emer?s.emer.text:'';sirenOn(!!(s.emer&&s.emer.on)&&audioOn);
+}catch(e){fails++;if(fails>2)off.style.display='block';if(fails>=8&&STABLE.indexOf('http')===0){location.reload();}}}
+setInterval(poll,2000);poll();
+</script></body></html>
