@@ -22,7 +22,7 @@ body{font-family:Roboto,'Segoe UI',Arial,sans-serif;background:#eef1f5;color:#1f
 .r .n{width:9vmin;height:9vmin;border-radius:50%;background:#f3e8ef;color:#714B67;font-weight:800;font-size:4.2vmin;display:flex;align-items:center;justify-content:center}
 .r .p{min-width:0}.r .p b{display:block;font-size:4vmin;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r .p small{font-size:2.6vmin;color:#6b7280}
 .chip{font-size:2.4vmin;font-weight:700;border-radius:3vmin;padding:.6vmin 1.8vmin;white-space:nowrap}
-.chip.in{background:#d1fae5;color:#065f46}.chip.wait{background:#fef3c7;color:#92400e}
+.chip.in{background:#d1fae5;color:#065f46}.chip.wait{background:#fef3c7;color:#92400e}.chip.away{background:#e5e7eb;color:#4b5563}.r.away{opacity:.55}.urg{display:inline-block;background:#dc2626;color:#fff;font-weight:800;letter-spacing:.12em;border-radius:1vmin;padding:.6vmin 2vmin;font-size:3vmin;margin-bottom:1vmin;animation:ub 1s infinite}@keyframes ub{50%{opacity:.6}}.now.red{border-top-color:#dc2626}
 .r.in .n{background:#017e84;color:#fff}
 .tick{background:#714B67;color:#fff;height:7vmin;display:flex;align-items:center;overflow:hidden;white-space:nowrap;font-size:3vmin}
 .tick div{display:inline-block;padding-left:100%;animation:mq 30s linear infinite}@keyframes mq{to{transform:translateX(-100%)}}
@@ -38,7 +38,7 @@ body{font-family:Roboto,'Segoe UI',Arial,sans-serif;background:#eef1f5;color:#1f
 </div>
 <div class="tick"><div id="tk"></div></div>
 <div class="off" id="off">Xiriirka ayaa dib loo samaynayaa…</div>
-<div class="emer" id="em"><h1>🚨 DEGDEG 🚨</h1><p id="emt"></p></div>
+<div class="emer" id="em"><h1>🚨 EMERGENCY 🚨</h1><p id="emt"></p></div>
 <div class="tap" id="tap" onclick="unlock()"><b>📺 Baxnaano TV</b>Shaashadda hal mar taabo (ama riix OK-ga remote-ka) si codka yeedhitaanku u shaqeeyo.</div>
 <script>
 const SBU='https://tpmsyyhrnciqqcxlfamr.supabase.co',AK='sb_publishable_exzgU4lfqJpzI89f8Jjl7w_5vT2d4NR',K=new URLSearchParams(location.search).get('k')||'';
@@ -54,11 +54,11 @@ function sirenOn(on){if(!ac)return;if(on&&!siren){const o=ac.createOscillator(),
 const played={};
 async function playAudio(c){if(playing||!c.audio||played[c.id])return;played[c.id]=1;playing=true;try{await new Promise(r=>{const a=new Audio(c.audio);a.volume=1;a.onended=r;a.onerror=r;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{tap.style.display='flex';r();});setTimeout(r,60000);});}catch(e){}playing=false;}
 async function playNext(){}
-function show(c){nowIn.innerHTML='<div class="nm">'+esc(c.name||('Lambarka '+c.no))+'</div><div class="row">'+(c.no?'<span class="num">'+c.no+'</span>':'')+'<span class="ar">➜</span><span class="dr">'+esc(c.doc||'')+'</span></div>';now.classList.remove('flash');void now.offsetWidth;now.classList.add('flash');}
+function show(c){now.classList.toggle('red',!!c.urgent);nowIn.innerHTML=(c.urgent?'<div class="urg">EMERGENCY</div>':'')+'<div class="nm">'+esc(c.name||('Lambarka '+c.no))+'</div><div class="row">'+(c.no?'<span class="num">'+c.no+'</span>':'')+'<span class="ar">➜</span><span class="dr">'+esc(c.doc||'')+'</span></div>';now.classList.remove('flash');void now.offsetWidth;now.classList.add('flash');}
 async function poll(){try{const s=await rpc('tv_get',{p_key:K});if(!s||s.error){if(s&&s.error==='forbidden'){document.body.innerHTML='<h2 style="font-family:sans-serif;text-align:center;margin-top:20vh">Link-gan ma shaqeeyo — link cusub WhatsApp-ka ka weydii: tv</h2>';return;}throw 0;}if(!s.live)throw 0;fails=0;off.style.display='none';
  tk.textContent=s.ticker||'';
  const L=(s.queue||[]).filter(v=>v.st!=='done');cnt.textContent=L.length?L.length+' qof':'';
- rows.innerHTML=L.length?L.slice(0,9).map(v=>'<div class="r '+v.st+'"><div class="n">'+(v.no||'·')+'</div><div class="p"><b>'+esc(v.name)+'</b><small>'+esc(v.doc)+'</small></div><span class="chip '+v.st+'">'+(v.st==='in'?'Gudaha':'Sugaya')+'</span></div>').join(''):'<div class="r"><div></div><div class="p"><small>Safka maanta weli lama bilaabin</small></div><div></div></div>';
+ rows.innerHTML=L.length?L.slice(0,9).map(v=>'<div class="r '+v.st+'"><div class="n">'+(v.no||'·')+'</div><div class="p"><b>'+esc(v.name)+'</b><small>'+esc(v.doc)+'</small></div><span class="chip '+v.st+'">'+(v.st==='in'?'Gudaha':v.st==='away'?'Maqan':'Sugaya')+'</span></div>').join(''):'<div class="r"><div></div><div class="p"><small>Safka maanta weli lama bilaabin</small></div><div></div></div>';
  const c=(s.calls||[])[0];
  if(c&&c.id!==last){show(c);if(!first){chime();fresh[c.id]=Date.now();}else{played[c.id]=1;}last=c.id;}
  first=false;

@@ -14,7 +14,7 @@ main{padding:12px;max-width:720px;margin:0 auto}
 .n{width:38px;height:38px;border-radius:50%;background:#f3e8ef;color:#714B67;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 38px}
 .r.in .n{background:#017e84;color:#fff}.r.done{opacity:.45}
 .p{flex:1;min-width:0}.p b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#111827}.p small{color:#6b7280;font-size:12.5px}
-.call{background:#714B67;color:#fff;border:0;border-radius:6px;padding:10px 12px;font-weight:700;font-size:14px}
+.call{background:#714B67;color:#fff;border:0;border-radius:6px;padding:10px 12px;font-weight:700;font-size:14px}.mini{border:0;border-radius:6px;padding:10px 9px;font-weight:700;font-size:13px;background:#e5e7eb;color:#374151}.mini.u{background:#fee2e2;color:#b91c1c}.r.away{background:#f9fafb}.r.away .n{background:#e5e7eb;color:#6b7280}.acts{display:flex;gap:5px}
 .empty{color:#9ca3af;text-align:center;padding:18px;line-height:1.6}
 .more{background:#fff;border-radius:8px;padding:12px 14px}.more h4{margin:0 0 8px;font-size:13px;color:#6b7280;text-transform:uppercase;letter-spacing:.05em}
 .f{display:flex;gap:6px;margin-top:6px}.f input,.f select,textarea{flex:1;min-width:0;border:1px solid #d1d5db;border-radius:6px;padding:9px;font-size:14px;font-family:inherit}textarea{width:100%}
@@ -43,17 +43,19 @@ async function load(){try{const s=await rpc('tv_get',{p_key:K});if(!s||s.error){
 function draw(){
  const by={};(S.queue||[]).forEach(v=>{(by[v.doc]=by[v.doc]||[]).push(v);});
  const docsL=Object.keys(by);
- docs.innerHTML=docsL.length?docsL.map((d,di)=>{const l=by[d];const w=l.filter(v=>v.st==='wait').length;return '<div class="card"><div class="ch"><b>'+esc(d)+'</b><span style="color:#6b7280;font-size:13px">'+w+' sugaya</span><button class="btn pur" style="padding:8px 12px" data-d="'+esc(d)+'" onclick="nextD(this.dataset.d)">Ku xiga ▶</button></div>'+l.map(v=>'<div class="r '+v.st+'"><div class="n">'+(v.no||'·')+'</div><div class="p"><b>'+esc(v.name)+'</b><small>'+(v.st==='in'?'Gudaha':v.st==='done'?'Dhammaaday':'Sugaya')+'</small></div>'+(v.st!=='done'?'<button class="call" data-id="'+esc(v.id)+'" onclick="callId(this.dataset.id)">📢 Yeedh</button>':'')+'</div>').join('')+'</div>';}).join(''):'<div class="card"><div class="empty">Odoo: weli bukaan maanta lama diiwaangelin.<br>Bukaan aan Odoo ku jirin hoos ka yeedh.</div></div>';
+ docs.innerHTML=docsL.length?docsL.map((d,di)=>{const l=by[d];const w=l.filter(v=>v.st==='wait').length;return '<div class="card"><div class="ch"><b>'+esc(d)+'</b><span style="color:#6b7280;font-size:13px">'+w+' sugaya</span><button class="btn pur" style="padding:8px 12px" data-d="'+esc(d)+'" onclick="nextD(this.dataset.d)">Ku xiga ▶</button></div>'+l.map(v=>'<div class="r '+v.st+'"><div class="n">'+(v.no||'·')+'</div><div class="p"><b>'+esc(v.name)+'</b><small>'+(v.st==='in'?'Gudaha':v.st==='done'?'Dhammaaday':v.st==='away'?'Maqan — yeedh markuu yimaado':'Sugaya')+'</small></div>'+(v.st!=='done'?'<div class="acts"><button class="call" data-id="'+esc(v.id)+'" onclick="callId(this.dataset.id)">📢</button>'+(v.st!=='away'?'<button class="mini" data-id="'+esc(v.id)+'" onclick="absent(this.dataset.id)">🚫 Maqan</button>':'')+'<button class="mini u" data-id="'+esc(v.id)+'" onclick="urgent(this.dataset.id)">🚨</button></div>':'')+'</div>').join('')+'</div>';}).join(''):'<div class="card"><div class="empty">Odoo: weli bukaan maanta lama diiwaangelin.<br>Bukaan aan Odoo ku jirin hoos ka yeedh.</div></div>';
  const cur=md.value;md.innerHTML=(docsL.length?docsL:['Dr. Yaxye']).map(d=>'<option>'+esc(d)+'</option>').join('');if(cur)md.value=cur;
  const c=(S.calls||[])[0];lastBox.style.display=c?'':'none';if(c)lastT.textContent=(c.name?c.name+' · ':'')+(c.no?'#'+c.no+' · ':'')+c.doc;
  if(document.activeElement!==tk)tk.value=S.ticker||'';au.checked=!!S.auto;
  const on=!!(S.emer&&S.emer.on);eb.textContent=on?'✅ Dami':'🚨';eb.className='btn '+(on?'gry':'red');
 }
 async function callId(id){const r=await post('/tv/api/call',{id});r.ok?msg('📢 Waa la yeedhay'):msg('⚠️ '+r.error);load();}
+async function absent(id){const r=await post('/tv/api/call',{absent:id});r.ok?msg('🚫 Maqan — kan xiga ayaa la yeedhay'):msg('⚠️ '+r.error);load();}
+async function urgent(id){if(!confirm('Bukaankan DEGDEG ahaan hadda u yeedh?'))return;const r=await post('/tv/api/call',{urgent:id});r.ok?msg('🚨 Degdeg ayaa loogu yeedhay'):msg('⚠️ '+r.error);load();}
 async function nextD(d){const r=await post('/tv/api/call',{next:1,doc:d});r.ok?msg('📢 Waa la yeedhay'):msg('⚠️ '+r.error);load();}
 async function again(){const r=await post('/tv/api/call',{again:1});r.ok?msg('🔁 Dib ayaa loo yeedhay'):msg('⚠️ '+r.error);load();}
 async function manual(){const r=await post('/tv/api/call',{no:mn.value,name:mp.value,doc:md.value});if(r.ok){msg('📢 Waa la yeedhay');mn.value='';mp.value='';}else msg('⚠️ '+r.error);load();}
-async function emer(){const on=!(S.emer&&S.emer.on);if(on&&!confirm('Degdegga TV-ga ku shid?'))return;await post('/tv/api/emer',{on,text:'Fadlan jidka bannaanee — xaalad degdeg ah'});load();}
+async function emer(){const on=!(S.emer&&S.emer.on);if(on&&!confirm('EMERGENCY TV-ga ku shid?'))return;await post('/tv/api/emer',{on,text:'Please clear the way — emergency'});load();}
 async function saveTk(){await post('/tv/api/cfg',{ticker:tk.value});msg('✅ Waa la keydiyay');}
 async function setAuto(){await post('/tv/api/cfg',{auto:au.checked});msg(au.checked?'✅ Si toos ah':'Gacanta keliya');}
 load();setInterval(load,4000);
