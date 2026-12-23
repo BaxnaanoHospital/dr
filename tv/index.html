@@ -37,11 +37,12 @@ body{font-family:Roboto,'Segoe UI',Arial,sans-serif;background:#eef1f5;color:#1f
  <div class="list"><h3><span>SAFKA MAANTA</span><span id="cnt"></span></h3><div class="rows" id="rows"></div></div>
 </div>
 <div class="tick"><div id="tk"></div></div>
+<div id="hint" onclick="unlock();this.style.display='none'" style="display:none;position:fixed;right:2vmin;bottom:9vmin;background:#b45309;color:#fff;border-radius:1.4vmin;padding:1vmin 2vmin;font-size:2.4vmin;z-index:9;cursor:pointer">🔈 Codka: OK riix</div>
 <div class="off" id="off">Xiriirka ayaa dib loo samaynayaa…</div>
 <div class="emer" id="em"><h1>🚨 EMERGENCY 🚨</h1><p id="emt"></p></div>
 <div class="tap" id="tap" onclick="unlock()"><b>📺 Baxnaano TV</b>Shaashadda hal mar taabo (ama riix OK-ga remote-ka) si codka yeedhitaanku u shaqeeyo.</div>
 <div id="keyBox" style="display:none;position:fixed;inset:0;background:#714B67;color:#fff;z-index:20;flex-direction:column;align-items:center;justify-content:center;gap:3vmin;font-family:Roboto,Arial,sans-serif;text-align:center;padding:5vmin"><b style="font-size:6vmin">📺 Baxnaano TV</b><div style="font-size:3.6vmin">Geli furaha TV-ga (6 xaraf) — WhatsApp-ka bot-ka ku qor: tv</div><input id="keyIn" maxlength="12" autocomplete="off" style="font-size:7vmin;width:40vmin;text-align:center;border:0;border-radius:2vmin;padding:1.5vmin;letter-spacing:.3em"><button onclick="(function(){var v=document.getElementById('keyIn').value.trim();if(v){try{localStorage.setItem('tvk',v)}catch(e){}location.href=location.pathname+'?k='+encodeURIComponent(v);}})()" style="font-size:4vmin;border:0;border-radius:2vmin;padding:1.5vmin 5vmin;background:#017e84;color:#fff">Fur</button><div style="font-size:2.6vmin;opacity:.8">Hal mar keliya — TV-gu wuu xasuusanayaa.</div></div>
-<script>if(!(new URLSearchParams(location.search).get('k'))){try{if(!localStorage.getItem('tvk')){document.getElementById('keyBox').style.display='flex';setTimeout(function(){document.getElementById('keyIn').focus()},300);}}catch(e){document.getElementById('keyBox').style.display='flex';}}</script>
+<script>try{if(localStorage.getItem('tvSound')==='1'){document.addEventListener('DOMContentLoaded',function(){});}}catch(e){}if(!(new URLSearchParams(location.search).get('k'))){try{if(!localStorage.getItem('tvk')){document.getElementById('keyBox').style.display='flex';setTimeout(function(){document.getElementById('keyIn').focus()},300);}}catch(e){document.getElementById('keyBox').style.display='flex';}}</script>
 <script>
 const SBU='https://tpmsyyhrnciqqcxlfamr.supabase.co',AK='sb_publishable_exzgU4lfqJpzI89f8Jjl7w_5vT2d4NR',K=(()=>{let k=(new URLSearchParams(location.search).get('k')||'').trim();try{if(k)localStorage.setItem('tvk',k);else k=localStorage.getItem('tvk')||'';}catch(e){}return k;})();
 const rpc=(f,b)=>fetch(SBU+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:AK,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
@@ -49,14 +50,19 @@ const rpc=(f,b)=>fetch(SBU+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:AK,'
 const DAYS=['Axad','Isniin','Talaado','Arbaco','Khamiis','Jimce','Sabti'];const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function tick(){const d=new Date(Date.now()+(new Date().getTimezoneOffset()+180)*60000);clk.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');day.textContent=DAYS[d.getDay()]+' · '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();}
 setInterval(tick,5000);tick();
-function unlock(){tap.style.display='none';audioOn=true;try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){}try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();}catch(e){}}
+const AE=new Audio();AE.preload='auto';const SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+function unlock(){tap.style.display='none';audioOn=true;try{localStorage.setItem('tvSound','1')}catch(e){}try{AE.src=SIL;AE.play().catch(()=>{});}catch(e){}try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){}try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();}catch(e){}}
 document.addEventListener('keydown',()=>{if(tap.style.display!=='none')unlock();});
 function chime(){if(!ac)return;const t=ac.currentTime;[659,880,1047].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.3);g.gain.linearRampToValueAtTime(.3,t+i*.3+.03);g.gain.exponentialRampToValueAtTime(.001,t+i*.3+.9);o.connect(g).connect(ac.destination);o.start(t+i*.3);o.stop(t+i*.3+1);});}
 function sirenOn(on){if(!ac)return;if(on&&!siren){const o=ac.createOscillator(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();o.type='sawtooth';o.frequency.value=700;l.frequency.value=1.2;lg.gain.value=300;l.connect(lg).connect(o.frequency);g.gain.value=.18;o.connect(g).connect(ac.destination);o.start();l.start();siren={o,l};}if(!on&&siren){try{siren.o.stop();siren.l.stop();}catch(e){}siren=null;}}
 const played={};
-async function playAudio(c){if(playing||!c.audio||played[c.id])return;played[c.id]=1;playing=true;try{await new Promise(r=>{const a=new Audio(c.audio);a.volume=1;a.onended=r;a.onerror=r;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{tap.style.display='flex';r();});setTimeout(r,60000);});}catch(e){}playing=false;}
+async function playAudio(c){if(playing||!c.audio||played[c.id])return;played[c.id]=1;playing=true;try{await new Promise(r=>{AE.onended=r;AE.onerror=r;AE.src=c.audio;AE.volume=1;const pr=AE.play();if(pr&&pr.catch)pr.catch(()=>{hint.style.display='block';r();});setTimeout(r,60000);});}catch(e){}playing=false;}
 async function playNext(){}
 function show(c){now.classList.toggle('red',!!c.urgent);nowIn.innerHTML=(c.urgent?'<div class="urg">EMERGENCY</div>':'')+'<div class="nm">'+esc(c.name||('Lambarka '+c.no))+'</div><div class="row">'+(c.no?'<span class="num">'+c.no+'</span>':'')+'<span class="ar">➜</span><span class="dr">'+esc(c.doc||'')+'</span></div>';now.classList.remove('flash');void now.offsetWidth;now.classList.add('flash');}
+let emerOn=false,emerUrl='';
+async function emerLoop(e){const on=!!e;emerUrl=e&&e.audio||emerUrl;if(on===emerOn)return;emerOn=on;if(!on){sirenOn(false);return;}
+ while(emerOn){if(!audioOn){await new Promise(r=>setTimeout(r,1000));continue;}sirenOn(true);await new Promise(r=>setTimeout(r,5000));sirenOn(false);if(!emerOn)break;
+  if(emerUrl){await new Promise(r=>{AE.onended=r;AE.onerror=r;AE.src=emerUrl;const pr=AE.play();if(pr&&pr.catch)pr.catch(()=>r());setTimeout(r,20000);});}else await new Promise(r=>setTimeout(r,1500));}}
 async function poll(){try{const s=await rpc('tv_get',{p_key:K});if(!s||s.error){if(s&&s.error==='forbidden'){try{localStorage.removeItem('tvk')}catch(e){}document.body.innerHTML='<h2 style="font-family:sans-serif;text-align:center;margin-top:20vh">Link-gan ma shaqeeyo — link cusub WhatsApp-ka ka weydii: tv</h2>';return;}throw 0;}if(!s.live)throw 0;fails=0;off.style.display='none';
  tk.textContent=s.ticker||'';
  const L=(s.queue||[]).filter(v=>v.st!=='done');cnt.textContent=L.length?L.length+' qof':'';
@@ -65,7 +71,8 @@ async function poll(){try{const s=await rpc('tv_get',{p_key:K});if(!s||s.error){
  if(c&&c.id!==last){show(c);if(!first){chime();fresh[c.id]=Date.now();}else{played[c.id]=1;}last=c.id;}
  first=false;
  (s.calls||[]).slice(0,3).reverse().forEach(x=>{if(x.audio&&fresh[x.id]&&!played[x.id]&&Date.now()-fresh[x.id]<180000&&audioOn)playAudio(x);});
- em.classList.toggle('on',!!(s.emer&&s.emer.on));emt.textContent=s.emer?s.emer.text:'';sirenOn(!!(s.emer&&s.emer.on)&&audioOn);
-}catch(e){fails++;if(fails>2)off.style.display='block';if(fails>=8&&STABLE.indexOf('http')===0){location.reload();}}}
+ em.classList.toggle('on',!!(s.emer&&s.emer.on));emt.textContent=s.emer?s.emer.text:'';emerLoop(s.emer&&s.emer.on?s.emer:null);
+}catch(e){fails++;if(fails>2)off.style.display='block';}}
 setInterval(poll,2000);poll();
+try{if(localStorage.getItem('tvSound')==='1'){AE.src=SIL;const pr=AE.play();if(pr&&pr.then)pr.then(()=>unlock()).catch(()=>{});}}catch(e){}
 </script></body></html>
