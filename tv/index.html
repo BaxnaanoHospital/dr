@@ -28,6 +28,12 @@ body{font-family:Roboto,'Segoe UI',Arial,sans-serif;background:#eef1f5;color:#1f
 .tick{background:#714B67;color:#fff;height:7vmin;display:flex;align-items:center;overflow:hidden;white-space:nowrap;font-size:3vmin}
 .tick div{display:inline-block;padding-left:100%;animation:mq 30s linear infinite}@keyframes mq{to{transform:translateX(-100%)}}
 .emer{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#b3001b;color:#fff;z-index:9;text-align:center;animation:pulse 1s infinite;padding:4vmin}
+.sl{position:fixed;inset:0;display:none;z-index:7;overflow:hidden;background:linear-gradient(180deg,#0b1a3a 0%,#1d2f63 45%,#714B67 78%,#e9a86a 100%);color:#fff;text-align:center}.sl.on{display:block}
+.sl .st{position:absolute;width:.5vmin;height:.5vmin;background:#fff;border-radius:50%;animation:tw 3s ease-in-out infinite}@keyframes tw{50%{opacity:.15}}
+.sl .moon{position:absolute;top:8vmin;right:14vmin;width:16vmin;height:16vmin;border-radius:50%;box-shadow:3vmin 2vmin 0 0 #ffe7a3;animation:fm 8s ease-in-out infinite;filter:drop-shadow(0 0 3vmin #ffe7a3aa)}@keyframes fm{50%{transform:translateY(-1.5vmin)}}
+.sl svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:62vh}.sl .win{animation:gl 4s ease-in-out infinite}@keyframes gl{50%{opacity:.55}}
+.sl .tx{position:absolute;top:9vh;left:0;right:0}.sl .tx h1{font-size:10vmin;font-weight:800;letter-spacing:.06em;text-shadow:0 .6vmin 3vmin rgba(0,0,0,.4)}.sl .tx p{font-size:4.2vmin;margin-top:2vmin;opacity:.92}.sl .tx .ar{font-size:7vmin;margin-top:1vmin;font-family:serif}
+.sl .cl{position:absolute;bottom:3vh;left:0;right:0;font-size:4vmin;font-weight:700;opacity:.9}.sl .lg{position:absolute;top:3vmin;left:3vmin;height:10vmin;border-radius:1.5vmin;background:#fff;padding:.6vmin}
 .jw{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#714B67;color:#fff;z-index:8;text-align:center}.jw.on{display:flex}.jw img{height:14vmin;border-radius:2vmin;margin-bottom:3vmin;background:#fff;padding:1vmin}.jw b{font-size:8vmin;letter-spacing:.2em}.jw .n{font-size:40vmin;font-weight:900;line-height:1}.jw p{font-size:8vmin;font-weight:700}#resBox{display:none!important}.emer.on{display:flex}.emer h1{font-size:13vmin;font-weight:900}.emer p{font-size:6vmin;margin-top:2vmin;font-weight:700}@keyframes pulse{50%{background:#ff1f3d}}
 .tap{position:fixed;inset:0;background:rgba(17,24,39,.9);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;font-size:4.4vmin;cursor:pointer;text-align:center;padding:5vmin;gap:2vmin}.tap b{font-size:7vmin}
 .off{position:fixed;top:1vmin;left:50%;transform:translateX(-50%);background:#b45309;color:#fff;border-radius:1vmin;padding:.6vmin 2vmin;font-size:2.4vmin;display:none;z-index:8}
@@ -43,6 +49,13 @@ body{font-family:Roboto,'Segoe UI',Arial,sans-serif;background:#eef1f5;color:#1f
 <div class="tick"><div id="tk"></div></div>
 <div id="hint" onclick="unlock();this.style.display='none'" style="display:none;position:fixed;right:2vmin;bottom:9vmin;background:#b45309;color:#fff;border-radius:1.4vmin;padding:1vmin 2vmin;font-size:2.4vmin;z-index:9;cursor:pointer">🔈 Codka: OK riix</div>
 <div class="off" id="off">Xiriirka ayaa dib loo samaynayaa…</div>
+<div class="sl" id="sl"><div id="stars"></div><div class="moon"></div><img class="lg" style="display:none" alt=""><svg viewBox="0 0 1600 620" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1630"/><stop offset="1" stop-color="#120a17"/></linearGradient></defs>
+<g fill="url(#mg)"><rect x="0" y="560" width="1600" height="60"/>
+<rect x="300" y="150" width="46" height="420"/><path d="M290 150h66l-33-70z"/><circle cx="323" cy="70" r="7"/><rect x="286" y="250" width="74" height="16"/>
+<rect x="1254" y="150" width="46" height="420"/><path d="M1244 150h66l-33-70z"/><circle cx="1277" cy="70" r="7"/><rect x="1240" y="250" width="74" height="16"/>
+<rect x="420" y="380" width="760" height="190"/><path d="M560 380a240 210 0 0 1 480 0z"/><rect x="794" y="140" width="12" height="40"/><path d="M800 120a14 14 0 1 0 10 24a18 18 0 1 1 -10 -24z"/>
+<path d="M440 380a70 70 0 0 1 140 0z"/><path d="M1020 380a70 70 0 0 1 140 0z"/><rect x="0" y="470" width="420" height="100"/><rect x="1180" y="470" width="420" height="100"/></g>
+<g fill="#ffd98a" class="win"><path d="M760 570v-90a40 40 0 0 1 80 0v90z"/><path d="M480 470v-40a20 20 0 0 1 40 0v40z"/><path d="M580 470v-40a20 20 0 0 1 40 0v40z"/><path d="M980 470v-40a20 20 0 0 1 40 0v40z"/><path d="M1080 470v-40a20 20 0 0 1 40 0v40z"/><path d="M680 470v-40a20 20 0 0 1 40 0v40z"/><path d="M880 470v-40a20 20 0 0 1 40 0v40z"/><rect x="315" y="300" width="16" height="30" rx="8"/><rect x="1269" y="300" width="16" height="30" rx="8"/></g></svg><div class="tx"><div class="ar">حيّ على الصلاة</div><h1>WAQTIGA SALAADDA</h1><p id="slN">Fadlan sug — salaadda kadib ayaan sii wadaynaa. Mahadsanid 🤲</p></div><div class="cl" id="slC"></div></div>
 <div class="jw" id="jw"><img class="lg" style="display:none" alt=""><b>JAWAAB</b><div class="n" id="jwN"></div><p id="jwD"></p></div>
 <div class="emer" id="em"><h1>🚨 EMERGENCY 🚨</h1><p id="emt"></p></div>
 <div class="tap" id="tap" onclick="unlock()"><b>📺 Baxnaano TV</b>Shaashadda hal mar taabo (ama riix OK-ga remote-ka) si codka yeedhitaanku u shaqeeyo.</div>
@@ -64,7 +77,7 @@ const played={};
 async function playAudio(c){if(playing||!c.audio||played[c.id])return;played[c.id]=1;playing=true;try{await new Promise(r=>{AE.onended=r;AE.onerror=r;AE.src=c.audio;AE.volume=1;const pr=AE.play();if(pr&&pr.catch)pr.catch(()=>{hint.style.display='block';r();});setTimeout(r,60000);});}catch(e){}playing=false;}
 async function playNext(){}
 function show(c){now.classList.toggle('red',!!c.urgent);nowIn.innerHTML=(c.urgent?'<div class="urg">EMERGENCY</div>':'')+'<div class="nm">'+esc(c.name||('Lambarka '+c.no))+'</div><div class="row">'+(c.no?'<span class="num">'+c.no+'</span>':'')+'<span class="ar">➜</span><span class="dr">'+esc(c.doc||'')+'</span></div>';now.classList.remove('flash');void now.offsetWidth;now.classList.add('flash');}
-let emerOn=false,emerUrl='';
+let emerOn=false,emerUrl='';(()=>{let h='';for(let i=0;i<70;i++)h+='<i class="st" style="left:'+(Math.random()*100)+'%;top:'+(Math.random()*45)+'%;animation-delay:'+(Math.random()*3)+'s"></i>';document.getElementById('stars').innerHTML=h;})();
 async function emerLoop(e){const on=!!e;emerUrl=e&&e.audio||emerUrl;if(on===emerOn)return;emerOn=on;if(!on){sirenOn(false);return;}
  while(emerOn){if(!audioOn){await new Promise(r=>setTimeout(r,1000));continue;}sirenOn(true);await new Promise(r=>setTimeout(r,5000));sirenOn(false);if(!emerOn)break;
   if(emerUrl){await new Promise(r=>{AE.onended=r;AE.onerror=r;AE.src=emerUrl;const pr=AE.play();if(pr&&pr.catch)pr.catch(()=>r());setTimeout(r,20000);});}else await new Promise(r=>setTimeout(r,1500));}}
@@ -80,6 +93,7 @@ async function poll(){try{const s=await rpc('tv_get',{p_key:K});if(!s||s.error){
  {const R=s.res||{};let top=null;Object.keys(R).forEach(d=>{if(R[d].no&&(!top||R[d].at>R[top].at))top=d;});
   if(top){const r=R[top];resN.textContent=r.no;resW.textContent=top;if(r.id!==lastRes){if(lastRes!==null&&!firstRes){jwN.textContent=r.no;jwD.textContent=top;jw.classList.add('on');clearTimeout(window.jwT);window.jwT=setTimeout(()=>jw.classList.remove('on'),20000);chime();fresh[r.id]=Date.now();}else{played[r.id]=1;}lastRes=r.id;}if(r.audio&&fresh[r.id]&&!played[r.id]&&audioOn)playAudio({id:r.id,audio:r.audio});}else{resN.textContent='—';resW.textContent='';}}
  firstRes=false;
+ {const sa=s.salaad&&s.salaad.on;sl.classList.toggle('on',!!sa);if(sa){slN.textContent=(s.salaad.name?'Salaadda '+s.salaad.name+' · ':'')+'Fadlan sug — salaadda kadib ayaan sii wadaynaa. Mahadsanid 🤲';slC.textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Mogadishu'});}}
  em.classList.toggle('on',!!(s.emer&&s.emer.on));emt.textContent=s.emer?s.emer.text:'';emerLoop(s.emer&&s.emer.on?s.emer:null);
 }catch(e){fails++;if(fails>2)off.style.display='block';}}
 setInterval(poll,2000);poll();
