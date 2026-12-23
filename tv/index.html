@@ -46,7 +46,7 @@ body{font-family:Roboto,'Segoe UI',Arial,sans-serif;background:#eef1f5;color:#1f
 <script>
 const SBU='https://tpmsyyhrnciqqcxlfamr.supabase.co',AK='sb_publishable_exzgU4lfqJpzI89f8Jjl7w_5vT2d4NR',K=(()=>{let k=(new URLSearchParams(location.search).get('k')||'').trim();try{if(k)localStorage.setItem('tvk',k);else k=localStorage.getItem('tvk')||'';}catch(e){}return k;})();
 const rpc=(f,b)=>fetch(SBU+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:AK,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
-(async()=>{try{const l=await rpc('tv_logo',{p_key:K});if(l&&l.b64)document.querySelectorAll('img.lg').forEach(i=>{i.src='data:'+(l.mime||'image/jpeg')+';base64,'+l.b64;i.style.display='';});}catch(e){}})();const STABLE="";const fresh={};let last='',first=true,ac=null,siren=null,audioOn=false,fails=0;const q=[];let playing=false;
+(async()=>{try{const l=await rpc('tv_logo',{p_key:K});if(l&&l.b64)document.querySelectorAll('img.lg').forEach(i=>{i.src='data:'+(l.mime||'image/jpeg')+';base64,'+l.b64;i.style.display='';});}catch(e){}})();const STABLE="";const fresh={};let lastAt=0;let last='',first=true,ac=null,siren=null,audioOn=false,fails=0;const q=[];let playing=false;
 const DAYS=['Axad','Isniin','Talaado','Arbaco','Khamiis','Jimce','Sabti'];const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function tick(){const d=new Date(Date.now()+(new Date().getTimezoneOffset()+180)*60000);clk.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');day.textContent=DAYS[d.getDay()]+' · '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();}
 setInterval(tick,5000);tick();
@@ -68,7 +68,8 @@ async function poll(){try{const s=await rpc('tv_get',{p_key:K});if(!s||s.error){
  const L=(s.queue||[]).filter(v=>v.st!=='done');cnt.textContent=L.length?L.length+' qof':'';
  rows.innerHTML=L.length?L.slice(0,9).map(v=>'<div class="r '+v.st+'"><div class="n">'+(v.no||'·')+'</div><div class="p"><b>'+esc(v.name)+'</b><small>'+esc(v.doc)+'</small></div><span class="chip '+v.st+'">'+(v.st==='in'?'Gudaha':v.st==='away'?'Maqan':'Sugaya')+'</span></div>').join(''):'<div class="r"><div></div><div class="p"><small>Safka maanta weli lama bilaabin</small></div><div></div></div>';
  const c=(s.calls||[])[0];
- if(c&&c.id!==last){show(c);if(!first){chime();fresh[c.id]=Date.now();}else{played[c.id]=1;}last=c.id;}
+ if(!c&&last){last='';now.classList.remove('red');nowIn.innerHTML='<div class="idle">Fadlan sug — waa laguu yeedhi doonaa</div>';}
+ if(c&&c.id!==last){show(c);if(!first&&!(c.at<=lastAt)){chime();fresh[c.id]=Date.now();}else{played[c.id]=1;}last=c.id;lastAt=Math.max(lastAt,c.at||0);}
  first=false;
  (s.calls||[]).slice(0,3).reverse().forEach(x=>{if(x.audio&&fresh[x.id]&&!played[x.id]&&Date.now()-fresh[x.id]<180000&&audioOn)playAudio(x);});
  em.classList.toggle('on',!!(s.emer&&s.emer.on));emt.textContent=s.emer?s.emer.text:'';emerLoop(s.emer&&s.emer.on?s.emer:null);
