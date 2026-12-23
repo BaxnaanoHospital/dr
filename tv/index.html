@@ -28,7 +28,7 @@ body{font-family:Roboto,'Segoe UI',Arial,sans-serif;background:#eef1f5;color:#1f
 .tick{background:#714B67;color:#fff;height:7vmin;display:flex;align-items:center;overflow:hidden;white-space:nowrap;font-size:3vmin}
 .tick div{display:inline-block;padding-left:100%;animation:mq 30s linear infinite}@keyframes mq{to{transform:translateX(-100%)}}
 .emer{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#b3001b;color:#fff;z-index:9;text-align:center;animation:pulse 1s infinite;padding:4vmin}
-.emer.on{display:flex}.emer h1{font-size:13vmin;font-weight:900}.emer p{font-size:6vmin;margin-top:2vmin;font-weight:700}@keyframes pulse{50%{background:#ff1f3d}}
+.jw{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#714B67;color:#fff;z-index:8;text-align:center}.jw.on{display:flex}.jw img{height:14vmin;border-radius:2vmin;margin-bottom:3vmin;background:#fff;padding:1vmin}.jw b{font-size:8vmin;letter-spacing:.2em}.jw .n{font-size:40vmin;font-weight:900;line-height:1}.jw p{font-size:8vmin;font-weight:700}#resBox{display:none!important}.emer.on{display:flex}.emer h1{font-size:13vmin;font-weight:900}.emer p{font-size:6vmin;margin-top:2vmin;font-weight:700}@keyframes pulse{50%{background:#ff1f3d}}
 .tap{position:fixed;inset:0;background:rgba(17,24,39,.9);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;font-size:4.4vmin;cursor:pointer;text-align:center;padding:5vmin;gap:2vmin}.tap b{font-size:7vmin}
 .off{position:fixed;top:1vmin;left:50%;transform:translateX(-50%);background:#b45309;color:#fff;border-radius:1vmin;padding:.6vmin 2vmin;font-size:2.4vmin;display:none;z-index:8}
 </style></head><body>
@@ -43,6 +43,7 @@ body{font-family:Roboto,'Segoe UI',Arial,sans-serif;background:#eef1f5;color:#1f
 <div class="tick"><div id="tk"></div></div>
 <div id="hint" onclick="unlock();this.style.display='none'" style="display:none;position:fixed;right:2vmin;bottom:9vmin;background:#b45309;color:#fff;border-radius:1.4vmin;padding:1vmin 2vmin;font-size:2.4vmin;z-index:9;cursor:pointer">🔈 Codka: OK riix</div>
 <div class="off" id="off">Xiriirka ayaa dib loo samaynayaa…</div>
+<div class="jw" id="jw"><img class="lg" style="display:none" alt=""><b>JAWAAB</b><div class="n" id="jwN"></div><p id="jwD"></p></div>
 <div class="emer" id="em"><h1>🚨 EMERGENCY 🚨</h1><p id="emt"></p></div>
 <div class="tap" id="tap" onclick="unlock()"><b>📺 Baxnaano TV</b>Shaashadda hal mar taabo (ama riix OK-ga remote-ka) si codka yeedhitaanku u shaqeeyo.</div>
 <div id="keyBox" style="display:none;position:fixed;inset:0;background:#714B67;color:#fff;z-index:20;flex-direction:column;align-items:center;justify-content:center;gap:3vmin;font-family:Roboto,Arial,sans-serif;text-align:center;padding:5vmin"><b style="font-size:6vmin">📺 Baxnaano TV</b><div style="font-size:3.6vmin">Geli furaha TV-ga (6 xaraf) — WhatsApp-ka bot-ka ku qor: tv</div><input id="keyIn" maxlength="12" autocomplete="off" style="font-size:7vmin;width:40vmin;text-align:center;border:0;border-radius:2vmin;padding:1.5vmin;letter-spacing:.3em"><button onclick="(function(){var v=document.getElementById('keyIn').value.trim();if(v){try{localStorage.setItem('tvk',v)}catch(e){}location.href=location.pathname+'?k='+encodeURIComponent(v);}})()" style="font-size:4vmin;border:0;border-radius:2vmin;padding:1.5vmin 5vmin;background:#017e84;color:#fff">Fur</button><div style="font-size:2.6vmin;opacity:.8">Hal mar keliya — TV-gu wuu xasuusanayaa.</div></div>
@@ -77,7 +78,7 @@ async function poll(){try{const s=await rpc('tv_get',{p_key:K});if(!s||s.error){
  first=false;
  (s.calls||[]).slice(0,3).reverse().forEach(x=>{if(x.audio&&fresh[x.id]&&!played[x.id]&&Date.now()-fresh[x.id]<180000&&audioOn)playAudio(x);});
  {const R=s.res||{};let top=null;Object.keys(R).forEach(d=>{if(R[d].no&&(!top||R[d].at>R[top].at))top=d;});
-  if(top){const r=R[top];resN.textContent=r.no;resW.textContent=top;if(r.id!==lastRes){if(lastRes!==null&&!firstRes){resBox.classList.remove('flash');void resBox.offsetWidth;resBox.classList.add('flash');chime();fresh[r.id]=Date.now();}else{played[r.id]=1;}lastRes=r.id;}if(r.audio&&fresh[r.id]&&!played[r.id]&&audioOn)playAudio({id:r.id,audio:r.audio});}else{resN.textContent='—';resW.textContent='';}}
+  if(top){const r=R[top];resN.textContent=r.no;resW.textContent=top;if(r.id!==lastRes){if(lastRes!==null&&!firstRes){jwN.textContent=r.no;jwD.textContent=top;jw.classList.add('on');clearTimeout(window.jwT);window.jwT=setTimeout(()=>jw.classList.remove('on'),20000);chime();fresh[r.id]=Date.now();}else{played[r.id]=1;}lastRes=r.id;}if(r.audio&&fresh[r.id]&&!played[r.id]&&audioOn)playAudio({id:r.id,audio:r.audio});}else{resN.textContent='—';resW.textContent='';}}
  firstRes=false;
  em.classList.toggle('on',!!(s.emer&&s.emer.on));emt.textContent=s.emer?s.emer.text:'';emerLoop(s.emer&&s.emer.on?s.emer:null);
 }catch(e){fails++;if(fails>2)off.style.display='block';}}
