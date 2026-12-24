@@ -40,7 +40,7 @@ label.sw{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px}
 <label class="sw"><input type="checkbox" id="au" onchange="setAuto()"> Si toos ah u yeedh marka Odoo bukaanka dhakhtarka u geliyo</label></div>
 </main><div id="msg"></div>
 <script>
-const PAGEV='317';setInterval(()=>{try{fetch(location.pathname+'?pv='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h&&h.match(/const PAGEV='([^']+)'/);if(m&&m[1]!==PAGEV)location.reload();}).catch(()=>{});}catch(e){}},30000);   // bax301: the page updates itself (no manual refresh)
+const PAGEV='319';setInterval(()=>{try{fetch(location.pathname+'?pv='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h&&h.match(/const PAGEV='([^']+)'/);if(m&&m[1]!==PAGEV)location.reload();}).catch(()=>{});}catch(e){}},30000);   // bax301: the page updates itself (no manual refresh)
 
 const SBU='https://tpmsyyhrnciqqcxlfamr.supabase.co',AK='sb_publishable_exzgU4lfqJpzI89f8Jjl7w_5vT2d4NR',K=new URLSearchParams(location.search).get('k')||'';
 const rpc=(f,b)=>fetch(SBU+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:AK,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
@@ -77,7 +77,7 @@ async function urgent(id){if(!confirm('Bukaankan DEGDEG ahaan hadda u yeedh?'))r
 async function nextD(d){const r=await post('/tv/api/call',{next:1,doc:d});r.ok?msg('📢 Waa la yeedhay'):msg('⚠️ '+r.error);load();}
 async function again(){const r=await post('/tv/api/call',{again:1});r.ok?msg('🔁 Dib ayaa loo yeedhay'):msg('⚠️ '+r.error);load();}
 async function manual(){const r=await post('/tv/api/call',{no:mn.value,name:mp.value,doc:md.value});if(r.ok){msg('📢 Waa la yeedhay');mn.value='';mp.value='';}else msg('⚠️ '+r.error);load();}
-async function emer(){const on=!(S.emer&&S.emer.on);if(on&&!confirm('EMERGENCY TV-ga ku shid?'))return;await post('/tv/api/emer',{on,text:'Please clear the way — emergency'});load();}
+async function emer(){const on=!(S.emer&&S.emer.on);if(on&&!confirm('EMERGENCY TV-ga ku shid?'))return;await post('/tv/api/emer',{on,text:'Waa bukaan emergency ah'});load();}
 async function saveTk(){await post('/tv/api/cfg',{ticker:tk.value});msg('✅ Waa la keydiyay');}
 async function setAuto(){await post('/tv/api/cfg',{auto:au.checked});msg(au.checked?'✅ Si toos ah':'Gacanta keliya');}
 load();setInterval(load,4000);
