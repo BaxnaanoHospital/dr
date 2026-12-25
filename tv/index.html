@@ -42,6 +42,30 @@ body{font-family:Roboto,'Segoe UI',Arial,sans-serif;background:#eef1f5;color:#1f
 .jw{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;display:none;flex-direction:column;align-items:center;justify-content:center;background:#714B67;color:#fff;z-index:8;text-align:center}.jw.on{display:flex}.jw img{height:14vmin;border-radius:2vmin;margin-bottom:3vmin;background:#fff;padding:1vmin}.jw b{font-size:8vmin;letter-spacing:.2em}.jw .n{font-size:40vmin;font-weight:900;line-height:1}.jw p{font-size:8vmin;font-weight:700}#resBox{display:none!important}.emer.on{display:flex}.emer h1{font-size:13vmin;font-weight:900}.emer p{font-size:6vmin;margin-top:2vmin;font-weight:700}@keyframes pulse{50%{background:#ff1f3d}}
 .tap{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;background:rgba(17,24,39,.9);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;font-size:4.4vmin;cursor:pointer;text-align:center;padding:5vmin;gap:2vmin}.tap b{font-size:7vmin}
 .off{position:fixed;top:1vmin;left:50%;transform:translateX(-50%);background:#b45309;color:#fff;border-radius:1vmin;padding:.6vmin 2vmin;font-size:2.4vmin;display:none;z-index:8}
+
+/* PAGEV 324 (Ciise: "aad u qurxi, animation badan") - transform/opacity only, light for the TV browser */
+body{background:linear-gradient(160deg,#f4eef3 0%,#eef1f5 45%,#e6f3f2 100%)}
+.top{background:linear-gradient(100deg,#5a3552 0%,#714B67 45%,#0f766e 100%);position:relative;overflow:hidden;box-shadow:0 .6vmin 2vmin rgba(60,30,55,.25)}
+.top:after{content:"";position:absolute;top:0;bottom:0;left:-30%;width:25%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-20deg);animation:shine 7s ease-in-out infinite}
+@keyframes shine{0%,60%{transform:translateX(0) skewX(-20deg)}100%{transform:translateX(560%) skewX(-20deg)}}
+.top img{animation:flt 5s ease-in-out infinite}@keyframes flt{50%{transform:translateY(-.5vmin)}}
+.now,.list,.res{border-radius:2.4vmin;box-shadow:0 1vmin 3vmin rgba(60,30,55,.10)}
+.now{border-top:1.2vmin solid #017e84;background:linear-gradient(180deg,#fff 0%,#fbf8fa 100%)}
+.num{position:relative;background:linear-gradient(135deg,#8a5b7f,#5a3552);box-shadow:0 .8vmin 2vmin rgba(113,75,103,.35)}
+.num:after{content:"";position:absolute;top:-1vmin;left:-1vmin;right:-1vmin;bottom:-1vmin;border-radius:50%;border:.5vmin solid #017e84;opacity:0;animation:ring 2.4s ease-out infinite}
+@keyframes ring{0%{transform:scale(.85);opacity:.7}100%{transform:scale(1.35);opacity:0}}
+.now.flash .nm,.now.flash .num{animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.now.flash .dr,.now.flash .ar{animation:sly .7s ease-out}@keyframes sly{0%{transform:translateY(3vmin);opacity:0}100%{transform:none;opacity:1}}
+.r.nw{animation:rin .8s ease-out}@keyframes rin{0%{transform:translateX(6vmin);opacity:0}60%{opacity:1}100%{transform:none}}
+.r .n{background:linear-gradient(135deg,#f6edf3,#ead9e5)}
+.r.in .n{background:linear-gradient(135deg,#14a3a9,#017e84);animation:inb 2s ease-in-out infinite}@keyframes inb{50%{transform:scale(1.08)}}
+.list h3{background:linear-gradient(90deg,#faf7f9,#f2f8f8)}
+.live{display:inline-block;width:1.4vmin;height:1.4vmin;border-radius:50%;background:#16a34a;margin-right:1vmin;vertical-align:middle;animation:lv 1.6s ease-in-out infinite}@keyframes lv{50%{opacity:.25;transform:scale(.7)}}
+.jw{background:linear-gradient(150deg,#4a2c44 0%,#714B67 50%,#0f766e 100%)}
+.jw.on .n{animation:zin .7s cubic-bezier(.2,1.6,.4,1)}.jw.on b,.jw.on p{animation:sly .8s ease-out}@keyframes zin{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.tick{background:linear-gradient(90deg,#5a3552,#714B67,#0f766e)}
+.emer h1{animation:pop .8s cubic-bezier(.2,1.6,.4,1)}
 </style></head><body>
 <div class="top"><img class="lg" style="display:none" alt=""><div class="t"><b>BAXNAANO HOSPITAL</b><small>Zoobe · ka soo horjeedka Xayaat Market</small></div><div class="clk"><b id="clk">--:--</b><small id="day"></small></div></div>
 <div class="wrap">
@@ -49,7 +73,7 @@ body{font-family:Roboto,'Segoe UI',Arial,sans-serif;background:#eef1f5;color:#1f
  <div class="now" id="now"><div class="lab">HADDA GALAYA</div><div id="nowIn"><div class="idle">Fadlan sug — waa laguu yeedhi doonaa</div></div></div>
  <div class="res" id="resBox"><div class="rl"><img class="lg rimg" style="display:none" alt=""><div><b>JAWAABAHA</b><small id="resW"></small></div></div><div class="rn" id="resN">—</div></div>
  </div>
- <div class="list"><h3><span>SAFKA MAANTA</span><span id="cnt"></span></h3><div class="rows" id="rows"></div></div>
+ <div class="list"><h3><span><i class="live"></i>SAFKA MAANTA</span><span id="cnt"></span></h3><div class="rows" id="rows"></div></div>
 </div>
 <div class="tick"><div id="tk"></div></div>
 <div id="hint" onclick="unlock();this.style.display='none'" style="display:none;position:fixed;right:2vmin;bottom:9vmin;background:#b45309;color:#fff;border-radius:1.4vmin;padding:1vmin 2vmin;font-size:2.4vmin;z-index:9;cursor:pointer">🔈 Codka: OK riix</div>
@@ -67,7 +91,7 @@ body{font-family:Roboto,'Segoe UI',Arial,sans-serif;background:#eef1f5;color:#1f
 <div class="tap" id="tap" onclick="unlock()"><b>📺 Baxnaano TV</b>Shaashadda hal mar taabo (ama riix OK-ga remote-ka) si codka yeedhitaanku u shaqeeyo.</div>
 <div id="keyBox" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;background:#714B67;color:#fff;z-index:20;flex-direction:column;align-items:center;justify-content:center;gap:3vmin;font-family:Roboto,Arial,sans-serif;text-align:center;padding:5vmin"><b style="font-size:6vmin">📺 Baxnaano TV</b><div style="font-size:3.6vmin">Geli furaha TV-ga (6 xaraf) — WhatsApp-ka bot-ka ku qor: tv</div><input id="keyIn" maxlength="12" autocomplete="off" style="font-size:7vmin;width:40vmin;text-align:center;border:0;border-radius:2vmin;padding:1.5vmin;letter-spacing:.3em"><button onclick="(function(){var v=document.getElementById('keyIn').value.trim();if(v){try{localStorage.setItem('tvk',v)}catch(e){}location.href=location.pathname+'?k='+encodeURIComponent(v);}})()" style="font-size:4vmin;border:0;border-radius:2vmin;padding:1.5vmin 5vmin;background:#017e84;color:#fff">Fur</button><div style="font-size:2.6vmin;opacity:.8">Hal mar keliya — TV-gu wuu xasuusanayaa.</div></div>
 <script>
-const PAGEV='319';setInterval(()=>{try{fetch(location.pathname+'?pv='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h&&h.match(/const PAGEV='([^']+)'/);if(m&&m[1]!==PAGEV)location.reload();}).catch(()=>{});}catch(e){}},30000);   // bax301: the page updates itself (no manual refresh)
+const PAGEV='324';setInterval(()=>{try{fetch(location.pathname+'?pv='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h&&h.match(/const PAGEV='([^']+)'/);if(m&&m[1]!==PAGEV)location.reload();}).catch(()=>{});}catch(e){}},30000);   // bax301: the page updates itself (no manual refresh)
 try{if(localStorage.getItem('tvSound')==='1'){document.addEventListener('DOMContentLoaded',function(){});}}catch(e){}if(!(new URLSearchParams(location.search).get('k'))){try{if(!localStorage.getItem('tvk')){document.getElementById('keyBox').style.display='flex';setTimeout(function(){document.getElementById('keyIn').focus()},300);}}catch(e){document.getElementById('keyBox').style.display='flex';}}</script>
 <script>
 const SBU='https://tpmsyyhrnciqqcxlfamr.supabase.co',AK='sb_publishable_exzgU4lfqJpzI89f8Jjl7w_5vT2d4NR',K=(()=>{let k=(new URLSearchParams(location.search).get('k')||'').trim();try{if(k)localStorage.setItem('tvk',k);else k=localStorage.getItem('tvk')||'';}catch(e){}return k;})();
@@ -117,6 +141,7 @@ async function poll(){try{const s=await rpc('tv_get',{p_key:K});if(!s||s.error){
  tk.textContent=s.ticker||'';
  const L=(s.queue||[]).filter(v=>v.st!=='done'&&+v.no>0);cnt.textContent=L.length?L.length+' qof':'';
  rows.innerHTML=L.length?L.slice(0,9).map(v=>'<div class="r '+v.st+'">'+(v.no?'<div class="n">'+v.no+'</div>':'<div class="n" style="visibility:hidden"></div>')+'<div class="p"><b>'+esc(v.name)+'</b><small>'+esc(v.doc)+'</small></div><span class="chip '+v.st+'">'+(v.st==='in'?'Gudaha':v.st==='away'?'Maqan':'Sugaya')+'</span></div>').join(''):'<div class="r"><div></div><div class="p"><small>Safka maanta weli lama bilaabin</small></div><div></div></div>';
+ {const sr=window.__sr||(window.__sr={}),boot=!window.__srb;window.__srb=1;[].forEach.call(rows.children,function(e){const k=e.textContent;if(!sr[k]&&!boot)e.className+=' nw';sr[k]=1;});}
  const c=(s.calls||[])[0];
  if(!c&&last){last='';now.classList.remove('red');nowIn.innerHTML='<div class="idle">Fadlan sug — waa laguu yeedhi doonaa</div>';}
  if(c&&c.id!==last){show(c);if(!first&&!(c.at<=lastAt)&&!liveDone[c.cid]){chime();fresh[c.id]=Date.now();}else{played[c.id]=1;}last=c.id;lastAt=Math.max(lastAt,c.at||0);}

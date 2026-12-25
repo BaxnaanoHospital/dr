@@ -21,7 +21,31 @@ main{padding:12px;max-width:720px;margin:0 auto}
 label.sw{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px}
 #msg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:6px;display:none;z-index:9}
 #off{display:none;background:#b45309;color:#fff;text-align:center;padding:6px;font-size:13px}
-</style></head><body>
+
+/* PAGEV 324: polish + animation */
+body{background:linear-gradient(170deg,#f6f0f5 0%,#f3f4f6 40%,#eaf5f4 100%);min-height:100vh}
+.nav{background:linear-gradient(100deg,#5a3552 0%,#714B67 50%,#0f766e 100%);box-shadow:0 4px 14px rgba(60,30,55,.25);overflow:hidden}
+.nav:after{content:"";position:absolute;top:0;bottom:0;left:-30%;width:22%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-20deg);animation:shine 7s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,60%{transform:translateX(0) skewX(-20deg)}100%{transform:translateX(650%) skewX(-20deg)}}
+.nav img{animation:flt 5s ease-in-out infinite}@keyframes flt{50%{transform:translateY(-2px)}}
+.card,.last,.more{border-radius:14px;box-shadow:0 6px 18px rgba(60,30,55,.08);transition:transform .25s,box-shadow .25s}
+.card:hover,.more:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(60,30,55,.13)}
+body.boot .card,body.boot .last,body.boot .more,body.boot .top2{animation:up .55s cubic-bezier(.2,.9,.3,1.2) both}
+body.boot .card:nth-child(2){animation-delay:.08s}body.boot .card:nth-child(3){animation-delay:.16s}body.boot .card:nth-child(4){animation-delay:.24s}body.boot .card:nth-child(5){animation-delay:.32s}
+@keyframes up{0%{transform:translateY(18px);opacity:0}100%{transform:none;opacity:1}}
+.ch{background:linear-gradient(90deg,#faf7f9,#f2f8f8)}
+.btn,.call,.mini{transition:transform .12s,box-shadow .2s,filter .2s}
+.btn:active,.call:active,.mini:active{transform:scale(.94)}
+.btn:hover,.call:hover{filter:brightness(1.08);box-shadow:0 6px 14px rgba(0,0,0,.15)}
+.pur,.call{background:linear-gradient(135deg,#8a5b7f,#5a3552)}.tea{background:linear-gradient(135deg,#14a3a9,#017e84)}
+.red{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+#eb.red{position:relative;animation:sos 2.2s ease-in-out infinite}@keyframes sos{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.6)}50%{box-shadow:0 0 0 8px rgba(239,68,68,0)}}
+.n{background:linear-gradient(135deg,#f6edf3,#ead9e5);transition:transform .2s}
+.r{transition:background .3s}.r:hover{background:#faf6f9}.r:hover .n{transform:scale(1.08)}
+.r.in .n{background:linear-gradient(135deg,#14a3a9,#017e84);animation:inb 2s ease-in-out infinite}@keyframes inb{50%{transform:scale(1.1)}}
+#msg{border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.3);animation:toast .35s cubic-bezier(.2,1.4,.4,1)}@keyframes toast{0%{transform:translate(-50%,30px);opacity:0}100%{transform:translate(-50%,0);opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body class="boot">
 <div class="nav"><img class="lg" style="display:none" alt=""><div><b>TV-ga — Yeedh bukaanka</b><small>Baxnaano Hospital</small></div><div class="sp"></div><button class="btn red" id="eb" onclick="emer()">🚨</button></div>
 <div id="off">Xiriirka ayaa dib loo samaynayaa…</div>
 <main>
@@ -40,7 +64,7 @@ label.sw{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px}
 <label class="sw"><input type="checkbox" id="au" onchange="setAuto()"> Si toos ah u yeedh marka Odoo bukaanka dhakhtarka u geliyo</label></div>
 </main><div id="msg"></div>
 <script>
-const PAGEV='319';setInterval(()=>{try{fetch(location.pathname+'?pv='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h&&h.match(/const PAGEV='([^']+)'/);if(m&&m[1]!==PAGEV)location.reload();}).catch(()=>{});}catch(e){}},30000);   // bax301: the page updates itself (no manual refresh)
+const PAGEV='324';setInterval(()=>{try{fetch(location.pathname+'?pv='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h&&h.match(/const PAGEV='([^']+)'/);if(m&&m[1]!==PAGEV)location.reload();}).catch(()=>{});}catch(e){}},30000);   // bax301: the page updates itself (no manual refresh)
 
 const SBU='https://tpmsyyhrnciqqcxlfamr.supabase.co',AK='sb_publishable_exzgU4lfqJpzI89f8Jjl7w_5vT2d4NR',K=new URLSearchParams(location.search).get('k')||'';
 const rpc=(f,b)=>fetch(SBU+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:AK,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
@@ -80,5 +104,5 @@ async function manual(){const r=await post('/tv/api/call',{no:mn.value,name:mp.v
 async function emer(){const on=!(S.emer&&S.emer.on);if(on&&!confirm('EMERGENCY TV-ga ku shid?'))return;await post('/tv/api/emer',{on,text:'Waa bukaan emergency ah'});load();}
 async function saveTk(){await post('/tv/api/cfg',{ticker:tk.value});msg('✅ Waa la keydiyay');}
 async function setAuto(){await post('/tv/api/cfg',{auto:au.checked});msg(au.checked?'✅ Si toos ah':'Gacanta keliya');}
-load();setInterval(load,4000);
+load();setInterval(load,4000);setTimeout(function(){document.body.classList.remove('boot');},2500);
 </script></body></html>
