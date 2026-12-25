@@ -20,7 +20,7 @@ main{padding:12px;max-width:720px;margin:0 auto}
 .f{display:flex;gap:6px;margin-top:6px}.f input,.f select,textarea{flex:1;min-width:0;border:1px solid #d1d5db;border-radius:6px;padding:9px;font-size:14px;font-family:inherit}textarea{width:100%}
 label.sw{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px}
 #msg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:6px;display:none;z-index:9}
-#off{display:none;background:#b45309;color:#fff;text-align:center;padding:6px;font-size:13px}
+#off{display:none;background:#b45309;color:#fff;text-align:center;padding:10px;font-size:14px;font-weight:600}
 
 /* PAGEV 324: polish + animation */
 body{background:linear-gradient(170deg,#f6f0f5 0%,#f3f4f6 40%,#eaf5f4 100%);min-height:100vh}
@@ -47,7 +47,7 @@ body.boot .card:nth-child(2){animation-delay:.08s}body.boot .card:nth-child(3){a
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body class="boot">
 <div class="nav"><img class="lg" style="display:none" alt=""><div><b>TV-ga — Yeedh bukaanka</b><small>Baxnaano Hospital</small></div><div class="sp"></div><button class="btn red" id="eb" onclick="emer()">🚨</button></div>
-<div id="off">Xiriirka ayaa dib loo samaynayaa…</div>
+<div id="off">⚠️ Telefoonka gateway-ga (bot-ka) ma shaqaynayo — fadlan hubi: telefoonka shidan, internet-ka iyo Termux.</div>
 <main>
 <div class="top2"><button class="btn tea" onclick="again()">🔁 Dib u yeedh</button></div>
 <div class="card" style="padding:12px 14px;border-left:5px solid #0f766e"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:15px">🎬 Muuqaallada TV-ga</b><button class="btn pur" style="padding:8px 12px" onclick="mdCmd('all')">▶▶ Dhammaan isku xig</button><button class="btn gry" style="padding:8px 12px" onclick="mdCmd('stop')">⏹ Jooji</button></div><div id="mdRows" style="margin-top:6px"></div></div>
@@ -64,7 +64,7 @@ body.boot .card:nth-child(2){animation-delay:.08s}body.boot .card:nth-child(3){a
 <label class="sw"><input type="checkbox" id="au" onchange="setAuto()"> Si toos ah u yeedh marka Odoo bukaanka dhakhtarka u geliyo</label></div>
 </main><div id="msg"></div>
 <script>
-const PAGEV='324';setInterval(()=>{try{fetch(location.pathname+'?pv='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h&&h.match(/const PAGEV='([^']+)'/);if(m&&m[1]!==PAGEV)location.reload();}).catch(()=>{});}catch(e){}},30000);   // bax301: the page updates itself (no manual refresh)
+const PAGEV='325';setInterval(()=>{try{fetch(location.pathname+'?pv='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h&&h.match(/const PAGEV='([^']+)'/);if(m&&m[1]!==PAGEV)location.reload();}).catch(()=>{});}catch(e){}},30000);   // bax301: the page updates itself (no manual refresh)
 
 const SBU='https://tpmsyyhrnciqqcxlfamr.supabase.co',AK='sb_publishable_exzgU4lfqJpzI89f8Jjl7w_5vT2d4NR',K=new URLSearchParams(location.search).get('k')||'';
 const rpc=(f,b)=>fetch(SBU+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:AK,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
