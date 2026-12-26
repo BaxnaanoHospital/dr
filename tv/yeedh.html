@@ -64,10 +64,10 @@ body.boot .card:nth-child(2){animation-delay:.08s}body.boot .card:nth-child(3){a
 <label class="sw"><input type="checkbox" id="au" onchange="setAuto()"> Si toos ah u yeedh marka Odoo bukaanka dhakhtarka u geliyo</label></div>
 </main><div id="msg"></div>
 <script>
-const PAGEV='325';setInterval(()=>{try{fetch(location.pathname+'?pv='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h&&h.match(/const PAGEV='([^']+)'/);if(m&&m[1]!==PAGEV)location.reload();}).catch(()=>{});}catch(e){}},30000);   // bax301: the page updates itself (no manual refresh)
+const PAGEV='326';setInterval(()=>{try{fetch(location.pathname+'?pv='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h&&h.match(/const PAGEV='([^']+)'/);if(m&&m[1]!==PAGEV)location.reload();}).catch(()=>{});}catch(e){}},30000);   // bax301: the page updates itself (no manual refresh)
 
 const SBU='https://tpmsyyhrnciqqcxlfamr.supabase.co',AK='sb_publishable_exzgU4lfqJpzI89f8Jjl7w_5vT2d4NR',K=new URLSearchParams(location.search).get('k')||'';
-const rpc=(f,b)=>fetch(SBU+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:AK,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+const rpc=(f,b)=>{let ctl=null;try{ctl=new AbortController();}catch(e){}const t=setTimeout(()=>{try{ctl&&ctl.abort();}catch(e){}},12000);return Promise.race([fetch(SBU+'/rest/v1/rpc/'+f,Object.assign({method:'POST',headers:{apikey:AK,'Content-Type':'application/json'},body:JSON.stringify(b)},ctl?{signal:ctl.signal}:{})).then(r=>r.json()),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),15000))]).then(x=>{clearTimeout(t);return x;},e=>{clearTimeout(t);throw e;});};   // PAGEV 326: a hung request can never freeze the page
 (async()=>{try{const l=await rpc('tv_logo',{p_key:K});if(l&&l.b64)document.querySelectorAll('img.lg').forEach(i=>{i.src='data:'+(l.mime||'image/jpeg')+';base64,'+l.b64;i.style.display='';});}catch(e){}})();const STABLE="";let S={},fails=0;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const msg=t=>{const m=document.getElementById('msg');m.textContent=t;m.style.display='block';clearTimeout(window._m);window._m=setTimeout(()=>m.style.display='none',2500);};
