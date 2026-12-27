@@ -43,6 +43,7 @@ dialog .row{display:flex;gap:8px;margin-top:16px}dialog .row button{flex:1;paddi
 @media print{header,.help,.edit{display:none}.pt{break-inside:avoid;box-shadow:none;border:1px solid #ccc}.qty{animation:none}}
 .oq{font-size:11px;color:#6b7280;font-weight:600}.qu{color:#065f46;font-size:14px}.nc{color:#b45309;font-size:12px;font-weight:600;margin-top:3px}.ub{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 6px}.ub button{border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;padding:5px 8px;cursor:pointer;font-weight:600}.ub button.on{background:#10b981;color:#fff;border-color:#10b981}
 tr.sd{background:#f0fdf4}.sm{font-size:12px;color:#374151;margin-right:8px;white-space:nowrap}.sm input{width:58px;padding:3px 5px;border:1px solid #cbd5e1;border-radius:6px}.svb{background:#065f46;color:#fff;border:0;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer}
+.lr{color:#065f46;font-size:12px;font-weight:700;margin-top:3px}
 </style>
 </head>
 <body>
@@ -142,13 +143,38 @@ const F = {
   calc(m) {   // m = [name, doseText, qty, form, route, freq, time, dose, dur, unit]
     const L = { name: m[0] || '', freq: m[5] || m[1], dose_text: m[7], duration: m[8], unit: m[9], form: m[3] };
     if (!+L.duration) { const x = String(m[1] || '').match(/(\d+)\s*(day|week|month|maalin|toddobaad|bil)/i); if (x) { L.duration = x[1]; L.unit = x[2]; } }
-    const r = BXQ.calc(L, (this.data && this.data.packs || {})[L.name.toUpperCase()] || {}, '');
+    const pk = (this.data && this.data.packs || {})[L.name.toUpperCase()] || {};
+    const r = BXQ.calc(L, pk, '');
+    if (!pk.unit) { const lr = this.learn(L, r); if (lr) return lr; }
     const U = r.lab || BXQ.UNITS[r.unit] || r.unit;
     r.show = r.qty == null ? '?' : r.qty + ' ' + U; r.U = U;
     if (!r.conf) r.warn = true;
     return r; },
+  need(L) {   // what the prescription asks for, in tablets/doses (or ml for syrups)
+    const k = BXQ.kind(L.name), fq = BXQ.freq(L.freq || L.dose_text), d = BXQ.days(L.duration, L.unit); if (!fq || !d) return 0;
+    return k === 'syrup' ? Math.ceil(BXQ.mlOf(L.form) * fq.a * fq.n * d) : Math.ceil(fq.a * fq.n * d); },
+  row2L(m) { const L = { name: m[0] || '', freq: m[5] || m[1], dose_text: m[7], duration: m[8], unit: m[9], form: m[3] };
+    if (!+L.duration) { const x = String(m[1] || '').match(/(\d+)\s*(day|week|month|maalin|toddobaad|bil)/i); if (x) { L.duration = x[1]; L.unit = x[2]; } } return L; },
+  learn(L, base) {   // Ciise 27 Dec: "sales order-ka ka fiiri kuwii hore sida looga dhigi jiray"
+    const H = (this.hist || {})[L.name.toUpperCase()]; if (!H || !H.length) return null;
+    const k = BXQ.kind(L.name), mt = k === 'syrup' ? 'ml' : (k === 'inj' || k === 'vial') ? 'qiyaas' : 'kiniin';
+    const need = this.need(L), P = H.map(h => [this.need(this.row2L(h[0])), +h[1]]).filter(p => p[1] > 0);
+    if (!P.length) return null;
+    const same = P.filter(p => need && p[0] === need), cnt = {}; (same.length ? same : []).forEach(p => cnt[p[1]] = (cnt[p[1]] || 0) + 1);
+    const r = { k, unit: '', conf: true, learned: true, warn: false, how: '' }; let q, why;
+    if (same.length) { const best = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]; q = +best[0]; why = same.length + ' jeer ayaa hore loo qoray ' + need + ' ' + mt + ' → ' + Object.entries(cnt).map(([x, c]) => c + '× Quantity ' + x).join(', ');
+      if (best[1] / same.length < 0.7) r.warn = true; }
+    else { const R = P.filter(p => p[0] > 0).map(p => p[0] / p[1]).sort((a, b) => a - b); if (!R.length || !need) { const c2 = {}; P.forEach(p => c2[p[1]] = (c2[p[1]] || 0) + 1); q = +Object.entries(c2).sort((a, b) => b[1] - a[1])[0][0]; why = P.length + ' iib oo hore: badanaa Quantity ' + q; }
+      else { const per = R[Math.floor(R.length / 2)]; q = Math.max(1, Math.ceil(need / per - 0.05)); why = P.length + ' iib oo hore: Quantity 1 ≈ ' + (Math.round(per * 10) / 10) + ' ' + mt + ' → ' + need + ' ' + mt + ' = Quantity ' + q;
+        if (R[R.length - 1] / R[0] > 1.6) r.warn = true; } }
+    r.qty = q; r.U = ''; r.show = String(q);
+    r.how = '📊 ' + why + (r.warn ? '<br>⚠️ Iibkii hore isma ay mid ahayn - hubi' : '') + (base && base.how ? '<br><span style="color:#9ca3af">Xisaab: ' + base.how + '</span>' : '');
+    return r; },
   // ---- UI ----
-  async load() { try { this.data = await rpc('hms_pharm_day', { p_token: this.token, p_day: this.day || null }); this.err = ''; } catch (e) { this.err = e.message; } this.render(); },
+  async load() { try { this.data = await rpc('hms_pharm_day', { p_token: this.token, p_day: this.day || null }); this.err = '';
+      const names = [...new Set((this.data.visits || []).flatMap(v => (v.meds || []).map(m => String(m[0] || '').toUpperCase().trim())))].filter(Boolean);
+      if (names.length) try { this.hist = (await rpc('hms_pharm_hist', { p_token: this.token, p_names: names })).hist || {}; } catch (e) { this.hist = {}; }
+    } catch (e) { this.err = e.message; } this.render(); },
   render() {
     const A = $('#app');
     const sc = (location.hash.match(/#setup=([\w-]+)/) || [])[1];
@@ -168,7 +194,7 @@ const F = {
     const t = v.t ? new Date(String(v.t).replace(' ', 'T') + 'Z').getTime() + 3 * 3600e3 : 0, tm = t ? new Date(t).toISOString().slice(11, 16) : '';
     const meds = (v.meds || []).map(m => { const c = this.calc(m); return `<tr><td class="mn">${esc(m[0])}<small>${[m[3], m[4]].filter(Boolean).map(esc).join(' · ')}</small></td>
       <td><span class="chip">${esc(m[5] || m[1] || '—')}</span>${m[8] ? `<span class="chip">${esc(m[8])} ${esc(m[9] || '')}</span>` : ''}${m[6] ? `<span class="chip">${esc(m[6])}</span>` : ''}</td>
-      <td><div class="oq">Odoo Quantity:</div><span class="qty${c.warn ? ' w' : ''}">${c.qty == null ? '?' : c.qty}</span> <b class="qu">${esc(c.U)}</b>${c.conf ? '' : '<div class="nc">⚠️ Hubi: "1" Odoo-ga ma ' + esc(c.U) + ' baa? Riix ✎ hal mar</div>'}<div class="how">${c.how}</div><button class="edit" onclick='F.editPack(${JSON.stringify(String(m[0]))},"${c.unit}")'>✎ 1 = ${esc(c.U)} · beddel</button></td></tr>`; }).join('');
+      <td><div class="oq">Odoo Quantity:</div><span class="qty${c.warn ? ' w' : ''}">${c.qty == null ? '?' : c.qty}</span> <b class="qu">${esc(c.U)}</b>${c.learned ? '<div class="lr">✅ Sida farmashiga hore u bixin jiray</div>' : ''}${c.conf ? '' : '<div class="nc">⚠️ Hubi: "1" Odoo-ga ma ' + esc(c.U) + ' baa? Riix ✎ hal mar</div>'}<div class="how">${c.how}</div><button class="edit" onclick='F.editPack(${JSON.stringify(String(m[0]))},"${c.unit}")'>✎ ${c.U ? '1 = ' + esc(c.U) + ' · ' : ''}beddel</button></td></tr>`; }).join('');
     return `<div class="pt" style="animation-delay:${Math.min(i, 12) * 40}ms"><div class="pth"><span class="q">${esc(v.q || '•')}</span><div><b>${esc(v.name || ('Bukaan #' + v.pid))}</b><small>${esc(v.code || '')} · ${esc(v.age || '')} ${esc(v.sex || '')} · ${esc(v.dn || v.doc || '')} · ${esc(v.appt || '')}</small></div><span class="ct">${tm} · ${(v.meds || []).length} daawo</span></div>
       <table><thead><tr><th>Daawada</th><th>Sida loo qaato</th><th>Tirada la bixinayo</th></tr></thead><tbody>${meds}</tbody></table></div>`;
   },
