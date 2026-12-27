@@ -150,6 +150,8 @@ const F = {
   async load() { try { this.data = await rpc('hms_pharm_day', { p_token: this.token, p_day: this.day || null }); this.err = ''; } catch (e) { this.err = e.message; } this.render(); },
   render() {
     const A = $('#app');
+    const sc = (location.hash.match(/#setup=([\w-]+)/) || [])[1];
+    if (sc && !this.token) { A.innerHTML = `<div class="login"><h2>💊 Farmashiga</h2><p style="color:#6b7280;margin-top:0">Username: <b>admin</b><br>Dooro password cusub (ugu yaraan 6 xaraf). Adiga oo keliya ayaa garanaya.</p><input id="np1" type="password" placeholder="Password cusub" autocomplete="new-password"><input id="np2" type="password" placeholder="Mar kale ku qor" autocomplete="new-password" onkeydown="if(event.key==='Enter')F.setup()"><button onclick="F.setup()">Keydi oo gal</button><div id="le" style="color:#b91c1c;margin-top:8px"></div></div>`; return; }
     if (!this.token) { A.innerHTML = `<div class="login"><h2>💊 Farmashiga</h2><p style="color:#6b7280;margin-top:0">Ku gal user-ka HMS (farmashiga).</p><input id="lu" placeholder="Username" autocomplete="username"><input id="lp" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')F.login()"><button onclick="F.login()">Gal</button><div id="le" style="color:#b91c1c;margin-top:8px"></div></div>`; return; }
     const D = this.data, V = (D && D.visits || []).filter(v => !this.q || (String(v.name || '') + ' ' + (v.code || '') + ' ' + (v.appt || '') + ' ' + JSON.stringify(v.meds)).toLowerCase().includes(this.q.toLowerCase()));
     const today = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
@@ -173,6 +175,8 @@ const F = {
     $('#dU').innerHTML = Object.entries(BXQ.UNITS).map(([u, t]) => `<button type="button" data-u="${u}" class="${u === this.edUnit ? 'on' : ''}" onclick="F.edUnit='${u}';document.querySelectorAll('#dU button').forEach(b=>b.classList.toggle('on',b===this))">1 ${t}</button>`).join('');
     $('#dStrip').value = p.strip || 10; $('#dBox').value = p.box || ''; $('#dMl').value = p.ml || 100; $('#dlg').showModal(); },
   async savePack() { try { await rpc('hms_pharm_pack_save', { p_token: this.token, p_name: this.edName, p_strip: +$('#dStrip').value || 0, p_box: +$('#dBox').value || 0, p_ml: +$('#dMl').value || 0, p_unit: this.edUnit || null }); $('#dlg').close(); this.load(); } catch (e) { alert(e.message); } },
+  async setup() { const a = $('#np1').value, b = $('#np2').value; if (a !== b) { $('#le').textContent = 'Labada password isma laha'; return; }
+    try { const r = await rpc('hms_pw_setup', { p_code: (location.hash.match(/#setup=([\w-]+)/) || [])[1], p_new: a }); this.token = r.token; store.set(TK, r.token); history.replaceState(null, '', location.pathname); this.load(); } catch (e) { $('#le').textContent = e.message; } },
   async login() { try { const r = await rpc('hms_login', { p_user: $('#lu').value, p_pass: $('#lp').value }); this.token = r.token; store.set(TK, r.token); this.load(); } catch (e) { $('#le').textContent = e.message; } },
   logout() { try { rpc('hms_logout', { p_token: this.token }); } catch (e) {} store.del(TK); this.token = null; this.data = null; this.render(); },
 };
