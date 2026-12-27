@@ -155,20 +155,35 @@ const F = {
     return k === 'syrup' ? Math.ceil(BXQ.mlOf(L.form) * fq.a * fq.n * d) : Math.ceil(fq.a * fq.n * d); },
   row2L(m) { const L = { name: m[0] || '', freq: m[5] || m[1], dose_text: m[7], duration: m[8], unit: m[9], form: m[3] };
     if (!+L.duration) { const x = String(m[1] || '').match(/(\d+)\s*(day|week|month|maalin|toddobaad|bil)/i); if (x) { L.duration = x[1]; L.unit = x[2]; } } return L; },
-  learn(L, base) {   // Ciise 27 Dec: "sales order-ka ka fiiri kuwii hore sida looga dhigi jiray"
+  learn(L, base) {   // Ciise 27 Dec: "sales order-ka ka fiiri kuwii hore sida looga dhigi jiray" + "logic ku sii dar qiimeynta"
     const H = (this.hist || {})[L.name.toUpperCase()]; if (!H || !H.length) return null;
     const k = BXQ.kind(L.name), mt = k === 'syrup' ? 'ml' : (k === 'inj' || k === 'vial') ? 'qiyaas' : 'kiniin';
-    const need = this.need(L), P = H.map(h => [this.need(this.row2L(h[0])), +h[1]]).filter(p => p[1] > 0);
-    if (!P.length) return null;
-    const same = P.filter(p => need && p[0] === need), cnt = {}; (same.length ? same : []).forEach(p => cnt[p[1]] = (cnt[p[1]] || 0) + 1);
-    const r = { k, unit: '', conf: true, learned: true, warn: false, how: '' }; let q, why;
-    if (same.length) { const best = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]; q = +best[0]; why = same.length + ' jeer ayaa hore loo qoray ' + need + ' ' + mt + ' → ' + Object.entries(cnt).map(([x, c]) => c + '× Quantity ' + x).join(', ');
-      if (best[1] / same.length < 0.7) r.warn = true; }
-    else { const R = P.filter(p => p[0] > 0).map(p => p[0] / p[1]).sort((a, b) => a - b); if (!R.length || !need) { const c2 = {}; P.forEach(p => c2[p[1]] = (c2[p[1]] || 0) + 1); q = +Object.entries(c2).sort((a, b) => b[1] - a[1])[0][0]; why = P.length + ' iib oo hore: badanaa Quantity ' + q; }
-      else { const per = R[Math.floor(R.length / 2)]; q = Math.max(1, Math.ceil(need / per - 0.05)); why = P.length + ' iib oo hore: Quantity 1 ≈ ' + (Math.round(per * 10) / 10) + ' ' + mt + ' → ' + need + ' ' + mt + ' = Quantity ' + q;
-        if (R[R.length - 1] / R[0] > 1.6) r.warn = true; } }
-    r.qty = q; r.U = ''; r.show = String(q);
-    r.how = '📊 ' + why + (r.warn ? '<br>⚠️ Iibkii hore isma ay mid ahayn - hubi' : '') + (base && base.how ? '<br><span style="color:#9ca3af">Xisaab: ' + base.how + '</span>' : '');
+    const need = this.need(L);
+    // every past sale: [what the doctor asked for, what the pharmacist typed]; drop sales whose prescription had no days/frequency
+    const P = H.map(h => [this.need(this.row2L(h[0])), +h[1]]).filter(p => p[1] > 0 && p[1] < 500);
+    const Pn = P.filter(p => p[0] > 0);
+    if (P.length < 2) return null;
+    const pct = x => Math.round(x * 100);
+    const r = { k, unit: '', U: '', conf: true, learned: true, warn: false, how: '' };
+    const mode = arr => { const c = {}; arr.forEach(x => c[x] = (c[x] || 0) + 1); const e = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return [+e[0], e[1] / arr.length, e[1]]; };
+    let q, why, sure;
+    // 1) same prescription seen before (same total) -> what was given most often
+    const same = need ? Pn.filter(p => p[0] === need) : [];
+    // 2) the pharmacy's rule: how many tablets/ml one "1" in Odoo covered (cluster of need/qty, outliers dropped)
+    const R = Pn.map(p => p[0] / p[1]);
+    let per = 0, perShare = 0;
+    if (R.length >= 3) { let best = [0, 0]; for (const c of R) { const n = R.filter(x => Math.abs(x - c) / c <= 0.2).length; if (n > best[1]) best = [c, n]; }
+      const cl = R.filter(x => Math.abs(x - best[0]) / best[0] <= 0.2).sort((a, b) => a - b); per = cl[Math.floor(cl.length / 2)]; perShare = cl.length / R.length; }
+    // 3) is it simply "always the same Quantity" (one pack whatever the days)?
+    const [mq, mShare] = mode(P.map(p => p[1]));
+    if (same.length >= 3) { const [x, sh, n] = mode(same.map(p => p[1])); q = x; sure = sh; why = n + ' / ' + same.length + ' jeer markii la qoray ' + need + ' ' + mt + ' → Quantity ' + x; }
+    else if (mShare >= 0.85 && P.length >= 5) { q = mq; sure = mShare; why = pct(mShare) + '% iibkii hore (' + P.length + ') waxaa la qoray Quantity ' + mq + ' - inta maalmood kasta ha ahaatee';
+      if (per && need && need > per * mq * 1.5) { q = Math.ceil(need / per - 0.1); why += '<br>Laakiin kan wuxuu u baahan yahay ' + need + ' ' + mt + ' (in ka badan sidii caadiga) → ' + q; sure = Math.min(sure, perShare); } }
+    else if (per && need) { q = Math.max(1, Math.ceil(need / per - 0.1)); sure = perShare; why = 'Quantity 1 ≈ <b>' + (Math.round(per * 10) / 10) + ' ' + mt + '</b> (' + pct(perShare) + '% ' + R.length + ' iib) → ' + need + ' ÷ ' + (Math.round(per * 10) / 10) + ' = Quantity ' + q; }
+    else if (same.length) { const [x, sh, n] = mode(same.map(p => p[1])); q = x; sure = sh * 0.8; why = n + ' jeer markii la qoray ' + need + ' ' + mt + ' → Quantity ' + x; }
+    else { q = mq; sure = mShare * 0.8; why = 'Badanaa (' + pct(mShare) + '% ' + P.length + ' iib) Quantity ' + mq; }
+    r.qty = q; r.show = String(q); r.sure = sure; r.warn = sure < 0.6;
+    r.how = '📊 ' + why + ' · <b>hubaal ' + pct(Math.min(1, sure)) + '%</b>' + (r.warn ? '<br>⚠️ Farmashiyadii hore si isku mid ah uma bixin - hubi' : '') + (base && base.how ? '<br><span style="color:#9ca3af">Xisaab: ' + base.how + '</span>' : '');
     return r; },
   // ---- UI ----
   async load() { try { this.data = await rpc('hms_pharm_day', { p_token: this.token, p_day: this.day || null }); this.err = '';
