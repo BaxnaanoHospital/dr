@@ -156,7 +156,13 @@ const F = {
   row2L(m) { const L = { name: m[0] || '', freq: m[5] || m[1], dose_text: m[7], duration: m[8], unit: m[9], form: m[3] };
     if (!+L.duration) { const x = String(m[1] || '').match(/(\d+)\s*(day|week|month|maalin|toddobaad|bil)/i); if (x) { L.duration = x[1]; L.unit = x[2]; } } return L; },
   learn(L, base) {   // Ciise 27 Dec: "sales order-ka ka fiiri kuwii hore sida looga dhigi jiray" + "logic ku sii dar qiimeynta"
-    const H = (this.hist || {})[L.name.toUpperCase()]; if (!H || !H.length) return null;
+    const HX = (this.hist || {})[L.name.toUpperCase()]; if (!HX) return null;
+    let H = Array.isArray(HX) ? HX : (HX.h || []), sim = HX.sim || ''; if (!H.length) return null;   // newest first
+    // daawadu way is-beddeshaa (baakad cusub / shirkad kale): qiimaha cusub = baakad cusub -> kaliya iibka qiimaha hadda
+    const cur = +H[0][2] || 0, sameP = cur ? H.filter(h => Math.abs((+h[2] || 0) - cur) / cur <= 0.12) : H;
+    let note = '';
+    if (cur && sameP.length >= 3 && sameP.length < H.length) { note = 'Qiimaha hadda ($' + cur + ') - ' + (H.length - sameP.length) + ' iib oo qiime kale lahaa (baakad hore) waa laga reebay'; H = sameP; }
+    H = H.slice(0, 60);   // kuwa ugu dambeeyay ayaa ugu muhiimsan
     const k = BXQ.kind(L.name), mt = k === 'syrup' ? 'ml' : (k === 'inj' || k === 'vial') ? 'qiyaas' : 'kiniin';
     const need = this.need(L);
     // every past sale: [what the doctor asked for, what the pharmacist typed]; drop sales whose prescription had no days/frequency
@@ -183,7 +189,9 @@ const F = {
     else if (same.length) { const [x, sh, n] = mode(same.map(p => p[1])); q = x; sure = sh * 0.8; why = n + ' jeer markii la qoray ' + need + ' ' + mt + ' → Quantity ' + x; }
     else { q = mq; sure = mShare * 0.8; why = 'Badanaa (' + pct(mShare) + '% ' + P.length + ' iib) Quantity ' + mq; }
     r.qty = q; r.show = String(q); r.sure = sure; r.warn = sure < 0.6;
-    r.how = '📊 ' + why + ' · <b>hubaal ' + pct(Math.min(1, sure)) + '%</b>' + (r.warn ? '<br>⚠️ Farmashiyadii hore si isku mid ah uma bixin - hubi' : '') + (base && base.how ? '<br><span style="color:#9ca3af">Xisaab: ' + base.how + '</span>' : '');
+    if (sim) { sure *= 0.75; why = 'Daawo cusub - waxaa laga bartay <b>' + esc(sim) + '</b> (isla daawo, isla xoog): ' + why; }
+    r.sure = sure; r.warn = sure < 0.6;
+    r.how = '📊 ' + why + ' · <b>hubaal ' + pct(Math.min(1, sure)) + '%</b>' + (note ? '<br>🔄 ' + note : '') + (r.warn ? '<br>⚠️ Farmashiyadii hore si isku mid ah uma bixin - hubi' : '') + (base && base.how ? '<br><span style="color:#9ca3af">Xisaab: ' + base.how + '</span>' : '');
     return r; },
   // ---- UI ----
   async load() { try { this.data = await rpc('hms_pharm_day', { p_token: this.token, p_day: this.day || null }); this.err = '';
