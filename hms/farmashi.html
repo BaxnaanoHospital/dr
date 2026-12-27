@@ -210,7 +210,9 @@ const F = {
   // ---- UI ----
   async load() { try { this.data = await rpc('hms_pharm_day', { p_token: this.token, p_day: this.day || null }); this.err = '';
       const names = [...new Set((this.data.visits || []).flatMap(v => (v.meds || []).map(m => String(m[0] || '').toUpperCase().trim())))].filter(Boolean);
-      if (names.length) try { this.hist = (await rpc('hms_pharm_hist', { p_token: this.token, p_names: names })).hist || {}; } catch (e) { this.hist = {}; }
+      this.hist = this.hist || {}; this.histAt = this.histAt || 0; const need = names.filter(n => !(n in this.hist));
+      if (Date.now() - this.histAt > 10 * 60e3) { need.splice(0, need.length, ...names); this.hist = {}; }
+      if (need.length) try { const h = (await rpc('hms_pharm_hist', { p_token: this.token, p_names: need })).hist || {}; need.forEach(n => this.hist[n] = h[n] || null); if (need.length === names.length) this.histAt = Date.now(); } catch (e) {}
     } catch (e) { this.err = e.message; } this.render(); },
   render() {
     const A = $('#app');
@@ -261,7 +263,7 @@ const F = {
 };
 const dlg = document.getElementById('dlg');
 F.render(); if (F.token) F.load();
-setInterval(() => { if (F.token && F.view !== 'set' && document.visibilityState === 'visible' && !dlg.open) F.load(); }, 60000);
+setInterval(() => { if (F.token && F.view !== 'set' && document.visibilityState === 'visible' && !dlg.open) F.load(); }, 20000);
 </script>
 </body>
 </html>
