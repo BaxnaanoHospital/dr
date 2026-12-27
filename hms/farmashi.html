@@ -168,7 +168,8 @@ const F = {
     const fq0 = BXQ.freq(L.freq || L.dose_text); let k = BXQ.kind(L.name); if (fq0 && fq0.ml && !['syrup', 'inj', 'drop', 'vial'].includes(k)) k = 'syrup';
     const need0 = this.need(L), need = Math.abs(need0), mt = need0 < 0 ? '(Dose)' : k === 'syrup' ? 'ml' : (k === 'inj' || k === 'vial') ? 'qiyaas' : 'kiniin';
     // every past sale: [what the doctor asked for, what the pharmacist typed]; drop sales whose prescription had no days/frequency
-    const P = H.map(h => [this.need(this.row2L(h[0])), +h[1]]).filter(p => p[1] > 0 && p[1] < 500);
+    const dz = x => { const v = parseFloat(String(x || '').replace(',', '.')); return v > 0 ? v : 0; }, myDose = dz(L.dose_text);
+    const P = H.map(h => [this.need(this.row2L(h[0])), +h[1], dz(h[0] && h[0][7])]).filter(p => p[1] > 0 && p[1] < 500);
     const Pn = P.filter(p => p[0] !== 0);
     if (P.length < 2) return null;
     const pct = x => Math.round(x * 100);
@@ -184,7 +185,9 @@ const F = {
       const cl = R.filter(x => Math.abs(x - best[0]) / best[0] <= 0.2).sort((a, b) => a - b); per = cl[Math.floor(cl.length / 2)]; perShare = cl.length / R.length; }
     // 3) is it simply "always the same Quantity" (one pack whatever the days)?
     const [mq, mShare] = mode(P.map(p => p[1]));
-    if (same.length >= 3) { const [x, sh, n] = mode(same.map(p => p[1])); q = x; sure = sh; why = n + ' / ' + same.length + ' jeer markii la qoray ' + need + ' ' + mt + ' → Quantity ' + x; }
+    const sameD = myDose ? P.filter(p => p[2] === myDose && (!need0 || p[0] === need0 || !p[0])) : [];
+    if (sameD.length >= 3) { const [x, sh, n] = mode(sameD.map(p => p[1])); q = x; sure = sh; why = n + ' / ' + sameD.length + ' jeer markii dhakhtarku qoray <b>Dose ' + myDose + '</b>' + (need ? ' (' + need + ' ' + mt + ')' : '') + ' → Quantity ' + x; }
+    else if (same.length >= 3) { const [x, sh, n] = mode(same.map(p => p[1])); q = x; sure = sh; why = n + ' / ' + same.length + ' jeer markii la qoray ' + need + ' ' + mt + ' → Quantity ' + x; }
     else if (mShare >= 0.85 && P.length >= 5) { q = mq; sure = mShare; why = pct(mShare) + '% iibkii hore (' + P.length + ') waxaa la qoray Quantity ' + mq + ' - inta maalmood kasta ha ahaatee';
       if (k !== 'syrup' && k !== 'cream' && k !== 'drop' && per && need && need > per * mq * 1.5) { q = Math.ceil(need / per - 0.1); why += '<br>Laakiin kan wuxuu u baahan yahay ' + need + ' ' + mt + ' (in ka badan sidii caadiga) → ' + q; sure = Math.min(sure, perShare); } }
     else if (per && need) { q = Math.max(1, Math.ceil(need / per - 0.1)); sure = perShare; why = 'Quantity 1 ≈ <b>' + (Math.round(per * 10) / 10) + ' ' + mt + '</b> (' + pct(perShare) + '% ' + R.length + ' iib) → ' + need + ' ÷ ' + (Math.round(per * 10) / 10) + ' = Quantity ' + q; }
@@ -218,7 +221,7 @@ const F = {
   card(v, i) {
     const t = v.t ? new Date(String(v.t).replace(' ', 'T') + 'Z').getTime() + 3 * 3600e3 : 0, tm = t ? new Date(t).toISOString().slice(11, 16) : '';
     const meds = (v.meds || []).map(m => { const c = this.calc(m); return `<tr><td class="mn">${esc(m[0])}<small>${[m[3], m[4]].filter(Boolean).map(esc).join(' · ')}</small></td>
-      <td><span class="chip">${esc(m[5] || m[1] || '—')}</span>${m[8] ? `<span class="chip">${esc(m[8])} ${esc(m[9] || '')}</span>` : ''}${m[6] ? `<span class="chip">${esc(m[6])}</span>` : ''}</td>
+      <td><span class="chip">${esc(m[5] || m[1] || '—')}</span>${m[8] ? `<span class="chip">${esc(m[8])} ${esc(m[9] || '')}</span>` : ''}${m[6] ? `<span class="chip">${esc(m[6])}</span>` : ''}${m[7] ? `<span class="chip" style="background:#fef3c7;color:#92400e">Dose ${esc(m[7])}</span>` : ''}</td>
       <td><div class="oq">Odoo Quantity:</div><span class="qty${c.warn ? ' w' : ''}">${c.qty == null ? '?' : c.qty}</span> <b class="qu">${esc(c.U)}</b>${c.learned ? '<div class="lr">✅ Sida farmashiga hore u bixin jiray</div>' : ''}${c.conf ? '' : '<div class="nc">⚠️ Hubi: "1" Odoo-ga ma ' + esc(c.U) + ' baa? Riix ✎ hal mar</div>'}<div class="how">${c.how}</div><button class="edit" onclick='F.editPack(${JSON.stringify(String(m[0]))},"${c.unit}")'>✎ ${c.U ? '1 = ' + esc(c.U) + ' · ' : ''}beddel</button></td></tr>`; }).join('');
     return `<div class="pt" style="animation-delay:${Math.min(i, 12) * 40}ms"><div class="pth"><span class="q">${esc(v.q || '•')}</span><div><b>${esc(v.name || ('Bukaan #' + v.pid))}</b><small>${esc(v.code || '')} · ${esc(v.age || '')} ${esc(v.sex || '')} · ${esc(v.dn || v.doc || '')} · ${esc(v.appt || '')}</small></div><span class="ct">${tm} · ${(v.meds || []).length} daawo</span></div>
       <table><thead><tr><th>Daawada</th><th>Sida loo qaato</th><th>Tirada la bixinayo</th></tr></thead><tbody>${meds}</tbody></table></div>`;
