@@ -194,9 +194,18 @@ const F = {
     else if (same.length) { const [x, sh, n] = mode(same.map(p => p[1])); q = x; sure = sh * 0.8; why = n + ' jeer markii la qoray ' + need + ' ' + mt + ' → Quantity ' + x; }
     else { q = mq; sure = mShare * 0.8; why = 'Badanaa (' + pct(mShare) + '% ' + P.length + ' iib) Quantity ' + mq; }
     r.qty = q; r.show = String(q); r.sure = sure; r.warn = sure < 0.6;
+    // ---- hubin caqli ah (logic check) ----
+    const chk = [];
+    if (per && need && k !== 'syrup' && k !== 'cream' && k !== 'drop') {
+      const cover = q * per;
+      if (cover < need * 0.8) { chk.push('⚠️ ' + q + ' × ' + (Math.round(per * 10) / 10) + ' = ' + Math.round(cover) + ' ' + mt + ' - <b>kuma filna</b> ' + need + ' ' + mt); sure = Math.min(sure, 0.5); }
+      else if (cover > need * 2.2 && q > 1) { chk.push('⚠️ ' + Math.round(cover) + ' ' + mt + ' - <b>aad ayuu uga badan yahay</b> ' + need + ' ' + mt); sure = Math.min(sure, 0.5); } }
+    if (myDose && need0 > 0 && k !== 'syrup' && myDose !== need && myDose !== BXQ.days(L.duration, L.unit) && Math.abs(myDose - need) / need > 0.3) chk.push('ℹ️ Dose ' + myDose + ' iyo xisaabta (' + need + ' ' + mt + ') way kala duwan yihiin');
+    const price = +H[0][2] || 0; if (price) chk.push('💵 ' + q + ' × $' + price + ' = <b>$' + (Math.round(q * price * 100) / 100) + '</b>');
+    r.chk = chk;
     if (sim) { sure *= 0.75; why = 'Daawo cusub - waxaa laga bartay <b>' + esc(sim) + '</b> (isla daawo, isla xoog): ' + why; }
     r.sure = sure; r.warn = sure < 0.6;
-    r.how = '📊 ' + why + ' · <b>hubaal ' + pct(Math.min(1, sure)) + '%</b>' + (note ? '<br>🔄 ' + note : '') + (r.warn ? '<br>⚠️ Farmashiyadii hore si isku mid ah uma bixin - hubi' : '') + (base && base.how && sure < 0.8 ? '<br><span style="color:#9ca3af">Xisaab dhakhtar: ' + base.how + '</span>' : '');
+    r.how = '📊 ' + why + ' · <b>hubaal ' + pct(Math.min(1, sure)) + '%</b>' + (r.chk && r.chk.length ? '<br>' + r.chk.join('<br>') : '') + (note ? '<br>🔄 ' + note : '') + (r.warn ? '<br>⚠️ Farmashiyadii hore si isku mid ah uma bixin - hubi' : '') + (base && base.how && sure < 0.8 ? '<br><span style="color:#9ca3af">Xisaab dhakhtar: ' + base.how + '</span>' : '');
     return r; },
   // ---- UI ----
   async load() { try { this.data = await rpc('hms_pharm_day', { p_token: this.token, p_day: this.day || null }); this.err = '';
