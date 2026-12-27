@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farmashiga · Tirada daawada · Baxnaano</title>
+<style>
+:root{--p:#714B67;--p2:#5b3a53;--t:#0f766e;--ink:#1f2937;--mut:#6b7280;--bg:#f4f1f4;--warn:#b45309}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(15,118,110,.35)}50%{box-shadow:0 0 0 6px rgba(15,118,110,0)}}
+header{background:linear-gradient(120deg,var(--p2),var(--p) 45%,var(--t));color:#fff;padding:14px 18px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:5;box-shadow:0 4px 18px rgba(0,0,0,.15)}
+header h1{font-size:18px;margin:0;font-weight:700}header small{opacity:.85;display:block;font-size:12px}
+header .sp{flex:1}header input,header button{border:0;border-radius:8px;padding:8px 10px;font-size:14px}
+header input[type=search]{width:min(320px,40vw)}header button{background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
+main{max-width:1150px;margin:0 auto;padding:16px}
+.help{background:#fff;border-radius:14px;padding:12px 16px;margin-bottom:14px;border-left:5px solid var(--t);font-size:14px;line-height:1.5;animation:up .4s both}
+.help b{color:var(--t)}
+.pt{background:#fff;border-radius:16px;margin-bottom:14px;box-shadow:0 4px 14px rgba(0,0,0,.05);overflow:hidden;animation:up .45s both}
+.pth{display:flex;align-items:center;gap:12px;padding:12px 16px;background:#faf7fa;border-bottom:1px solid #eee;cursor:pointer}
+.pth .q{background:var(--p);color:#fff;border-radius:10px;min-width:40px;text-align:center;font-weight:700;padding:6px 8px}
+.pth b{font-size:16px}.pth small{color:var(--mut);display:block}
+.pth .ct{margin-left:auto;font-size:12px;color:var(--mut)}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);text-align:left;padding:8px 12px;border-bottom:1px solid #eee}
+td{padding:10px 12px;border-bottom:1px solid #f1f1f1;vertical-align:top;font-size:14px}
+tr:last-child td{border-bottom:0}
+.mn{font-weight:600}.mn small{display:block;color:var(--mut);font-weight:400}
+.qty{display:inline-block;background:#ecfdf5;border:2px solid #10b981;color:#065f46;border-radius:12px;padding:6px 12px;font-size:18px;font-weight:800;animation:glow 2.4s infinite;white-space:nowrap}
+.qty.w{background:#fff7ed;border-color:#f59e0b;color:#92400e;animation:none}
+.how{font-size:12px;color:var(--mut);margin-top:5px;line-height:1.4}
+.how b{color:var(--ink)}
+.chip{display:inline-block;font-size:11px;border-radius:999px;padding:2px 8px;background:#eef2ff;color:#3730a3;margin-right:4px}
+.edit{border:0;background:none;color:var(--p);cursor:pointer;font-size:12px;text-decoration:underline;padding:0;margin-top:4px}
+.login{max-width:340px;margin:60px auto;background:#fff;border-radius:16px;padding:26px;box-shadow:0 10px 30px rgba(0,0,0,.08);animation:up .4s both}
+.login h2{margin:0 0 6px;color:var(--p)}.login input{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin:8px 0;font-size:15px}
+.login button{width:100%;padding:12px;border:0;border-radius:10px;background:var(--p);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.empty{text-align:center;color:var(--mut);padding:40px}
+.err{background:#fee2e2;color:#991b1b;padding:10px 14px;border-radius:10px;margin-bottom:10px}
+dialog{border:0;border-radius:16px;padding:20px;max-width:360px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+dialog label{display:block;font-size:13px;color:var(--mut);margin-top:10px}dialog input{width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;font-size:15px}
+dialog .row{display:flex;gap:8px;margin-top:16px}dialog .row button{flex:1;padding:10px;border:0;border-radius:8px;cursor:pointer}
+@media print{header,.help,.edit{display:none}.pt{break-inside:avoid;box-shadow:none;border:1px solid #ccc}.qty{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dlg"><h3 id="dT" style="margin:0 0 4px;color:#714B67"></h3><small id="dS" style="color:#6b7280"></small>
+  <label>Kiniin/kaabsal istrib kasta</label><input id="dStrip" type="number" min="1">
+  <label>Istrib box kasta</label><input id="dBox" type="number" min="1">
+  <label>ml dhalo kasta (sharoobo)</label><input id="dMl" type="number" min="1">
+  <div class="row"><button onclick="dlg.close()">Jooji</button><button style="background:#714B67;color:#fff" onclick="F.savePack()">Keydi</button></div></dialog>
+<script>
+// Baxnaano · Farmashiga: for each patient of the day, how much of each medicine to give - worked out from the doctor's dose,
+// times a day and number of days, in tablets -> strips -> boxes, or ml -> bottles. Read-only: nothing is written to Odoo.
+const SB_URL = 'https://tpmsyyhrnciqqcxlfamr.supabase.co', SB_KEY = 'sb_publishable_exzgU4lfqJpzI89f8Jjl7w_5vT2d4NR', TK = 'bax_hms_token';
+const $ = s => document.querySelector(s), esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
+async function rpc(fn, body) {
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  const j = await r.json().catch(() => null);
+  if (!r.ok) { const m = (j && (j.message || j.hint)) || ('HTTP ' + r.status); if (/auth/i.test(m)) { store.del(TK); F.token = null; F.render(); throw new Error('Session-ka wuu dhacay - mar kale gal.'); } throw new Error(m); }
+  if (j && j.error) throw new Error(j.error === 'role' ? 'Awood uma lihid qaybtan (farmashiga/admin).' : j.error);
+  return j;
+}
+const F = {
+  token: store.get(TK), data: null, day: null, q: '', open: {},
+  // ---- the logic: how much to give ----
+  kind(n) { n = String(n || '').toUpperCase();
+    if (/SYR|SUSP|SYP|ELIX|SOLUTION|DRINK/.test(n)) return 'syrup';
+    if (/\bINJ|AMP|VIAL|\bIV\b|\bIM\b/.test(n)) return 'inj';
+    if (/CREAM|OINT|GEL|LOTION/.test(n)) return 'cream';
+    if (/DROP/.test(n)) return 'drop';
+    if (/INHAL|SPRAY|PUFF|NEBUL/.test(n)) return 'inhaler';
+    if (/SACHET|POWDER/.test(n)) return 'sachet';
+    if (/\bTAB|TABLET|\bCAP|CAPS|\bCP\b|CAPLET/.test(n)) return 'tab';
+    return 'other'; },
+  freq(f) {   // "1x2" -> {a:1, n:2}; "JABX1" (half) -> {a:.5,n:1}; "1/2x3"; "BD"/"TDS"/"OD"
+    f = String(f || '').toUpperCase().replace(/[`'´]/g, '').trim(); if (!f) return null;
+    const W = { OD: 1, QD: 1, BD: 2, BID: 2, TDS: 3, TID: 3, QID: 4, QDS: 4, NOCTE: 1, HS: 1, STAT: 1 }; for (const k in W) if (new RegExp('\\b' + k + '\\b').test(f)) return { a: 1, n: W[k] };
+    const m = f.match(/(JAB|NUS|HALF|1\/2|\d+(?:[.,]\d+)?)\s*[X×*]\s*(\d+)/); if (!m) return null;
+    const a = /JAB|NUS|HALF|1\/2/.test(m[1]) ? 0.5 : parseFloat(m[1].replace(',', '.')); return { a, n: +m[2] }; },
+  days(n, u) { n = +n || 0; u = String(u || '').toLowerCase(); return n * (/week|toddobaad|usbuuc/.test(u) ? 7 : /month|bil/.test(u) ? 30 : 1); },
+  mlOf(form, name) { const m = String(form || '').match(/(\d+(?:[.,]\d+)?)\s*ml/i) || String(name || '').match(/(\d+(?:[.,]\d+)?)\s*ml\b(?!\s*\/)/i); return m ? parseFloat(m[1].replace(',', '.')) : 5; },
+  calc(m) {   // m = [name, doseText, qty, form, route, freq, time, dose, dur, unit]
+    const name = m[0] || '', k = this.kind(name), fq = this.freq(m[5] || m[1]), d = this.days(m[8], m[9]) || (() => { const x = String(m[1] || '').match(/(\d+)\s*(day|week|month|maalin|toddobaad|bil)/i); return x ? this.days(x[1], x[2]) : 0; })();
+    const pk = (this.data && this.data.packs[String(name).toUpperCase()]) || {}, strip = pk.strip || 10, box = pk.box || 0, bml = pk.ml || 100;
+    const docN = parseFloat(String(m[7] || '').replace(',', '.')) || 0;
+    const r = { k, show: '', how: '', warn: false };
+    if (k === 'tab' || k === 'sachet') {
+      if (!fq || !d) { r.show = docN ? docN + ' kiniin' : '?'; r.warn = !docN; r.how = 'Qiyaasta ama maalmaha lama qorin - dhakhtarka weydii.'; if (docN) r.how = 'Tirada dhakhtarka: ' + docN; return r; }
+      const tot = Math.ceil(fq.a * fq.n * d), st = Math.ceil(tot / strip);
+      r.show = k === 'sachet' ? tot + ' baakad' : (box && st >= box ? Math.floor(st / box) + ' box' + (st % box ? ' + ' + st % box + ' istrib' : '') : st + ' istrib');
+      r.how = '<b>' + fq.a + '</b> × <b>' + fq.n + '</b> maalintii × <b>' + d + '</b> maalmood = <b>' + tot + ' kiniin</b>' + (k === 'tab' ? ' → ' + tot + ' ÷ ' + strip + ' (istrib kasta) = <b>' + st + ' istrib</b>' + (box ? ' · box = ' + box + ' istrib' : '') : '');
+      if (docN && Math.abs(docN - tot) > 0.5 && docN !== 1) { r.how += '<br>⚠️ Dhakhtarku wuxuu qoray ' + docN + ' - hubi.'; r.warn = true; }
+      return r; }
+    if (k === 'syrup') {
+      const ml = this.mlOf(m[3], ''); if (!fq || !d) { r.show = '1 dhalo'; r.warn = true; r.how = 'Qiyaasta ama maalmaha lama qorin - 1 dhalo, dhakhtarka weydii.'; return r; }
+      const tot = Math.ceil(ml * fq.a * fq.n * d), b = Math.max(1, Math.ceil(tot / bml));
+      r.show = b + ' dhalo'; r.how = '<b>' + (ml * fq.a) + ' ml</b> × <b>' + fq.n + '</b> maalintii × <b>' + d + '</b> maalmood = <b>' + tot + ' ml</b> → ÷ ' + bml + ' ml (dhalo kasta) = <b>' + b + ' dhalo</b>'; return r; }
+    if (k === 'inj') { if (!fq || !d) { r.show = docN ? docN + ' ampule' : '?'; r.warn = !docN; r.how = 'Maalmaha lama qorin.'; return r; } const tot = Math.ceil(fq.a * fq.n * d); r.show = tot + ' ampule'; r.how = '<b>' + fq.a + '</b> × <b>' + fq.n + '</b> maalintii × <b>' + d + '</b> maalmood = <b>' + tot + ' ampule/irbad</b>'; return r; }
+    if (k === 'inhaler') { const n = Math.max(1, Math.ceil((d || 30) / 30)); r.show = n + ' inhaler'; r.how = (d || 30) + ' maalmood → ' + n + ' (mid kasta ~1 bil)'; return r; }
+    if (k === 'cream' || k === 'drop') { r.show = '1 ' + (k === 'cream' ? 'tuubo' : 'dhalo'); r.how = 'Hal ' + (k === 'cream' ? 'tuubo' : 'dhalo') + ' ayaa ku filan' + (d > 14 ? ' (' + d + ' maalmood - hubi haddii labaad loo baahdo)' : ''); return r; }
+    r.show = docN ? String(docN) : '1'; r.warn = !docN; r.how = 'Nooca daawada lama garan - eeg tirada dhakhtarka.'; return r;
+  },
+  // ---- UI ----
+  async load() { try { this.data = await rpc('hms_pharm_day', { p_token: this.token, p_day: this.day || null }); this.err = ''; } catch (e) { this.err = e.message; } this.render(); },
+  render() {
+    const A = $('#app');
+    if (!this.token) { A.innerHTML = `<div class="login"><h2>💊 Farmashiga</h2><p style="color:#6b7280;margin-top:0">Ku gal user-ka HMS (farmashiga).</p><input id="lu" placeholder="Username" autocomplete="username"><input id="lp" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')F.login()"><button onclick="F.login()">Gal</button><div id="le" style="color:#b91c1c;margin-top:8px"></div></div>`; return; }
+    const D = this.data, V = (D && D.visits || []).filter(v => !this.q || (String(v.name || '') + ' ' + (v.code || '') + ' ' + (v.appt || '') + ' ' + JSON.stringify(v.meds)).toLowerCase().includes(this.q.toLowerCase()));
+    const today = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+    A.innerHTML = `<header><div><h1>💊 Farmashiga · Tirada daawada</h1><small>${esc(D ? D.day : '')} · ${V.length} bukaan</small></div><div class="sp"></div>
+      <input type="date" value="${esc(this.day || today)}" onchange="F.day=this.value;F.load()">
+      <input type="search" placeholder="Raadi: magac, ID, daawo…" value="${esc(this.q)}" oninput="F.q=this.value;F.render();setTimeout(()=>{const i=document.querySelector('header input[type=search]');i.focus();i.setSelectionRange(i.value.length,i.value.length)},0)">
+      <button onclick="F.load()">↻</button><button onclick="print()">🖨</button><button onclick="F.logout()">Ka bax</button></header>
+      <main>${this.err ? `<div class="err">${esc(this.err)}</div>` : ''}
+      <div class="help">🟩 <b>Lambarka cagaaran</b> waa tirada aad bixinayso - waxaa laga xisaabiyay qiyaasta dhakhtarka (inta jeer maalintii × maalmaha). Odoo-ga <b>Quantity</b>-ga ku qor <b>tiradaas</b> (istrib, box, dhalo ama ampule). Hoostiisa waxaa ku qoran sida loo xisaabiyay. Haddii istrib-ku ka duwan yahay 10 kiniin, riix <b>"Beddel xajmiga"</b> - hal mar ayaa la beddelaa, dhammaan bukaannada ayuu u shaqeynayaa. 🟧 = hubi.</div>
+      ${!D ? '<div class="empty">Waa la soo rarayaa…</div>' : !V.length ? '<div class="empty">Maalintan daawo loo qoray lama helin.</div>' : V.map((v, i) => this.card(v, i)).join('')}</main>`;
+  },
+  card(v, i) {
+    const t = v.t ? new Date(String(v.t).replace(' ', 'T') + 'Z').getTime() + 3 * 3600e3 : 0, tm = t ? new Date(t).toISOString().slice(11, 16) : '';
+    const meds = (v.meds || []).map(m => { const c = this.calc(m); return `<tr><td class="mn">${esc(m[0])}<small>${[m[3], m[4]].filter(Boolean).map(esc).join(' · ')}</small></td>
+      <td><span class="chip">${esc(m[5] || m[1] || '—')}</span>${m[8] ? `<span class="chip">${esc(m[8])} ${esc(m[9] || '')}</span>` : ''}${m[6] ? `<span class="chip">${esc(m[6])}</span>` : ''}</td>
+      <td><span class="qty${c.warn ? ' w' : ''}">${esc(c.show)}</span><div class="how">${c.how}</div>${(c.k === 'tab' || c.k === 'syrup') ? `<button class="edit" onclick='F.editPack(${JSON.stringify(String(m[0]))},"${c.k}")'>✎ Beddel xajmiga</button>` : ''}</td></tr>`; }).join('');
+    return `<div class="pt" style="animation-delay:${Math.min(i, 12) * 40}ms"><div class="pth"><span class="q">${esc(v.q || '•')}</span><div><b>${esc(v.name || ('Bukaan #' + v.pid))}</b><small>${esc(v.code || '')} · ${esc(v.age || '')} ${esc(v.sex || '')} · ${esc(v.dn || v.doc || '')} · ${esc(v.appt || '')}</small></div><span class="ct">${tm} · ${(v.meds || []).length} daawo</span></div>
+      <table><thead><tr><th>Daawada</th><th>Sida loo qaato</th><th>Tirada la bixinayo</th></tr></thead><tbody>${meds}</tbody></table></div>`;
+  },
+  editPack(name, k) { const p = (this.data.packs || {})[name.toUpperCase()] || {}; this.edName = name; $('#dT').textContent = name; $('#dS').textContent = 'Xajmiga ' + (k === 'syrup' ? 'dhalada' : 'istrib-ka iyo box-ka') + ' - hal mar ayaa la beddelaa.';
+    $('#dStrip').value = p.strip || (k === 'tab' ? 10 : ''); $('#dBox').value = p.box || ''; $('#dMl').value = p.ml || (k === 'syrup' ? 100 : ''); $('#dlg').showModal(); },
+  async savePack() { try { await rpc('hms_pharm_pack_save', { p_token: this.token, p_name: this.edName, p_strip: +$('#dStrip').value || 0, p_box: +$('#dBox').value || 0, p_ml: +$('#dMl').value || 0 }); $('#dlg').close(); this.load(); } catch (e) { alert(e.message); } },
+  async login() { try { const r = await rpc('hms_login', { p_user: $('#lu').value, p_pass: $('#lp').value }); this.token = r.token; store.set(TK, r.token); this.load(); } catch (e) { $('#le').textContent = e.message; } },
+  logout() { try { rpc('hms_logout', { p_token: this.token }); } catch (e) {} store.del(TK); this.token = null; this.data = null; this.render(); },
+};
+const dlg = document.getElementById('dlg');
+F.render(); if (F.token) F.load();
+setInterval(() => { if (F.token && document.visibilityState === 'visible' && !dlg.open) F.load(); }, 60000);
+</script>
+</body>
+</html>
