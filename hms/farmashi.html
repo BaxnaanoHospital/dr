@@ -42,6 +42,7 @@ dialog label{display:block;font-size:13px;color:var(--mut);margin-top:10px}dialo
 dialog .row{display:flex;gap:8px;margin-top:16px}dialog .row button{flex:1;padding:10px;border:0;border-radius:8px;cursor:pointer}
 @media print{header,.help,.edit{display:none}.pt{break-inside:avoid;box-shadow:none;border:1px solid #ccc}.qty{animation:none}}
 .oq{font-size:11px;color:#6b7280;font-weight:600}.qu{color:#065f46;font-size:14px}.nc{color:#b45309;font-size:12px;font-weight:600;margin-top:3px}.ub{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 6px}.ub button{border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;padding:5px 8px;cursor:pointer;font-weight:600}.ub button.on{background:#10b981;color:#fff;border-color:#10b981}
+tr.sd{background:#f0fdf4}.sm{font-size:12px;color:#374151;margin-right:8px;white-space:nowrap}.sm input{width:58px;padding:3px 5px;border:1px solid #cbd5e1;border-radius:6px}.svb{background:#065f46;color:#fff;border:0;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -158,7 +159,7 @@ const F = {
     A.innerHTML = `<header><div><h1>💊 Farmashiga · Tirada daawada</h1><small>${esc(D ? D.day : '')} · ${V.length} bukaan</small></div><div class="sp"></div>
       <input type="date" value="${esc(this.day || today)}" onchange="F.day=this.value;F.load()">
       <input type="search" placeholder="Raadi: magac, ID, daawo…" value="${esc(this.q)}" oninput="F.q=this.value;F.render();setTimeout(()=>{const i=document.querySelector('header input[type=search]');i.focus();i.setSelectionRange(i.value.length,i.value.length)},0)">
-      <button onclick="F.load()">↻</button><button onclick="print()">🖨</button><button onclick="F.logout()">Ka bax</button></header>
+      <button onclick="F.setView()" title="Dejinta daawooyinka">📋 Dejinta</button><button onclick="F.load()">↻</button><button onclick="print()">🖨</button><button onclick="F.logout()">Ka bax</button></header>
       <main>${this.err ? `<div class="err">${esc(this.err)}</div>` : ''}
       <div class="help">🟩 <b>Lambarka weyn</b> = waxa aad ku qoreyso <b>Quantity</b>-ga Odoo. Agtiisa waxaa ku qoran waxa "1" yahay (istrib, box, dhalo, ampule). 🟧 = weli lama xaqiijin: riix <b>✎</b>, dooro waxa "1" ee Odoo-ga uu yahay (eeg qiimaha Unit Price-ka), kadib Keydi - hal mar oo keliya daawo kasta.</div>
       ${!D ? '<div class="empty">Waa la soo rarayaa…</div>' : !V.length ? '<div class="empty">Maalintan daawo loo qoray lama helin.</div>' : V.map((v, i) => this.card(v, i)).join('')}</main>`;
@@ -175,6 +176,21 @@ const F = {
     $('#dU').innerHTML = Object.entries(BXQ.UNITS).map(([u, t]) => `<button type="button" data-u="${u}" class="${u === this.edUnit ? 'on' : ''}" onclick="F.edUnit='${u}';document.querySelectorAll('#dU button').forEach(b=>b.classList.toggle('on',b===this))">1 ${t}</button>`).join('');
     $('#dStrip').value = p.strip || 10; $('#dBox').value = p.box || ''; $('#dMl').value = p.ml || 100; $('#dlg').showModal(); },
   async savePack() { try { await rpc('hms_pharm_pack_save', { p_token: this.token, p_name: this.edName, p_strip: +$('#dStrip').value || 0, p_box: +$('#dBox').value || 0, p_ml: +$('#dMl').value || 0, p_unit: this.edUnit || null }); $('#dlg').close(); this.load(); } catch (e) { alert(e.message); } },
+  async setView() { this.view = 'set'; $('#app').innerHTML = '<div class="empty">Waa la soo rarayaa…</div>'; try { this.meds = (await rpc('hms_pharm_med_list', { p_token: this.token })).meds; } catch (e) { this.meds = []; this.err = e.message; } this.renderSet(); },
+  renderSet() {
+    const M = this.meds || [], done = M.filter(m => m.p && m.p.unit).length, q = (this.sq || '').toLowerCase();
+    const row = (m, i) => { const p = m.p || {}, k = BXQ.kind(m.n), u = p.unit || BXQ.defUnit(k) || 'istrib', isTab = k === 'tab' || k === 'other';
+      return `<tr class="${p.unit ? 'sd' : ''}"><td class="mn">${esc(m.n)}<small>${m.c} jeer la qoray${p.unit ? ' · ✅ la dejiyay' : ''}</small></td>
+      <td><div class="ub" id="u${i}">${Object.entries(BXQ.UNITS).map(([x, t]) => `<button type="button" data-u="${x}" class="${x === u ? 'on' : ''}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">1 ${t}</button>`).join('')}</div>
+      ${isTab ? `<label class="sm">Istrib = <input id="s${i}" type="number" min="1" value="${p.strip || 10}"> kiniin</label> <label class="sm">Box = <input id="b${i}" type="number" min="0" value="${p.box || ''}" placeholder="?"> istrib</label>` : k === 'syrup' ? `<label class="sm">Dhalo = <input id="m${i}" type="number" min="1" value="${p.ml || 100}"> ml</label>` : ''}</td>
+      <td><button class="svb" onclick="F.saveRow(${i})">${p.unit ? 'Beddel' : 'Keydi'}</button></td></tr>`; };
+    $('#app').innerHTML = `<header><div><h1>📋 Dejinta daawooyinka</h1><small>${done} / ${M.length} la dejiyay</small></div><div class="sp"></div>
+      <input type="search" placeholder="Raadi daawo…" value="${esc(this.sq || '')}" oninput="F.sq=this.value;F.renderSet();const i=document.querySelector('header input');i.focus();i.setSelectionRange(i.value.length,i.value.length)"><button onclick="F.view='';F.load()">← Bukaannada</button></header>
+      <main><div class="help">Daawo kasta <b>hal mar</b>: dooro waxa <b>"1" ee Odoo Quantity</b> uu yahay (istrib, box, dhalo…), qor inta kiniin ee istrib-ka ku jirta, riix <b>Keydi</b>. Kuwa ugu badan ayaa sare yaal. Kadib bukaan kasta tirada saxda ah ayaa loo muujinayaa.</div>
+      <div class="pt"><table><thead><tr><th>Daawada</th><th>"1" Odoo-ga waa · xajmiga</th><th></th></tr></thead><tbody>${M.map((m, i) => (!q || m.n.toLowerCase().includes(q)) ? row(m, i) : '').join('')}</tbody></table></div></main>`; },
+  async saveRow(i) { const m = this.meds[i], on = document.querySelector('#u' + i + ' button.on'), v = id => +((document.getElementById(id) || {}).value) || 0;
+    try { await rpc('hms_pharm_pack_save', { p_token: this.token, p_name: m.n, p_strip: v('s' + i), p_box: v('b' + i), p_ml: v('m' + i), p_unit: on ? on.dataset.u : null });
+      m.p = { unit: on && on.dataset.u, strip: v('s' + i), box: v('b' + i), ml: v('m' + i) }; this.renderSet(); } catch (e) { alert(e.message); } },
   async setup() { const a = $('#np1').value, b = $('#np2').value; if (a !== b) { $('#le').textContent = 'Labada password isma laha'; return; }
     try { const r = await rpc('hms_pw_setup', { p_code: (location.hash.match(/#setup=([\w-]+)/) || [])[1], p_new: a }); this.token = r.token; store.set(TK, r.token); history.replaceState(null, '', location.pathname); this.load(); } catch (e) { $('#le').textContent = e.message; } },
   async login() { try { const r = await rpc('hms_login', { p_user: $('#lu').value, p_pass: $('#lp').value }); this.token = r.token; store.set(TK, r.token); this.load(); } catch (e) { $('#le').textContent = e.message; } },
@@ -182,7 +198,7 @@ const F = {
 };
 const dlg = document.getElementById('dlg');
 F.render(); if (F.token) F.load();
-setInterval(() => { if (F.token && document.visibilityState === 'visible' && !dlg.open) F.load(); }, 60000);
+setInterval(() => { if (F.token && F.view !== 'set' && document.visibilityState === 'visible' && !dlg.open) F.load(); }, 60000);
 </script>
 </body>
 </html>
