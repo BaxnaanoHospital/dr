@@ -44,6 +44,7 @@ dialog .row{display:flex;gap:8px;margin-top:16px}dialog .row button{flex:1;paddi
 .oq{font-size:11px;color:#6b7280;font-weight:600}.qu{color:#065f46;font-size:14px}.nc{color:#b45309;font-size:12px;font-weight:600;margin-top:3px}.ub{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 6px}.ub button{border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;padding:5px 8px;cursor:pointer;font-weight:600}.ub button.on{background:#10b981;color:#fff;border-color:#10b981}
 tr.sd{background:#f0fdf4}.sm{font-size:12px;color:#374151;margin-right:8px;white-space:nowrap}.sm input{width:58px;padding:3px 5px;border:1px solid #cbd5e1;border-radius:6px}.svb{background:#065f46;color:#fff;border:0;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer}
 .lr{color:#065f46;font-size:12px;font-weight:700;margin-top:3px}
+.act{font-size:13px;font-weight:700;margin-top:4px;padding:3px 8px;border-radius:6px;display:inline-block}.act.ok{background:#dcfce7;color:#065f46}.act.bad{background:#fee2e2;color:#991b1b}.act.no{background:#f3f4f6;color:#6b7280;font-weight:500}.esum{margin:0 0 10px;padding:10px 14px;border-radius:12px;font-size:15px}.esum.ok{background:#dcfce7;color:#065f46}.esum.bad{background:#fee2e2;color:#991b1b}
 </style>
 </head>
 <body>
@@ -212,9 +213,12 @@ const F = {
       const names = [...new Set((this.data.visits || []).flatMap(v => (v.meds || []).map(m => String(m[0] || '').toUpperCase().trim())))].filter(Boolean);
       this.hist = this.hist || {}; this.histAt = this.histAt || 0; const need = names.filter(n => !(n in this.hist));
       if (Date.now() - this.histAt > 10 * 60e3) { need.splice(0, need.length, ...names); this.hist = {}; }
-      if (need.length) try { const h = (await rpc('hms_pharm_hist', { p_token: this.token, p_names: need })).hist || {}; need.forEach(n => this.hist[n] = h[n] || null); if (need.length === names.length) this.histAt = Date.now(); } catch (e) {}
+      if (need.length) try { const h = (await rpc('hms_pharm_hist', { p_token: this.token, p_names: need, p_excl_day: this.data.day })).hist || {}; need.forEach(n => this.hist[n] = h[n] || null); if (need.length === names.length) this.histAt = Date.now(); } catch (e) {}
+      try { this.actual = (await rpc('hms_pharm_actual', { p_token: this.token, p_day: this.data.day })).actual || {}; } catch (e) { this.actual = {}; }
     } catch (e) { this.err = e.message; } this.render(); },
+  evalSum() { return this._sum || ''; },
   render() {
+    this.evalRows = []; this.evalN = 0; this.evalOk = 0; if (!this._sumDone) this._sum = '';
     const A = $('#app');
     const sc = (location.hash.match(/#setup=([\w-]+)/) || [])[1];
     if (sc && !this.token) { A.innerHTML = `<div class="login"><h2>💊 Farmashiga</h2><p style="color:#6b7280;margin-top:0">Username: <b>ciise</b><br>Dooro password cusub (ugu yaraan 4 xaraf). Adiga oo keliya ayaa garanaya.</p><input id="np1" type="password" placeholder="Password cusub" autocomplete="new-password"><input id="np2" type="password" placeholder="Mar kale ku qor" autocomplete="new-password" onkeydown="if(event.key==='Enter')F.setup()"><button onclick="F.setup()">Keydi oo gal</button><div id="le" style="color:#b91c1c;margin-top:8px"></div></div>`; return; }
@@ -222,18 +226,30 @@ const F = {
     const D = this.data, V = (D && D.visits || []).filter(v => !this.q || (String(v.name || '') + ' ' + (v.code || '') + ' ' + (v.appt || '') + ' ' + JSON.stringify(v.meds)).toLowerCase().includes(this.q.toLowerCase()));
     const today = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
     A.innerHTML = `<header><div><h1>💊 Farmashiga · Tirada daawada</h1><small>${esc(D ? D.day : '')} · ${V.length} bukaan</small></div><div class="sp"></div>
-      <input type="date" value="${esc(this.day || today)}" onchange="F.day=this.value;F.load()">
+      <input type="date" value="${esc(this.day || today)}" onchange="F.day=this.value;F.hist={};F.histAt=0;F.load()">
       <input type="search" placeholder="Raadi: magac, ID, daawo…" value="${esc(this.q)}" oninput="F.q=this.value;F.render();setTimeout(()=>{const i=document.querySelector('header input[type=search]');i.focus();i.setSelectionRange(i.value.length,i.value.length)},0)">
       <button onclick="F.setView()" title="Dejinta daawooyinka">📋 Dejinta</button><button onclick="F.load()">↻</button><button onclick="print()">🖨</button><button onclick="F.logout()">Ka bax</button></header>
       <main>${this.err ? `<div class="err">${esc(this.err)}</div>` : ''}
-      <div class="help">🟩 <b>Lambarka weyn</b> = waxa aad ku qoreyso <b>Quantity</b>-ga Odoo. Agtiisa waxaa ku qoran waxa "1" yahay (istrib, box, dhalo, ampule). 🟧 = weli lama xaqiijin: riix <b>✎</b>, dooro waxa "1" ee Odoo-ga uu yahay (eeg qiimaha Unit Price-ka), kadib Keydi - hal mar oo keliya daawo kasta.</div>
+      ${this.evalSum()}<div class="help">🟩 <b>Lambarka weyn</b> = waxa aad ku qoreyso <b>Quantity</b>-ga Odoo. Agtiisa waxaa ku qoran waxa "1" yahay (istrib, box, dhalo, ampule). 🟧 = weli lama xaqiijin: riix <b>✎</b>, dooro waxa "1" ee Odoo-ga uu yahay (eeg qiimaha Unit Price-ka), kadib Keydi - hal mar oo keliya daawo kasta.</div>
       ${!D ? '<div class="empty">Waa la soo rarayaa…</div>' : !V.length ? '<div class="empty">Maalintan daawo loo qoray lama helin.</div>' : V.map((v, i) => this.card(v, i)).join('')}</main>`;
+    if (this.evalN && !this._sumDone) { this._sumDone = true; const p = Math.round(this.evalOk / this.evalN * 100);
+      this._sum = `<div class="esum ${p >= 85 ? 'ok' : 'bad'}">📏 Hubinta: <b>${this.evalOk} / ${this.evalN}</b> daawo (${p}%) waxay la mid yihiin waxa farmashigu Odoo ku qoray. ${p < 100 ? 'Kuwa ✗ ah eeg.' : ''}</div>`;
+      const rows = this.evalRows.slice(); this.render(); this._sumDone = false;
+      if (D && rows.length && this.savedEval !== D.day + rows.length) { this.savedEval = D.day + rows.length; rpc('hms_pharm_eval_save', { p_token: this.token, p_day: D.day, p_rows: rows }).catch(() => {}); } }
   },
+  actLine(v, m, c) {   // what the pharmacist actually typed in Odoo for this visit + medicine (once sold)
+    const A = (this.actual || {})[String(v.id)]; if (!A) return '';
+    const key = String(m[0] || '').toUpperCase().trim(), a = A[key];
+    const row = [String(v.appt || v.id), key, c.qty == null ? '' : c.qty, a == null ? '' : a, String(c.how || '').replace(/<[^>]+>/g, ' ').slice(0, 1200)];
+    (this.evalRows = this.evalRows || []).push(row);
+    if (a == null) return '<div class="act no">Farmashigu weli ma iibin / magac kale</div>';
+    const ok = c.qty != null && +a === +c.qty; this.evalN = (this.evalN || 0) + 1; if (ok) this.evalOk = (this.evalOk || 0) + 1;
+    return `<div class="act ${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} Farmashigu wuxuu Odoo ku qoray: <b>${a}</b></div>`; },
   card(v, i) {
     const t = v.t ? new Date(String(v.t).replace(' ', 'T') + 'Z').getTime() + 3 * 3600e3 : 0, tm = t ? new Date(t).toISOString().slice(11, 16) : '';
     const meds = (v.meds || []).map(m => { const c = this.calc(m); return `<tr><td class="mn">${esc(m[0])}<small>${[m[3], m[4]].filter(Boolean).map(esc).join(' · ')}</small></td>
       <td><span class="chip">${esc(m[5] || m[1] || '—')}</span>${m[8] ? `<span class="chip">${esc(m[8])} ${esc(m[9] || '')}</span>` : ''}${m[6] ? `<span class="chip">${esc(m[6])}</span>` : ''}${m[7] ? `<span class="chip" style="background:#fef3c7;color:#92400e">Dose ${esc(m[7])}</span>` : ''}</td>
-      <td><div class="oq">Odoo Quantity:</div><span class="qty${c.warn ? ' w' : ''}">${c.qty == null ? '?' : c.qty}</span> <b class="qu">${esc(c.U)}</b>${c.learned ? '<div class="lr">✅ Sida farmashiga hore u bixin jiray</div>' : ''}${c.conf ? '' : '<div class="nc">⚠️ Hubi: "1" Odoo-ga ma ' + esc(c.U) + ' baa? Riix ✎ hal mar</div>'}<div class="how">${c.how}</div><button class="edit" onclick='F.editPack(${JSON.stringify(String(m[0]))},"${c.unit}")'>✎ ${c.U ? '1 = ' + esc(c.U) + ' · ' : ''}beddel</button></td></tr>`; }).join('');
+      <td><div class="oq">Odoo Quantity:</div><span class="qty${c.warn ? ' w' : ''}">${c.qty == null ? '?' : c.qty}</span> <b class="qu">${esc(c.U)}</b>${c.learned ? '<div class="lr">✅ Sida farmashiga hore u bixin jiray</div>' : ''}${c.conf ? '' : '<div class="nc">⚠️ Hubi: "1" Odoo-ga ma ' + esc(c.U) + ' baa? Riix ✎ hal mar</div>'}<div class="how">${c.how}</div>${this.actLine(v, m, c)}<button class="edit" onclick='F.editPack(${JSON.stringify(String(m[0]))},"${c.unit}")'>✎ ${c.U ? '1 = ' + esc(c.U) + ' · ' : ''}beddel</button></td></tr>`; }).join('');
     return `<div class="pt" style="animation-delay:${Math.min(i, 12) * 40}ms"><div class="pth"><span class="q">${esc(v.q || '•')}</span><div><b>${esc(v.name || ('Bukaan #' + v.pid))}</b><small>${esc(v.code || '')} · ${esc(v.age || '')} ${esc(v.sex || '')} · ${esc(v.dn || v.doc || '')} · ${esc(v.appt || '')}</small></div><span class="ct">${tm} · ${(v.meds || []).length} daawo</span></div>
       <table><thead><tr><th>Daawada</th><th>Sida loo qaato</th><th>Tirada la bixinayo</th></tr></thead><tbody>${meds}</tbody></table></div>`;
   },
