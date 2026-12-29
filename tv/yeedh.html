@@ -65,7 +65,7 @@ body.boot .card:nth-child(2){animation-delay:.08s}body.boot .card:nth-child(3){a
 <label class="sw"><input type="checkbox" id="au" onchange="setAuto()"> Si toos ah u yeedh marka Odoo bukaanka dhakhtarka u geliyo</label></div>
 </main><div id="msg"></div>
 <script>
-const PAGEV='328';setInterval(()=>{try{fetch(location.pathname+'?pv='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h&&h.match(/const PAGEV='([^']+)'/);if(m&&m[1]!==PAGEV)location.reload();}).catch(()=>{});}catch(e){}},30000);   // bax301: the page updates itself (no manual refresh)
+const PAGEV='329';setInterval(()=>{try{fetch(location.pathname+'?pv='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h&&h.match(/const PAGEV='([^']+)'/);if(m&&m[1]!==PAGEV)location.reload();}).catch(()=>{});}catch(e){}},30000);   // bax301: the page updates itself (no manual refresh)
 
 const SBU='https://tpmsyyhrnciqqcxlfamr.supabase.co',AK='sb_publishable_exzgU4lfqJpzI89f8Jjl7w_5vT2d4NR',K=new URLSearchParams(location.search).get('k')||'';
 const rpc=(f,b)=>{let ctl=null;try{ctl=new AbortController();}catch(e){}const t=setTimeout(()=>{try{ctl&&ctl.abort();}catch(e){}},12000);return Promise.race([fetch(SBU+'/rest/v1/rpc/'+f,Object.assign({method:'POST',headers:{apikey:AK,'Content-Type':'application/json'},body:JSON.stringify(b)},ctl?{signal:ctl.signal}:{})).then(r=>r.json()),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),15000))]).then(x=>{clearTimeout(t);return x;},e=>{clearTimeout(t);throw e;});};   // PAGEV 326: a hung request can never freeze the page
@@ -98,7 +98,7 @@ function drawMd(){const L=S.media||[];mdRows.innerHTML=L.length?L.map(x=>'<div s
 let SAL=false;async function slCmd(){const r=await post('/tv/api/call',SAL?{salaad:false}:{salaad:true,name:slSel.value});r.ok?msg(SAL?'Salaaddii waa la dhammeeyay':'🕌 TV-ga: waqtiga salaadda'):msg('⚠️ '+r.error);load();}
 async function resCmd(d,v){if(!v)return;const r=await post('/tv/api/call',{res:v,doc:d});r.ok?msg(v==='reset'?'Eber':'📄 Jawaab ayaa la yeedhay — '+d):msg('⚠️ '+r.error);load();}
 async function absent(id){const r=await post('/tv/api/call',{absent:id});r.ok?msg('🚫 Maqan — kan xiga ayaa la yeedhay'):msg('⚠️ '+r.error);load();}
-async function bpCall(id){const r=await post('/tv/api/call',{bp:id});r.ok?msg('🩺 Cabbirka dhiigga ayaa loogu yeedhay'):msg('⚠️ '+r.error);load();}
+async function bpCall(id){const r=await post('/tv/api/call',{bp:id});r.ok?msg('🩺 Blood pressure ayaa loogu yeedhay'):msg('⚠️ '+r.error);load();}
 async function urgent(id){if(!confirm('Bukaankan DEGDEG ahaan hadda u yeedh?'))return;const r=await post('/tv/api/call',{urgent:id});r.ok?msg('🚨 Degdeg ayaa loogu yeedhay'):msg('⚠️ '+r.error);load();}
 async function nextD(d){const r=await post('/tv/api/call',{next:1,doc:d});r.ok?msg('📢 Waa la yeedhay'):msg('⚠️ '+r.error);load();}
 async function again(){const r=await post('/tv/api/call',{again:1});r.ok?msg('🔁 Dib ayaa loo yeedhay'):msg('⚠️ '+r.error);load();}
