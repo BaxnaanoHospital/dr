@@ -96,14 +96,13 @@ body.ro .mk-add,body.ro .mk-gadd,body.ro .mk-cadd,body.ro .mk-goal .x{display:no
             <div class="mk-hero-t"><div class="mk-eye">📈 Suuqgeyn · Baxnaano Hospital <span id="mkRole" class="mk-role"></span></div><h2>Waxaan rabnaa inaan noqonno isbitaalka ugu horreeya ee la aamino</h2><p id="mkSub">—</p></div>
             <div class="mk-btns">
               <button class="btn mk-b1" onclick="MKT.report('day')"><i class="bi bi-lightbulb"></i> Talo maanta</button>
+              <button class="btn mk-b2" onclick="MKT.report('gold')"><i class="bi bi-stars"></i> Fikrad dahabi ah</button>
+              <button class="btn" onclick="MKT.report('week')"><i class="bi bi-calendar-week"></i> Toddobaadka</button>
               <button class="btn" onclick="MKT.check()"><i class="bi bi-arrow-repeat"></i> Hadda eeg</button>
               <button class="btn mk-sa" onclick="location.href=((window.__GW||{}).url||'')+'/suuqgeyn'"><i class="bi bi-box-arrow-up-right"></i> Bog gooni ah</button>
             </div>
           </section>
           <div class="mk-ours" id="mkOurs"></div>
-          <div class="mk-brief" id="mkBrief"></div>
-          <details class="mk-more" id="mkMore"><summary>📂 Faahfaahinta oo dhan <small>ololaha · hadafyada · warbixinnada · daraasadda · isbitaalada · casharrada</small></summary>
-          <div class="mk-btns" style="margin:10px 0"><button class="btn mk-b2" onclick="MKT.report('gold')"><i class="bi bi-stars"></i> Fikrad dahabi ah</button> <button class="btn" onclick="MKT.report('week')"><i class="bi bi-calendar-week"></i> Warbixin toddobaad</button></div>
           <section class="mk-gold" id="mkGold"></section>
           <section class="card mk-card mk-campc"><div class="mk-h"><h4>🚀 Ololaha — bot-ku hawsha ayuu qabanayaa</h4><small>Status maalin kasta · wada-hadallada bukaannada · script-yo diyaar ah · Sabtida cabbir + qorshe cusub</small></div>
             <div class="mk-cadd"><input id="mkCt" placeholder="Hadafka ololaha — tus. Dr. Yaxye kor u qaad (bukaanka carruurta)"><select id="mkCd"><option value="">Dhakhtar (ikhtiyaari)</option></select><input id="mkCv" type="number" placeholder="Bartilmaameed (bukaan 7m)"><input id="mkCe" type="date" title="Dhammaadka"><button class="btn btn-primary" onclick="MKT.camp()"><i class="bi bi-rocket-takeoff"></i> Bilow ololaha</button></div>
@@ -123,7 +122,6 @@ body.ro .mk-add,body.ro .mk-gadd,body.ro .mk-cadd,body.ro .mk-goal .x{display:no
             <section class="card mk-card"><div class="mk-h"><h4>🎓 Dugsiga suuqgeynta</h4><button class="btn btn-sm" onclick="MKT.school()"><i class="bi bi-book"></i> Cashar hadda</button></div><div id="mkSchool"></div></section>
             <section class="card mk-card"><div class="mk-h"><h4>🧠 Waxa bot-ku ka bartay bogagga</h4></div><div id="mkLearn"></div><div id="mkTop"></div></section>
           </div>
-          </details>
         </div>
       </div>
 </div>
@@ -162,7 +160,7 @@ const MKT = {
       '<div class="mk-k"><b>' + F(O.whatsapp_dad_cusub_7m) + delta(O.whatsapp_dad_cusub_7m, O.whatsapp_dad_cusub_7kii_hore) + '</b><span>Dad cusub WhatsApp 7m · kii hore ' + F(O.whatsapp_dad_cusub_7kii_hore) + '</span></div>' +
       (fu ? '<div class="mk-k"><b>' + F(fu.la_diray_7m) + '</b><span>Follow-up 7m · ' + F(fu.gaaray) + ' gaaray · ' + F(fu.la_akhriyay) + ' akhriyay</span></div>' : '');
     const B = S.brief || {}, ki = { status: '📱', facebook: '📘', tiktok: '🎬', offer: '🎁', staff: '👥', data: '📊' };
-    document.getElementById('mkBrief').innerHTML =
+    if (document.getElementById('mkBrief')) document.getElementById('mkBrief').innerHTML =
       '<div class="mk-bc todo"><h4>✅ Maanta samee' + (B.todo && B.todo.length ? ' (' + B.todo.length + ')' : '') + '</h4>' + ((B.todo || []).length ? B.todo.map((t, i) => '<div class="mk-bi"><b>' + (ki[t.kind] || '•') + ' ' + E(t.t) + '</b>' + (t.draft ? '<div class="d">' + E(t.draft) + '</div>' : '') +
         '<div class="bt">' + (t.draft ? '<button class="btn btn-sm" onclick="MKT.copyB(' + i + ')"><i class="bi bi-clipboard"></i> Koobi</button><button class="btn btn-sm btn-primary" onclick="MKT.task(\'' + t.rep + '\',' + t.n + ',\'status\')"><i class="bi bi-whatsapp"></i> Status</button>' : '') + '<button class="btn btn-sm" onclick="MKT.task(\'' + t.rep + '\',' + t.n + ',\'done\')"><i class="bi bi-check2"></i> La sameeyay</button></div></div>').join('') : '<small>Hawl cusub ma jirto. Riix "Talo maanta".</small>') + '</div>' +
       '<div class="mk-bc"><h4>👀 Tartamayaasha — waxa cusub</h4>' + ((B.news || []).length ? B.news.map(x => '<div class="mk-bi">' + (x.imp ? '🔴 ' : '') + '<b>' + E(x.who) + ':</b> ' + E(x.what) + (x.url ? ' <a href="' + E(x.url) + '" target="_blank" rel="noopener">fur</a>' : '') + '</div>').join('') : '<small>3-dii maalmood wax muhiim ah lama arag.</small>') + '</div>' +
