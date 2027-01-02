@@ -36,6 +36,8 @@ body.ro .mk-add,body.ro .mk-gadd,body.ro .mk-cadd,body.ro .mk-goal .x{display:no
 #mk .mk-gold .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#mk .mk-gold .meta span{background:rgba(255,255,255,.7);border-radius:20px;padding:3px 10px;font-size:12px;color:#5a3d00}
 #mk .mk-card{padding:16px 18px;margin-bottom:14px;border-radius:16px}
 #mk .mk-tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px 2px;margin:4px 0 12px;background:rgba(243,246,250,.96);backdrop-filter:blur(6px)}#mk .mk-tabs button{flex:0 0 auto;border:1px solid #d6dee8;background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;color:#33475b}#mk .mk-tabs button.on{background:#10304f;color:#fff;border-color:#10304f}
+#mk .mk-sech{--ac:#2f9e44;display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 16px;border-radius:16px;background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 14%,#fff),#fff);border:1px solid color-mix(in srgb,var(--ac) 30%,#fff)}#mk .mk-sech .ic{font-size:24px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}#mk .mk-sech b{display:block;font-size:17px;color:var(--ac)}#mk .mk-sech small{color:#5b6b7c;font-size:12.5px}
+#mk .mk-card{border-top:3px solid var(--ac,#e3e9f0)}
 #mk .mk-fd{margin:4px 0}#mk .mk-fd>summary{cursor:pointer;font-size:12px;color:#6b7a8c}#mk .mk-dl{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
 #mk #mkRank{overflow-x:auto;-webkit-overflow-scrolling:touch}#mk .mk-rk small a{color:inherit}
 #mk .mk-kh{margin:6px 0 4px;padding-left:20px;font-size:13px;line-height:1.45}#mk .mk-kh li{margin:2px 0}#mk .mk-khc{font-size:12.5px;color:#0f766e;margin-bottom:4px}
@@ -108,6 +110,7 @@ body.ro .mk-add,body.ro .mk-gadd,body.ro .mk-cadd,body.ro .mk-goal .x{display:no
           </section>
           <div class="mk-ours" id="mkOurs"></div>
           <nav class="mk-tabs" id="mkTabs"><button type="button" data-t="maanta" onclick="MKT.tab('maanta')">✅ Maanta</button><button type="button" data-t="tartan" onclick="MKT.tab('tartan')">🏥 Tartamayaasha</button><button type="button" data-t="baro" onclick="MKT.tab('baro')">📚 Barashada</button><button type="button" data-t="qorshe" onclick="MKT.tab('qorshe')">🚀 Qorshaha</button><button type="button" data-t="all" onclick="MKT.tab('all')">☰ Dhammaan</button></nav>
+          <div class="mk-sech" id="mkSecH"></div>
           <section class="mk-gold" id="mkGold"></section>
           <section class="card mk-card mk-campc"><div class="mk-h"><h4>🚀 Ololaha — bot-ku hawsha ayuu qabanayaa</h4><small>Bot-ku ayaa fuliya</small></div>
             <div class="mk-cadd"><input id="mkCt" placeholder="Hadafka ololaha"><select id="mkCd"><option value="">Dhakhtar (ikhtiyaari)</option></select><input id="mkCv" type="number" placeholder="Bartilmaameed (bukaan 7m)"><input id="mkCe" type="date" title="Dhammaadka"><button class="btn btn-primary" onclick="MKT.camp()"><i class="bi bi-rocket-takeoff"></i> Bilow ololaha</button></div>
@@ -279,7 +282,10 @@ const MKT = {
     const secOf = id => { const el = document.getElementById(id); return el && (el.closest('.mk-gold') || el.closest('.mk-card')); };
     for (const [k, ids] of Object.entries(this.TABS)) for (const id of ids) { const sec = secOf(id); if (sec) sec.style.display = (cur === 'all' || cur === k) ? '' : 'none'; }
     document.querySelectorAll('.mk-two').forEach(w => { w.style.display = [...w.querySelectorAll('.mk-card')].some(c => c.style.display !== 'none') ? '' : 'none'; });
-    document.querySelectorAll('#mkTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === cur)); },
+    document.querySelectorAll('#mkTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === cur));
+    const H = { maanta: ['✅', 'Maanta', 'Waxa la samaynayo maanta: fikradda iyo hawlaha diyaarka ah', '#2f9e44'], tartan: ['🏥', 'Tartamayaasha', 'Yaa kora, waxa ay soo kordhiyeen, iyo isbitaal kasta khulaasadiisa', '#1f5fbf'], baro: ['📚', 'Barashada', 'Waxa bot-ku maanta bartay: daraasadda, casharrada iyo views-ka', '#7b3fb8'], qorshe: ['🚀', 'Qorshaha', 'Ololaha socda iyo hadafyada aan rabno', '#e8590c'], all: ['☰', 'Dhammaan', 'Qaybaha oo dhan', '#10304f'] }[cur];
+    const sh = document.getElementById('mkSecH'); if (sh && H) { sh.style.setProperty('--ac', H[3]); sh.innerHTML = '<span class="ic">' + H[0] + '</span><div><b>' + H[1] + '</b><small>' + H[2] + '</small></div>'; }
+    for (const [k, ids] of Object.entries(this.TABS)) { const ac = { maanta: '#2f9e44', tartan: '#1f5fbf', baro: '#7b3fb8', qorshe: '#e8590c' }[k]; for (const id of ids) { const sec = secOf(id); if (sec && sec.classList.contains('mk-card')) sec.style.setProperty('--ac', ac); } } },
   copyB(i) { const t = ((this.st.brief || {}).todo || [])[i]; if (!t) return; navigator.clipboard.writeText(t.draft).then(() => this.msg('✅ Waa la koobiyay'), () => this.msg('Koobi lama samayn karin', true)); },
   copy(rep, n) { const p = (this.st.reports || []).find(x => x.id === rep), t = p && p.tasks.find(x => x.n === n); if (!t) return; navigator.clipboard.writeText(t.draft).then(() => this.msg('✅ Waa la koobiyay'), () => this.msg('Koobi lama samayn karin', true)); },
 };
