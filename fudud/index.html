@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="so"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suuqgeynta · Baxnaano (fudud)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f4f8;color:#1f2430;font-size:16px;line-height:1.5}
+header{background:#714B67;color:#fff;padding:18px 16px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.85;font-size:13px}
+main{max-width:760px;margin:0 auto;padding:12px}
+.c{background:#fff;border:1px solid #e7e1ea;border-radius:14px;padding:14px 16px;margin:12px 0}
+.c h2{margin:0 0 8px;font-size:17px}.c h2 small{font-weight:400;color:#6b7280;font-size:12px}
+.li{padding:7px 0;border-top:1px solid #f0edf2}.li:first-of-type{border-top:0}
+.w{color:#4b5563;font-size:14px}.n{display:inline-block;min-width:22px;height:22px;border-radius:50%;background:#714B67;color:#fff;text-align:center;font-size:13px;line-height:22px;margin-right:6px}
+.up{color:#15803d;font-weight:600}.dn{color:#b91c1c;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-top:1px solid #f0edf2;text-align:left}th{color:#6b7280;font-weight:600;font-size:12px}td.r,th.r{text-align:right}
+.e{color:#6b7280;font-size:14px}.err{text-align:center;margin-top:20vh;color:#b91c1c}
+</style></head><body>
+<header><h1>📈 Suuqgeynta — Baxnaano Hospital</h1><p id="sub">Akhris fudud · waa la cusboonaysiinayaa maalin walba</p></header>
+<main id="m"><p class="e" style="text-align:center;margin-top:20px">Waa la soo rarayaa…</p></main>
+<script>
+const K = new URLSearchParams(location.search).get('k') || '';
+const E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const F = n => n == null ? '—' : n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : String(n);
+const when = t => { if (!t) return '—'; const d = Math.round((Date.now() - t) / 60e3); return d < 60 ? d + ' daqiiqo ka hor' : d < 1440 ? Math.round(d / 60) + ' saac ka hor' : Math.round(d / 1440) + ' maalmood ka hor'; };
+async function load() {
+  let j; try { const r = await fetch('https://tpmsyyhrnciqqcxlfamr.supabase.co/rest/v1/rpc/mkt_lite_get', { method: 'POST', headers: { apikey: 'sb_publishable_exzgU4lfqJpzI89f8Jjl7w_5vT2d4NR', 'Content-Type': 'application/json' }, body: JSON.stringify({ p_key: K }) }); j = await r.json(); if (!r.ok || !j || j.error) throw new Error((j && (j.error || j.message)) || 'khalad'); }
+  catch (e) { document.getElementById('m').innerHTML = '<p class="err">⚠️ ' + E(e.message || e) + '</p>'; return; }
+  if (j.waiting) { document.getElementById('m').innerHTML = '<div class="c"><h2>⏳ Dhawaan</h2><p class="e">Bogga waa diyaar. Xogta ugu horreysa waxay imanaysaa marka nidaamka la cusboonaysiiyo oo bogagga isbitaalada la akhriyo.</p></div>'; return; }
+  j.wants = j.wants || []; j.offers = j.offers || []; j.rivals = j.rivals || []; j.web = j.web || [];
+  document.getElementById('sub').textContent = 'Akhriskii ugu dambeeyay ee bogagga: ' + when(j.laptopAt) + ' · la cusboonaysiiyay: ' + when(j.pushedAt);
+  const S = j.study, V = j.views, h = [];
+  h.push('<div class="c"><h2>🧠 Waxa maanta la bartay' + (S ? ' <small>· ' + E(S.day) + '</small>' : '') + '</h2>' + (S ? S.wisdom.map(w => '<div class="li">• ' + E(w) + '</div>').join('') + (S.where ? '<div class="li w">📍 ' + E(S.where) + '</div>' : '') : '<p class="e">Daraasadda maanta weli ma iman (waxay timaaddaa marka bogagga la akhriyo).</p>') + '</div>');
+  h.push('<div class="c"><h2>👉 Waxa aan samayn karno</h2>' + (S && S.act.length ? S.act.map((a, i) => '<div class="li"><span class="n">' + (i + 1) + '</span><b>' + E(a.t) + '</b>' + (a.why ? '<div class="w">' + E(a.why) + '</div>' : '') + '</div>').join('') : '<p class="e">—</p>') + '</div>');
+  h.push('<div class="c"><h2>📈 Views-ka: maxaa kordhay, maxayse u kordheen?' + (V ? ' <small>· ' + E(V.day) + '</small>' : '') + '</h2>' + (V && V.why.length ? V.why.slice(0, 6).map(x => '<div class="li"><b>' + E(x.who) + '</b> — ' + E(x.video) + (x.kordhay ? ' <span class="up">+' + F(x.kordhay) + '</span>' : '') + '<div class="w">↳ ' + E(x.reason) + '</div></div>').join('') + (V.patterns.length ? '<div class="li"><b>Sharciga:</b>' + V.patterns.map(p => '<div class="w">• ' + E(p) + '</div>').join('') + '</div>' : '') : '<p class="e">Laba akhris oo kala maalin ah ayaa loo baahan yahay si kororka loo arko.</p>') + '</div>');
+  h.push('<div class="c"><h2>🙋 Waxa bukaannadu rabaan <small>· faallooyinka isbitaalada oo dhan</small></h2>' + (j.wants.length ? j.wants.map(x => '<div class="li">• ' + E(x.rabitaan) + ' <small class="e">(' + x.jeer + ' jeer)</small></div>').join('') : '<p class="e">—</p>') + '</div>');
+  h.push('<div class="c"><h2>🆕 Waxa isbitaalada soo kordhiyeen</h2>' + (S && S.per.length ? S.per.map(x => '<div class="li"><b>' + E(x.who) + ':</b> ' + E(x.new) + '</div>').join('') : '<p class="e">—</p>') + (j.offers.length ? j.offers.map(o => '<div class="li">🎁 <b>' + E(o.who) + ':</b> ' + E(o.name) + (o.benefit ? ' — ' + E(o.benefit) : '') + (o.price ? ' (' + E(o.price) + ')' : '') + '</div>').join('') : '') + '</div>');
+  if (j.web.length) h.push('<div class="c"><h2>📖 Waxa maanta internet-ka laga bartay</h2>' + j.web.slice(0, 4).map(x => '<div class="li"><b>' + E(x.q) + '</b>' + (x.lessons || []).slice(0, 3).map(l => '<div class="w">• ' + E(l) + '</div>').join('') + '</div>').join('') + '</div>');
+  h.push('<div class="c"><h2>🏆 Isbitaalada (TikTok)</h2>' + (j.rivals.length ? '<table><tr><th>Isbitaal</th><th class="r">Followers</th><th class="r">Koritaan</th><th class="r">Post 7m</th></tr>' + j.rivals.map(r => '<tr><td>' + E(r.name) + '</td><td class="r">' + F(r.followers) + '</td><td class="r">' + (r.growth == null ? '—' : '<span class="' + (r.growth >= 0 ? 'up' : 'dn') + '">' + (r.growth >= 0 ? '+' : '') + r.growth + '%</span>') + '</td><td class="r">' + (r.posts7 == null ? '—' : r.posts7) + '</td></tr>').join('') + '</table>' : '<p class="e">—</p>') + '</div>');
+  document.getElementById('m').innerHTML = h.join('');
+}
+load(); setInterval(load, 10 * 60e3);
+</script></body></html>
