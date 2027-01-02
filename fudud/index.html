@@ -1,49 +1,279 @@
-<!doctype html>
-<html lang="so"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Suuqgeynta · Baxnaano (fudud)</title>
+<!doctype html><html lang="so"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10304f"><title>📈 Suuqgeyn · Baxnaano (Agaasimaha)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f4f8;color:#1f2430;font-size:16px;line-height:1.5}
-header{background:#714B67;color:#fff;padding:18px 16px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.85;font-size:13px}
-main{max-width:760px;margin:0 auto;padding:12px}
-.c{background:#fff;border:1px solid #e7e1ea;border-radius:14px;padding:14px 16px;margin:12px 0}
-.c h2{margin:0 0 8px;font-size:17px}.c h2 small{font-weight:400;color:#6b7280;font-size:12px}
-.li{padding:7px 0;border-top:1px solid #f0edf2}.li:first-of-type{border-top:0}
-.w{color:#4b5563;font-size:14px}.n{display:inline-block;min-width:22px;height:22px;border-radius:50%;background:#714B67;color:#fff;text-align:center;font-size:13px;line-height:22px;margin-right:6px}
-.up{color:#15803d;font-weight:600}.dn{color:#b91c1c;font-weight:600}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-top:1px solid #f0edf2;text-align:left}th{color:#6b7280;font-weight:600;font-size:12px}td.r,th.r{text-align:right}
-.e{color:#6b7280;font-size:14px}
-.d{background:#f6f4f8;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14.5px}.cp{border:1px solid #d9cfe0;background:#fff;border-radius:8px;padding:3px 10px;font-size:13px}
-.todo{border-color:#c7b3d1;background:linear-gradient(180deg,#fbf8fc,#fff)}
-details.more>summary{cursor:pointer;list-style:none;background:#ece6ef;border-radius:12px;padding:12px 14px;font-weight:600;margin:14px 0 4px}.err{text-align:center;margin-top:20vh;color:#b91c1c}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#eef2f7;color:#16283b}
+.top{display:flex;align-items:center;gap:10px;padding:12px 18px;background:#10304f;color:#fff;position:sticky;top:0;z-index:5}
+.top b{font-size:17px}.top .sp{flex:1}.top a{color:#cfe3ff;text-decoration:none;font-size:13px}
+#mk{max-width:1180px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(20,50,90,.06)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:9px;border:1px solid #cfd8e3;background:#fff;color:#16283b;cursor:pointer;font-size:14px}
+.btn-primary{background:#1f5fbf;border-color:#1f5fbf;color:#fff}.btn-sm{padding:4px 9px;font-size:12.5px}
+.botp-lock{max-width:380px;margin:60px auto;padding:30px;text-align:center}.botp-lock i.bi{font-size:40px;color:#1f5fbf}
+.botp-lock input{display:block;width:100%;margin:14px 0;padding:10px;font-size:20px;text-align:center;border:1px solid #cfd8e3;border-radius:10px;letter-spacing:6px}
+.botp-msg{padding:10px 14px;border-radius:10px;background:#e8f6ec;color:#1d6b33;margin-bottom:12px}.botp-msg.bad{background:#fdecea;color:#a4281b}
+#mk .mk-sa{display:none}
+body.ro #mkLock{display:none!important}body.ro .btn:not([onclick*="copy"]):not([onclick*="pdf"]){display:none!important}
+body.ro .mk-add,body.ro .mk-gadd,body.ro .mk-cadd,body.ro .mk-goal .x{display:none!important}
+
+#mk{--mk1:#10304f;--mk2:#1f5fbf;--mkg:#7cbf2f;--mkgold:#f2b705}
+#mk .mk-hero{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;padding:24px 26px;border-radius:20px;color:#fff;background:radial-gradient(circle at 85% -20%,rgba(159,210,74,.55),transparent 45%),linear-gradient(125deg,#0c2643,#1f5fbf 60%,#2f8a57);margin-bottom:14px;box-shadow:0 12px 30px rgba(16,48,79,.25)}
+#mk .mk-hero:after{content:"";position:absolute;right:-70px;bottom:-90px;width:260px;height:260px;border-radius:50%;border:2px dashed rgba(255,255,255,.18)}
+#mk .mk-hero-t{max-width:640px;position:relative;z-index:1}
+#mk .mk-eye{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+#mk .mk-role{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:20px;background:rgba(255,255,255,.2);letter-spacing:0;text-transform:none}
+#mk .mk-hero h2{margin:6px 0;font-size:22px;line-height:1.25;font-weight:750}#mk .mk-hero p{margin:0;opacity:.88;font-size:13.5px}
+#mk .mk-btns{display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1}
+#mk .mk-btns .btn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:11px}
+#mk .mk-btns .mk-b1{background:#9fd24a;color:#10304f;border:0;font-weight:650}#mk .mk-btns .mk-b2{background:linear-gradient(135deg,#ffd75e,#f2b705);color:#3b2a00;border:0;font-weight:650}
+#mk .mk-ours{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+#mk .mk-k{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 2px 12px rgba(20,50,90,.07);border-top:4px solid var(--mk2)}
+#mk .mk-k:nth-child(2){border-top-color:var(--mkg)}#mk .mk-k:nth-child(3){border-top-color:var(--mkgold)}
+#mk .mk-k b{display:block;font-size:26px;color:var(--mk1);line-height:1.1}#mk .mk-k span{font-size:12px;color:#5a6b7d}#mk .mk-k em{font-style:normal;font-size:12px;font-weight:650;margin-left:6px}
+#mk .up{color:#2e8b3a}#mk .dn{color:#c0392b}
+#mk .mk-gold{border-radius:18px;margin-bottom:14px}
+#mk .mk-gold .in{padding:18px 20px;border-radius:18px;background:linear-gradient(135deg,#fff8e1,#ffe9a8);border:1px solid #f2d27a;box-shadow:0 8px 22px rgba(242,183,5,.18)}
+#mk .mk-gold h3{margin:0 0 6px;font-size:18px;color:#5a3d00}#mk .mk-gold p{margin:4px 0;color:#4a3a12;font-size:13.5px}#mk .mk-gold ol{margin:6px 0 4px 18px;padding:0;color:#4a3a12;font-size:13.5px}
+#mk .mk-gold .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#mk .mk-gold .meta span{background:rgba(255,255,255,.7);border-radius:20px;padding:3px 10px;font-size:12px;color:#5a3d00}
+#mk .mk-card{padding:16px 18px;margin-bottom:14px;border-radius:16px}
+#mk .mk-pdf{float:right;margin:-2px 0 4px 8px;padding:2px 9px!important;font-size:12px!important;border-radius:8px}#mk .mk-ours{position:relative}#mk .mk-ours>.mk-pdf{position:absolute;right:6px;top:-30px}
+#mk .mk-brief{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin:12px 0 14px}
+#mk .mk-bc{background:#fff;border:1px solid #e3e9f0;border-radius:16px;padding:14px 16px;box-shadow:0 1px 2px rgba(15,40,70,.04)}
+#mk .mk-bc.todo{grid-column:1/-1;border-color:#c9d9ff;background:linear-gradient(180deg,#f7faff,#fff)}
+#mk .mk-bc h4{font-size:15px;margin:0 0 8px;font-weight:700}
+#mk .mk-bi{padding:8px 0;border-top:1px dashed #e3e9f0;font-size:13.5px;line-height:1.45}#mk .mk-bi:first-of-type{border-top:0}
+#mk .mk-bi b{font-weight:650}#mk .mk-bi small{color:#6b7a8c}
+#mk .mk-bi .d{margin:6px 0;background:#f3f6fa;border-radius:10px;padding:8px 10px;font-size:13px}
+#mk .mk-bi .bt{display:flex;gap:6px;flex-wrap:wrap}#mk .mk-bi .bt .btn{padding:3px 10px;font-size:12.5px}
+#mk .mk-more{margin-top:6px}#mk .mk-more>summary{cursor:pointer;list-style:none;padding:12px 16px;border-radius:14px;background:#eef2f7;font-weight:650;font-size:14px}
+#mk .mk-more>summary small{font-weight:400;color:#6b7a8c;margin-left:6px}#mk .mk-more[open]>summary{margin-bottom:12px}
+#mk .mk-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}#mk .mk-h h4{margin:0;font-size:16px}#mk .mk-h small{color:#6a7b8d}
+#mk .mk-goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:10px}
+#mk .mk-goal{border:1px solid #e3e9f0;border-radius:14px;padding:12px 14px;position:relative}#mk .mk-goal b{font-size:14px}#mk .mk-goal .v{font-size:13px;color:#33475b;margin:4px 0}
+#mk .mk-bar{height:9px;border-radius:9px;background:#eef2f6;overflow:hidden}#mk .mk-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--mk2),var(--mkg))}
+#mk .mk-goal .x{position:absolute;right:8px;top:6px;border:0;background:none;color:#9aa8b6;cursor:pointer}
+#mk .mk-gadd{display:flex;gap:8px;flex-wrap:wrap}#mk .mk-gadd select,#mk .mk-gadd input{padding:8px 10px;border:1px solid #cfd8e3;border-radius:9px;font-size:13px;flex:1;min-width:120px}
+#mk .mk-add{display:flex;gap:8px;margin-bottom:12px}#mk .mk-add input{flex:1;padding:9px 11px;border:1px solid #cfd8e3;border-radius:9px}
+#mk .mk-riv{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+#mk .mk-rc{border:1px solid #e3e9f0;border-radius:14px;padding:12px 14px;background:linear-gradient(180deg,#fff,#fafcff)}
+#mk .mk-rc .t{display:flex;justify-content:space-between;align-items:center;gap:6px}#mk .mk-rc .t b{font-size:14.5px}
+#mk .mk-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#mk .mk-chip{font-size:12px;padding:3px 9px;border-radius:20px;background:#eef4fb;color:#1c3a5e}#mk .mk-chip.tt{background:#111;color:#fff}#mk .mk-chip.fb{background:#e7efff;color:#1d4fae}
+#mk .mk-rc .top{font-size:12.5px;color:#33475b;background:#fff7e6;border-radius:9px;padding:6px 8px;margin-top:6px}
+#mk .mk-rc .ac{display:flex;gap:6px;margin-top:8px;align-items:center}#mk .mk-rc .ac a{font-size:12px}
+#mk .mk-rep{border:1px solid #e3e9f0;border-radius:14px;padding:12px 14px;margin-bottom:10px}#mk .mk-rep h5{margin:0 0 4px;font-size:14px}#mk .mk-rep p{margin:4px 0 8px;font-size:13px;color:#2b3d52}
+#mk .mk-task{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px dashed #e3e9f0}#mk .mk-task .d{background:#f5f8fb;border-radius:9px;padding:7px 10px;font-size:12.5px;margin-top:5px;white-space:pre-wrap}
+#mk .mk-task.done{opacity:.55}#mk .mk-task .bt{display:flex;flex-direction:column;gap:5px;flex:none}#mk .mk-task .bt .btn{font-size:12px;padding:3px 9px}
+#mk .mk-campc{border:2px solid #cfe0f7}
+#mk .mk-cadd{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}#mk .mk-cadd input,#mk .mk-cadd select{padding:8px 10px;border:1px solid #cfd8e3;border-radius:9px;font-size:13px;flex:1;min-width:140px}#mk .mk-cadd #mkCt{flex:3;min-width:240px}
+#mk .mk-camp{border:1px solid #e3e9f0;border-radius:16px;padding:14px 16px;margin-bottom:12px;background:linear-gradient(180deg,#fbfdff,#fff)}
+#mk .mk-camp .hd{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}#mk .mk-camp .hd b{font-size:15px}
+#mk .mk-camp .st{font-size:12px;padding:2px 9px;border-radius:20px;background:#e8f6ec;color:#1d6b33}#mk .mk-camp .st.off{background:#f1f3f5;color:#6a7b8d}
+#mk .mk-camp .sum{font-size:13px;color:#2b3d52;margin:6px 0}#mk .mk-camp .cp{font-size:12.5px;color:#4a3a12;background:#fff8e1;border-radius:9px;padding:6px 9px;margin:4px 0}
+#mk .mk-camp .q{font-size:12.5px;background:#f5f8fb;border-radius:9px;padding:7px 10px;margin:4px 0;white-space:pre-wrap}#mk .mk-camp .q.done{background:#eef8ef;color:#2d5a35}
+#mk .mk-camp details{margin-top:6px}#mk .mk-camp summary{cursor:pointer;font-size:13px;font-weight:600;color:#1f5fbf}
+#mk .mk-camp .bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#mk .mk-ftabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}#mk .mk-ftabs button{border:1px solid #cfd8e3;background:#fff;border-radius:20px;padding:4px 11px;font-size:12.5px;cursor:pointer}#mk .mk-ftabs button.on{background:#10304f;color:#fff;border-color:#10304f}
+#mk .mk-fi{border:1px solid #e3e9f0;border-left:4px solid #b9c6d4;border-radius:12px;padding:9px 12px;margin-bottom:8px}#mk .mk-fi.imp{border-left-color:#d9363e;background:#fffafa}
+#mk .mk-fi .h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}#mk .mk-fi .h small{color:#6a7b8d}#mk .mk-fi .tg{margin-left:auto;font-size:11px;padding:1px 8px;border-radius:20px;background:#eef2f6;color:#4a5b6d}#mk .mk-fi .tg.r{background:#fde8e8;color:#b3261e}
+#mk .mk-fi .w{font-size:13px;font-weight:600;margin-top:4px;color:#1c2f45}#mk .mk-fi .t{font-size:12.5px;color:#44566a;margin-top:3px;white-space:pre-wrap}#mk .mk-fi .i{font-size:12.5px;margin-top:4px;color:#5a3d00}#mk .mk-fi .l{font-size:12.5px;margin-top:2px;color:#1d5a2f}
+#mk .mk-rc .nw{font-size:12px;margin-top:6px;color:#b3261e}
+#mk .mk-rk{width:100%;border-collapse:collapse}#mk .mk-rk th,#mk .mk-rk td{padding:7px 8px;border-bottom:1px solid #eef2f6;font-size:13px;text-align:left;white-space:nowrap}#mk .mk-rk tr:first-child td{background:#fffbea}
+#mk .mk-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:860px){#mk .mk-two{grid-template-columns:1fr}}
+#mk .mk-sch{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}#mk .mk-sch div{display:flex;align-items:center;gap:8px;font-size:12.5px}#mk .mk-sch .mk-bar{flex:none;width:70px;height:6px}
+#mk .mk-ls{border-left:3px solid var(--mkg);padding:6px 10px;margin:8px 0;background:#f7fbf2;border-radius:0 9px 9px 0;font-size:12.5px}#mk .mk-ls b{display:block;font-size:13px}
+#mk pre.mk-dg{white-space:pre-wrap;font:inherit;font-size:12.5px;margin:0;background:#f5f8fb;border-radius:9px;padding:8px 10px}
+@media(max-width:640px){#mk .mk-hero h2{font-size:18px}#mk .mk-add{flex-direction:column}#mk .mk-hero{padding:18px}}
+
 </style></head><body>
-<header><h1>📈 Suuqgeynta — Baxnaano Hospital</h1><p id="sub">Akhris fudud · waa la cusboonaysiinayaa maalin walba</p></header>
-<main id="m"><p class="e" style="text-align:center;margin-top:20px">Waa la soo rarayaa…</p></main>
+<div class="top"><b>📈 Suuqgeyn</b><span>Baxnaano Hospital</span><span class="sp"></span><span style="font-size:12px;opacity:.8" id="roSub">Agaasimaha · akhris</span></div>
+<div id="mk">
+      
+      <div class="page-wrap">
+        <div id="mkLock" class="card botp-lock"><div class="botp-lock-in"><i class="bi bi-graph-up-arrow"></i><h3>Suuqgeyn</h3><p id="mkLockMsg">Geli PIN-ka (mulkiilaha ama maamulka).</p>
+          <input id="mkPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" onkeydown="if(event.key==='Enter')MKT.unlock()"><button class="btn btn-primary" onclick="MKT.unlock()">Gal</button></div></div>
+        <div id="mkMain" style="display:none;">
+          <div id="mkMsg" class="botp-msg" style="display:none"></div>
+          <section class="mk-hero">
+            <div class="mk-hero-t"><div class="mk-eye">📈 Suuqgeyn · Baxnaano Hospital <span id="mkRole" class="mk-role"></span></div><h2>Waxaan rabnaa inaan noqonno isbitaalka ugu horreeya ee la aamino</h2><p id="mkSub">—</p></div>
+            <div class="mk-btns">
+              <button class="btn mk-b1" onclick="MKT.report('day')"><i class="bi bi-lightbulb"></i> Talo maanta</button>
+              <button class="btn" onclick="MKT.check()"><i class="bi bi-arrow-repeat"></i> Hadda eeg</button>
+              <button class="btn mk-sa" onclick="location.href=((window.__GW||{}).url||'')+'/suuqgeyn'"><i class="bi bi-box-arrow-up-right"></i> Bog gooni ah</button>
+            </div>
+          </section>
+          <div class="mk-ours" id="mkOurs"></div>
+          <div class="mk-brief" id="mkBrief"></div>
+          <details class="mk-more" id="mkMore"><summary>📂 Faahfaahinta oo dhan <small>ololaha · hadafyada · warbixinnada · daraasadda · isbitaalada · casharrada</small></summary>
+          <div class="mk-btns" style="margin:10px 0"><button class="btn mk-b2" onclick="MKT.report('gold')"><i class="bi bi-stars"></i> Fikrad dahabi ah</button> <button class="btn" onclick="MKT.report('week')"><i class="bi bi-calendar-week"></i> Warbixin toddobaad</button></div>
+          <section class="mk-gold" id="mkGold"></section>
+          <section class="card mk-card mk-campc"><div class="mk-h"><h4>🚀 Ololaha — bot-ku hawsha ayuu qabanayaa</h4><small>Status maalin kasta · wada-hadallada bukaannada · script-yo diyaar ah · Sabtida cabbir + qorshe cusub</small></div>
+            <div class="mk-cadd"><input id="mkCt" placeholder="Hadafka ololaha — tus. Dr. Yaxye kor u qaad (bukaanka carruurta)"><select id="mkCd"><option value="">Dhakhtar (ikhtiyaari)</option></select><input id="mkCv" type="number" placeholder="Bartilmaameed (bukaan 7m)"><input id="mkCe" type="date" title="Dhammaadka"><button class="btn btn-primary" onclick="MKT.camp()"><i class="bi bi-rocket-takeoff"></i> Bilow ololaha</button></div>
+            <div id="mkCamps"></div></section>
+          <section class="card mk-card"><div class="mk-h"><h4>🎯 Hadafyada</h4><small>Waxa aan rabno, si cad — talo kasta mid ka mid ah ayay u adeegtaa</small></div>
+            <div id="mkGoals" class="mk-goals"></div>
+            <div class="mk-gadd"><select id="mkGm"></select><input id="mkGt" placeholder="Magaca hadafka (ikhtiyaari)"><input id="mkGv" type="number" placeholder="Bartilmaameed"><input id="mkGc" type="number" placeholder="Hadda (mid kale)"><input id="mkGd" type="date"><button class="btn btn-primary" onclick="MKT.goal()"><i class="bi bi-plus-lg"></i> Deji</button></div></section>
+          <section class="card mk-card"><div class="mk-h"><h4>💡 Talooyinka iyo hawlaha</h4><small>Qoraallo diyaar ah — Koobi ama Status</small></div><div id="mkReps"></div></section>
+          <section class="card mk-card"><div class="mk-h"><h4>📚 Daraasadda maalinlaha</h4><small>Maalin walba: Facebook marka hore, kadib TikTok — isbitaal kasta mid mid, xikmadda maanta iyo waxa aan samayn karno</small></div><div id="mkStudy"></div></section>
+          <section class="card mk-card"><div class="mk-h"><h4>🎁 Adeegyada / dalabyada cusub ee tartamayaasha</h4><small>Kaarar, qiimo-dhimis, qalab, barnaamij — waxa ay soo kordhiyeen iyo faa'iidada bukaanka</small></div><div id="mkOffers"></div></section>
+          <section class="card mk-card"><div class="mk-h"><h4>📰 Waxa cusub ee isbitaalada</h4><small>Post · video · beddel · followers — muhiim iyo caadi, fikradaha ay la yimaadeen</small></div><div id="mkFeed"></div></section>
+          <section class="card mk-card"><div class="mk-h"><h4>🏆 Hormarka — yaa kora, yaa firfircoon</h4><small>Kororka followers · inta post ee cusub · falgalka dadka (likes, faallo, wadaag)</small></div><div id="mkRank" class="table-responsive"></div></section>
+          <section class="card mk-card"><div class="mk-h"><h4>🏥 Isbitaalada kale <span id="mkN"></span></h4><small>TikTok iyo Facebook — laptop-ka iyo tablet-ka ayaa akhriya</small></div>
+            <div class="mk-add"><input id="mkUrl" placeholder="Link TikTok / Facebook ee isbitaal kale (dhowr ku dar, meel bannaan u kala dhig)"><button class="btn btn-primary" onclick="MKT.add()"><i class="bi bi-plus-lg"></i> Ku dar</button></div>
+            <div id="mkRiv" class="mk-riv"></div></section>
+          <div class="mk-two">
+            <section class="card mk-card"><div class="mk-h"><h4>🎓 Dugsiga suuqgeynta</h4><button class="btn btn-sm" onclick="MKT.school()"><i class="bi bi-book"></i> Cashar hadda</button></div><div id="mkSchool"></div></section>
+            <section class="card mk-card"><div class="mk-h"><h4>🧠 Waxa bot-ku ka bartay bogagga</h4></div><div id="mkLearn"></div><div id="mkTop"></div></section>
+          </div>
+          </details>
+        </div>
+      </div>
+</div>
 <script>
-const K = new URLSearchParams(location.search).get('k') || '';
-const E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const F = n => n == null ? '—' : n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : String(n);
-const when = t => { if (!t) return '—'; const d = Math.round((Date.now() - t) / 60e3); return d < 60 ? d + ' daqiiqo ka hor' : d < 1440 ? Math.round(d / 60) + ' saac ka hor' : Math.round(d / 1440) + ' maalmood ka hor'; };
-async function load() {
-  let j; try { const r = await fetch('https://tpmsyyhrnciqqcxlfamr.supabase.co/rest/v1/rpc/mkt_lite_get', { method: 'POST', headers: { apikey: 'sb_publishable_exzgU4lfqJpzI89f8Jjl7w_5vT2d4NR', 'Content-Type': 'application/json' }, body: JSON.stringify({ p_key: K }) }); j = await r.json(); if (!r.ok || !j || j.error) throw new Error((j && (j.error || j.message)) || 'khalad'); }
-  catch (e) { document.getElementById('m').innerHTML = '<p class="err">⚠️ ' + E(e.message || e) + '</p>'; return; }
-  if (j.waiting) { document.getElementById('m').innerHTML = '<div class="c"><h2>⏳ Dhawaan</h2><p class="e">Bogga waa diyaar. Xogta ugu horreysa waxay imanaysaa marka nidaamka la cusboonaysiiyo oo bogagga isbitaalada la akhriyo.</p></div>'; return; }
-  j.wants = j.wants || []; j.offers = j.offers || []; j.rivals = j.rivals || []; j.web = j.web || [];
-  document.getElementById('sub').textContent = 'Akhriskii ugu dambeeyay ee bogagga: ' + when(j.laptopAt) + ' · la cusboonaysiiyay: ' + when(j.pushedAt);
-  const S = j.study, V = j.views, B = j.brief || {}, h = [];
-  // bax459 (Ciise 2 Jan: "wax kooban oo muhiim ah"): the 4 short answers first, the rest folded
-  const ki = { status: '📱', facebook: '📘', tiktok: '🎬', offer: '🎁', staff: '👥', data: '📊' }; window.__T = (B.todo || []).map(t => t.draft || '');
-  h.push('<div class="c todo"><h2>✅ Maanta samee</h2>' + ((B.todo || []).length ? B.todo.map((t, i) => '<div class="li"><span class="n">' + (i + 1) + '</span><b>' + (ki[t.kind] || '') + ' ' + E(t.t) + '</b>' + (t.draft ? '<div class="d">' + E(t.draft) + '</div><button class="cp" onclick="navigator.clipboard.writeText(__T[' + i + ']);this.textContent=\'✅ La koobiyay\'">📋 Koobi</button>' : '') + '</div>').join('') : '<p class="e">Hawl cusub ma jirto maanta.</p>') + '</div>');
-  h.push('<div class="c"><h2>👀 Tartamayaasha — waxa cusub</h2>' + ((B.news || []).length ? B.news.map(x => '<div class="li">' + (x.imp ? '🔴 ' : '') + '<b>' + E(x.who) + ':</b> ' + E(x.what) + '</div>').join('') : '<p class="e">3-dii maalmood wax muhiim ah lama arag.</p>') + '</div>');
-  h.push('<div class="c"><h2>❤️ Dadku waxay rabaan</h2>' + ((B.people || []).length ? B.people.map(x => '<div class="li">• ' + E(x.t) + (x.n > 1 ? ' <small class="e">(' + x.n + ' jeer)</small>' : '') + '</div>').join('') : '<p class="e">—</p>') + ((B.offers || []).length ? '<div class="li w">🎁 ' + B.offers.map(o => E(o.who) + ' — ' + E(o.name)).join(' · ') + '</div>' : '') + '</div>');
-  h.push('<div class="c"><h2>📈 Views — maxaa shaqeeyay</h2>' + (B.views && B.views.why.length ? B.views.why.map(x => '<div class="li"><b>' + E(x.who) + '</b> — ' + E(x.video) + (x.kordhay ? ' <span class="up">+' + F(x.kordhay) + '</span>' : '') + '<div class="w">' + E(x.reason) + '</div></div>').join('') + (B.views.rule ? '<div class="li w">🧠 ' + E(B.views.rule) + '</div>' : '') : '<p class="e">Weli views la barbardhigo ma jiro.</p>') + '</div>');
-  h.push('<details class="more"><summary>📂 Faahfaahin dheeraad ah</summary>');
-  h.push('<div class="c"><h2>🧠 Waxa maanta la bartay' + (S ? ' <small>· ' + E(S.day) + '</small>' : '') + '</h2>' + (S ? S.wisdom.map(w => '<div class="li">• ' + E(w) + '</div>').join('') + (S.where ? '<div class="li w">📍 ' + E(S.where) + '</div>' : '') : '<p class="e">Daraasadda maanta weli ma iman (waxay timaaddaa marka bogagga la akhriyo).</p>') + '</div>');
-  h.push('<div class="c"><h2>👉 Waxa aan samayn karno</h2>' + (S && S.act.length ? S.act.map((a, i) => '<div class="li"><span class="n">' + (i + 1) + '</span><b>' + E(a.t) + '</b>' + (a.why ? '<div class="w">' + E(a.why) + '</div>' : '') + '</div>').join('') : '<p class="e">—</p>') + '</div>');
-  h.push('<div class="c"><h2>🆕 Waxa isbitaalada soo kordhiyeen</h2>' + (S && S.per.length ? S.per.map(x => '<div class="li"><b>' + E(x.who) + ':</b> ' + E(x.new) + '</div>').join('') : '<p class="e">—</p>') + (j.offers.length ? j.offers.map(o => '<div class="li">🎁 <b>' + E(o.who) + ':</b> ' + E(o.name) + (o.benefit ? ' — ' + E(o.benefit) : '') + (o.price ? ' (' + E(o.price) + ')' : '') + '</div>').join('') : '') + '</div>');
-  if (j.web.length) h.push('<div class="c"><h2>📖 Waxa maanta internet-ka laga bartay</h2>' + j.web.slice(0, 4).map(x => '<div class="li"><b>' + E(x.q) + '</b>' + (x.lessons || []).slice(0, 3).map(l => '<div class="w">• ' + E(l) + '</div>').join('') + '</div>').join('') + '</div>');
-  h.push('<div class="c"><h2>🏆 Isbitaalada (TikTok)</h2>' + (j.rivals.length ? '<table><tr><th>Isbitaal</th><th class="r">Followers</th><th class="r">Koritaan</th><th class="r">Post 7m</th></tr>' + j.rivals.map(r => '<tr><td>' + E(r.name) + '</td><td class="r">' + F(r.followers) + '</td><td class="r">' + (r.growth == null ? '—' : '<span class="' + (r.growth >= 0 ? 'up' : 'dn') + '">' + (r.growth >= 0 ? '+' : '') + r.growth + '%</span>') + '</td><td class="r">' + (r.posts7 == null ? '—' : r.posts7) + '</td></tr>').join('') + '</table>' : '<p class="e">—</p>') + '</div>');
-  h.push('</details>');
-  document.getElementById('m').innerHTML = h.join('');
-}
-load(); setInterval(load, 10 * 60e3);
+const BOTP = { pin: '', esc: s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
+  base() { const g = window.__GW || {}; return { u: (g.url || ''), h: Object.assign({ 'Content-Type': 'application/json' }, g.token ? { Authorization: 'Bearer ' + g.token } : {}) }; } };
+const MKT = {
+  st: null,
+  esc(s) { return BOTP.esc(s); },
+  async api(p, body) {
+    const { u, h } = BOTP.base(); h['X-Owner-Pin'] = BOTP.pin;
+    let r; try { r = await fetch(u + '/app/mkt' + p, body === undefined ? { headers: h, cache: 'no-store', signal: AbortSignal.timeout(p === '/report' ? 180000 : 25000) } : { method: 'POST', headers: h, body: JSON.stringify(body), signal: AbortSignal.timeout(p === '/report' || p === '/check' ? 180000 : 25000) }); }
+    catch (e) { if (!document.getElementById('mkMain').offsetParent) { document.getElementById('mkLockMsg').textContent = '⚠️ Bot-ka lama gaarin (waxaa laga yaabaa inuu dib u bilaabanayo). Sug daqiiqad, kadib mar kale riix Gal.'; throw new Error('auth'); } throw new Error('Bot-ka lama gaarin - mar kale isku day'); }
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401 || r.status === 429) { this.lock(r.status === 429 ? 'Waa la xiray (PIN khaldan 5 jeer).' : 'PIN-ku waa khaldan yahay.'); throw new Error('auth'); }
+    if (r.status === 404 && !j.error) throw new Error('Gateway-gu waa nooc hore — bax442 ku rakib.');
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    return j;
+  },
+  msg(t, bad) { const m = document.getElementById('mkMsg'); m.textContent = t || ''; m.className = 'botp-msg' + (bad ? ' bad' : ''); m.style.display = t ? '' : 'none'; clearTimeout(this._mt); if (t) this._mt = setTimeout(() => { m.style.display = 'none'; }, 7000); },
+  lock(m) { BOTP.pin = ''; document.getElementById('mkMain').style.display = 'none'; document.getElementById('mkLock').style.display = ''; if (m) document.getElementById('mkLockMsg').textContent = m; },
+  unlock() { const v = document.getElementById('mkPin').value.trim(); if (!/^\d{4,8}$/.test(v)) { document.getElementById('mkLockMsg').textContent = 'PIN-ku waa 4–8 lambar.'; return; } BOTP.pin = v; document.getElementById('mkLockMsg').textContent = '⏳ Waa la hubinayaa…'; this.render(); },   // bax460: the owner saw nothing happen -> a message while it checks, and an error if the bot does not answer
+  fmt(n) { return n == null || n === '' || n === 'lama hayo' ? '—' : typeof n !== 'number' ? String(n) : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : n.toLocaleString(); },
+  when(t) { if (!t) return ''; const d = (Date.now() - t) / 6e4; return d < 60 ? Math.max(1, Math.round(d)) + ' daqiiqo kahor' : d < 1440 ? Math.round(d / 60) + ' saac kahor' : new Date(t).toLocaleDateString(); },
+  async render() {
+    if (!BOTP.pin) { this.lock(); return; }
+    try { this.st = await this.api('/state'); } catch (e) { if (e.message !== 'auth') { document.getElementById('mkLock').style.display = 'none'; document.getElementById('mkMain').style.display = ''; this.msg(e.message, true); } return; }
+    document.getElementById('mkLock').style.display = 'none'; document.getElementById('mkMain').style.display = '';
+    const S = this.st, R = S.rivals || [], O = S.ours || {}, E = x => this.esc(x), F = n => this.fmt(n);
+    document.getElementById('mkRole').textContent = S.role === 'maamul' ? 'Maamulka' : S.role === 'link' ? 'Agaasimaha' : 'Mulkiilaha';
+    document.getElementById('mkSub').textContent = R.length + ' isbitaal ayaa la eegayaa · ' + (S.laptopAt ? 'laptop-ku wuxuu akhriyay ' + this.when(S.laptopAt) : 'laptop-ku weli ma akhrin') + (S.err ? ' · ⚠️ ' + S.err : '');
+    const delta = (a, b) => typeof a === 'number' && typeof b === 'number' && b ? '<em class="' + (a >= b ? 'up' : 'dn') + '">' + (a >= b ? '▲' : '▼') + ' ' + Math.abs(Math.round(100 * (a - b) / b)) + '%</em>' : '';
+    const fu = O.follow_up && typeof O.follow_up === 'object' ? O.follow_up : null;
+    document.getElementById('mkOurs').innerHTML =
+      '<div class="mk-k"><b>' + F(O.booqashooyin_7maalmood) + delta(O.booqashooyin_7maalmood, O.booqashooyin_7kii_ka_horeeyay) + '</b><span>Booqasho 7-dii maalmood · kii hore ' + F(O.booqashooyin_7kii_ka_horeeyay) + '</span></div>' +
+      '<div class="mk-k"><b>' + F(O.whatsapp_dad_cusub_7m) + delta(O.whatsapp_dad_cusub_7m, O.whatsapp_dad_cusub_7kii_hore) + '</b><span>Dad cusub WhatsApp 7m · kii hore ' + F(O.whatsapp_dad_cusub_7kii_hore) + '</span></div>' +
+      (fu ? '<div class="mk-k"><b>' + F(fu.la_diray_7m) + '</b><span>Follow-up 7m · ' + F(fu.gaaray) + ' gaaray · ' + F(fu.la_akhriyay) + ' akhriyay</span></div>' : '');
+    const B = S.brief || {}, ki = { status: '📱', facebook: '📘', tiktok: '🎬', offer: '🎁', staff: '👥', data: '📊' };
+    document.getElementById('mkBrief').innerHTML =
+      '<div class="mk-bc todo"><h4>✅ Maanta samee' + (B.todo && B.todo.length ? ' (' + B.todo.length + ')' : '') + '</h4>' + ((B.todo || []).length ? B.todo.map((t, i) => '<div class="mk-bi"><b>' + (ki[t.kind] || '•') + ' ' + E(t.t) + '</b>' + (t.draft ? '<div class="d">' + E(t.draft) + '</div>' : '') +
+        '<div class="bt">' + (t.draft ? '<button class="btn btn-sm" onclick="MKT.copyB(' + i + ')"><i class="bi bi-clipboard"></i> Koobi</button><button class="btn btn-sm btn-primary" onclick="MKT.task(\'' + t.rep + '\',' + t.n + ',\'status\')"><i class="bi bi-whatsapp"></i> Status</button>' : '') + '<button class="btn btn-sm" onclick="MKT.task(\'' + t.rep + '\',' + t.n + ',\'done\')"><i class="bi bi-check2"></i> La sameeyay</button></div></div>').join('') : '<small>Hawl cusub ma jirto. Riix "Talo maanta".</small>') + '</div>' +
+      '<div class="mk-bc"><h4>👀 Tartamayaasha — waxa cusub</h4>' + ((B.news || []).length ? B.news.map(x => '<div class="mk-bi">' + (x.imp ? '🔴 ' : '') + '<b>' + E(x.who) + ':</b> ' + E(x.what) + (x.url ? ' <a href="' + E(x.url) + '" target="_blank" rel="noopener">fur</a>' : '') + '</div>').join('') : '<small>3-dii maalmood wax muhiim ah lama arag.</small>') + '</div>' +
+      '<div class="mk-bc"><h4>❤️ Dadku waxay rabaan</h4>' + ((B.people || []).length ? B.people.map(x => '<div class="mk-bi">• ' + E(x.t) + (x.n > 1 ? ' <small>(' + x.n + ' jeer)</small>' : '') + '</div>').join('') : '<small>Weli faallooyin lama akhrin.</small>') +
+        ((B.offers || []).length ? '<div class="mk-bi"><small>🎁 Dalab cusub: ' + B.offers.map(o => E(o.who) + ' — ' + E(o.name)).join(' · ') + '</small></div>' : '') + '</div>' +
+      '<div class="mk-bc"><h4>📈 Views — maxaa shaqeeyay</h4>' + (B.views && B.views.why.length ? B.views.why.map(x => '<div class="mk-bi"><b>' + E(x.who) + '</b> — ' + E(x.video) + (x.kordhay ? ' <small>(+' + F(x.kordhay) + ')</small>' : '') + '<br><small>' + E(x.reason) + '</small></div>').join('') + (B.views.rule ? '<div class="mk-bi">🧠 ' + E(B.views.rule) + '</div>' : '') : '<small>Weli views la barbardhigo ma jiro (laptop-ku maalin walba ayuu akhriyaa).</small>') + '</div>';
+    setTimeout(() => this.pdfBtns(), 0);
+    const G = S.golden;
+    document.getElementById('mkGold').innerHTML = G ? '<div class="in"><h3>💡 ' + E(G.title || 'Fikradda dahabiga ah') + '</h3><p>' + E(G.idea) + '</p>' + (G.why ? '<p><b>Sababta:</b> ' + E(G.why) + '</p>' : '') + (G.steps && G.steps.length ? '<ol>' + G.steps.map(x => '<li>' + E(x) + '</li>').join('') + '</ol>' : '') + '<div class="meta">' + (G.cost ? '<span>💰 ' + E(G.cost) + '</span>' : '') + (G.measure ? '<span>📏 ' + E(G.measure) + '</span>' : '') + '<span>🗓️ ' + E(G.day) + '</span></div></div>'
+      : '<div class="in"><h3>💡 Fikradda dahabiga ah</h3><p>Riix "Fikrad dahabi ah" — bot-ku wuxuu ka dhisayaa xogta, hadafyada iyo casharrada shirkadaha caanka ah hal fikrad weyn oo la fulin karo (sababta, tallaabooyinka, kharashka iyo sida loo cabbiro). Sabtidii walba mid cusub ayuu soo diraa.</p></div>';
+    const FD = (S.feed || []).filter(x => x.kind !== 'baseline'); this._fd = this._fd || 'all';
+    const ic = { video: '🎬', post: '📝', change: '✏️', followers: '👥' };
+    const fItems = FD.filter(x => this._fd === 'all' || (this._fd === 'imp' ? x.imp === 'muhiim' : x.who === this._fd));
+    const whos = [...new Set(FD.map(x => x.who))];
+    document.getElementById('mkFeed').innerHTML = '<div class="mk-ftabs"><button class="' + (this._fd === 'all' ? 'on' : '') + '" onclick="MKT.fd(\'all\')">Dhammaan (' + FD.length + ')</button><button class="' + (this._fd === 'imp' ? 'on' : '') + '" onclick="MKT.fd(\'imp\')">🔴 Muhiim (' + FD.filter(x => x.imp === 'muhiim').length + ')</button>' + whos.map(w => '<button class="' + (this._fd === w ? 'on' : '') + '" onclick="MKT.fd(\'' + E(w).replace(/'/g, '') + '\')">' + E(w) + '</button>').join('') + '</div>' +
+      (fItems.length ? fItems.slice(0, 40).map(x => '<div class="mk-fi ' + (x.imp === 'muhiim' ? 'imp' : '') + '"><div class="h"><b>' + (ic[x.kind] || '•') + ' ' + E(x.who) + '</b>' + (x.topic ? '<span class="tg">' + E(x.topic) + '</span>' : '') + '<small>' + E(x.site) + ' · ' + this.when(x.at) + (x.views != null ? ' · ' + F(x.views) + ' views' : '') + (x.reactions ? ' · ' + E(x.reactions) + ' reactions' : '') + '</small>' + (x.imp ? '<span class="tg ' + (x.imp === 'muhiim' ? 'r' : '') + '">' + (x.imp === 'muhiim' ? 'muhiim' : 'caadi') + '</span>' : (x.done ? '' : '<span class="tg">la qiimaynayaa…</span>')) + '</div>' +
+        (x.what ? '<div class="w">' + E(x.what) + '</div>' : '') + '<div class="t">' + E(String(x.text || '').slice(0, 260)) + (x.url ? ' <a href="' + E(x.url) + '" target="_blank" rel="noopener">fur</a>' : '') + '</div>' + (x.full ? '<div class="t">' + [x.full.date && '🗓️ ' + E(x.full.date), x.full.likes != null && '❤️ ' + F(x.full.likes), x.full.comments != null && '💬 ' + F(x.full.comments), x.full.shares != null && '↗️ ' + F(x.full.shares), x.full.saves != null && '🔖 ' + F(x.full.saves)].filter(Boolean).join(' · ') + (x.full.tags && x.full.tags.length ? ' · ' + E(x.full.tags.slice(0, 6).join(' ')) : '') + '</div>' + (x.full.top && x.full.top.length ? '<div class="t">🗨️ ' + x.full.top.slice(0, 3).map(E).join(' / ') + '</div>' : '') : '') + (x.idea ? '<div class="i">💡 ' + E(x.idea) + '</div>' : '') + (x.offer ? '<div class="i" style="color:#8a4b00">🎁 <b>' + E(x.offer) + '</b></div>' : '') + (x.seen ? '<div class="t">🖼️ Sawirka: ' + E(String(x.seen).slice(0, 300)) + '</div>' : '') + (x.heard ? '<div class="t">🎙️ Codka: ' + E(String(x.heard).slice(0, 360)) + '</div>' : '') + (x.sub ? '<div class="t">💬 Qoraal-hoosaad: ' + E(String(x.sub).slice(0, 200)) + '</div>' : '') + (x.mwait > 0 && !(x.mgot >= x.mwait) && !x.done ? '<div class="t"><small>🖼️🎙️ sawirka/codka ayaa la akhrinayaa…</small></div>' : '') + (x.pp ? ['praise', 'complaint', 'ask'].filter(k => x.pp[k]).map(k => '<div class="i" style="color:#2b4a7a">' + ({ praise: '👍 Dadku waxay ammaanayaan: ', complaint: '👎 Cabasho: ', ask: '❓ Su\'aalaha: ' })[k] + E(x.pp[k]) + '</div>').join('') : (x.people ? '<div class="i" style="color:#2b4a7a">👥 ' + E(x.people) + '</div>' : '')) + (x.learn ? '<div class="l">👉 ' + E(x.learn) + '</div>' : '') + '</div>').join('')
+        : '<small>Weli wax cusub lama arag. Laptop-ku marka uu bogagga mar labaad akhriyo (6-dii saacadoodba mar), wuxuu barbardhigayaa akhriskii hore: post/video cusub, beddelka bogga, followers — bot-kuna wuxuu sheegayaa muhiim iyo caadi, fikradda ay la yimaadeen iyo waxa aan ka baran karno.</small>');
+    const SD = (S.studies || [])[0], PS = S.pass;
+    document.getElementById('mkStudy').innerHTML = (PS ? '<div class="t"><small>Akhriskii ugu dambeeyay: ' + this.when(PS.at) + ' · Facebook ' + (PS.fb || 0) + ' bog · TikTok ' + (PS.tt || 0) + ' bog' + (PS.err ? ' · ' + PS.err + ' lama akhrin' : '') + '</small></div>' : '') + (SD ? '<div class="mk-fi"><div class="h"><b>' + E(SD.title) + '</b><small>' + E(SD.day) + '</small></div>' +
+      '<div class="w">🧠 Xikmadda maanta</div>' + SD.wisdom.map(w => '<div class="i">• ' + E(w) + '</div>').join('') + (SD.where ? '<div class="t">📍 ' + E(SD.where) + '</div>' : '') +
+      (SD.act.length ? '<div class="w" style="margin-top:6px">👉 Waxa aan samayn karno</div>' + SD.act.map((a, i) => '<div class="l">' + (i + 1) + ') ' + E(a.t) + (a.why ? ' — ' + E(a.why) : '') + '</div>' + (a.draft ? '<div class="t">📝 ' + E(a.draft) + '</div>' : '')).join('') : '') +
+      '<details style="margin-top:6px"><summary>🏥 Isbitaal kasta (' + SD.per.length + ')</summary>' + SD.per.map(x => '<div class="t"><b>' + E(x.who) + '</b>: ' + E(x.new) + (x.works ? '<br>✅ ' + E(x.works) : '') + (x.people ? '<br>🗣️ ' + E(x.people) : '') + '</div>').join('') + '</details></div>'
+      : '<small>Daraasadda maalinlaha weli ma iman. Laptop-ku maalin walba wuxuu furaa Facebook-ga isbitaal kasta mid mid, kadib TikTok; marka uu dhammeeyo bot-ku wuxuu qoraa xikmadda maanta.</small>');
+    const OF = S.offers || [];
+    document.getElementById('mkOffers').innerHTML = OF.length ? OF.slice(0, 20).map(o => '<div class="mk-fi imp"><div class="h"><b>🎁 ' + E(o.who) + '</b><small>' + E(o.site || '') + ' · ' + this.when(o.at) + (o.n > 1 ? ' · ' + o.n + ' jeer la arkay' : '') + '</small></div><div class="w">' + E(o.name) + (o.price ? ' — ' + E(o.price) : '') + '</div>' + (o.benefit ? '<div class="t">✅ ' + E(o.benefit) + '</div>' : '') + (o.for ? '<div class="t">👥 ' + E(o.for) + '</div>' : '') + (o.learn ? '<div class="l">👉 ' + E(o.learn) + '</div>' : '') + (o.url ? '<div class="t"><a href="' + E(o.url) + '" target="_blank" rel="noopener">fur</a></div>' : '') + '</div>').join('')
+      : '<small>Weli adeeg ama dalab cusub lama arag. Laptop-ku wuxuu akhriyaa sawirka iyo codka video/post kasta oo cusub, bot-kuna wuxuu halkan dhigaa wax kasta oo cusub oo ay soo kordhiyeen (tus. Family Card) iyo faa\'iidada bukaanka.</small>';
+    const DRS = S.drs || {}; const cd = document.getElementById('mkCd'); if (cd.options.length <= 1) cd.innerHTML = '<option value="">Dhakhtar (ikhtiyaari)</option>' + Object.entries(DRS).map(([k, v]) => '<option value="' + k + '">' + E(v) + '</option>').join('');
+    const CA = S.camps || [];
+    document.getElementById('mkCamps').innerHTML = CA.length ? CA.map(c => { const P = c.plan || {}, posted = (c.log || []).filter(x => x.k === 'status');
+      return '<div class="mk-camp"><div class="hd"><b>🚀 ' + E(c.title) + '</b><span class="st' + (c.on ? '' : ' off') + '">' + (c.on ? '🟢 socda' : '⏸️ joogsan') + (c.end ? ' · ilaa ' + E(c.end) : '') + '</span></div>' +
+        (c.metric ? '<div style="font-size:13px;margin:6px 0">🎯 ' + E((S.metrics || {})[c.metric] || c.metric) + ': bilow <b>' + F(c.base) + '</b> → hadda <b>' + F(c.cur) + '</b> / ' + F(c.target) + (c.pct != null ? ' · ' + c.pct + '%' : '') + '</div><div class="mk-bar"><i style="width:' + (c.pct || 0) + '%"></i></div>' : '') +
+        (P.summary ? '<div class="sum">' + E(P.summary) + '</div>' : '') + (P.copied || []).map(x => '<div class="cp">📚 <b>' + E(x.from) + ':</b> ' + E(x.idea) + '</div>').join('') +
+        '<details open><summary>📱 Status-yada soo socda (' + (c.queue || []).length + ') · la dhigay ' + posted.length + '</summary>' + (c.queue || []).slice(0, 3).map(x => '<div class="q">' + E(x) + '</div>').join('') + posted.slice(-3).reverse().map(x => '<div class="q done">✅ ' + new Date(x.at).toLocaleDateString() + ' · ' + E(x.t) + '</div>').join('') + '</details>' +
+        (P.drafts && P.drafts.length ? '<details><summary>🎬 Script-yo TikTok / Facebook (' + P.drafts.length + ')</summary>' + P.drafts.map((x, i) => '<div class="q"><b>' + E(x.kind) + ' · ' + E(x.t) + '</b>\n' + E(x.draft) + '</div><button class="btn btn-sm" onclick="MKT.copyT(\'' + c.id + '\',' + i + ')"><i class="bi bi-clipboard"></i> Koobi</button>').join('') + '</details>' : '') +
+        (P.staff && P.staff.length ? '<details><summary>👥 Hawlaha shaqaalaha</summary>' + P.staff.map(x => '<div class="q">• ' + E(x) + '</div>').join('') + '</details>' : '') +
+        (P.focus ? '<div class="sum" style="font-size:12.5px">💬 Wada-hadallada: ' + E(P.focus) + '</div>' : '') +
+        '<div class="bt"><button class="btn btn-sm btn-primary" onclick="MKT.campAct(\'' + c.id + '\',\'status\')"><i class="bi bi-whatsapp"></i> Status hadda</button><button class="btn btn-sm" onclick="MKT.campAct(\'' + c.id + '\',\'replan\')"><i class="bi bi-arrow-repeat"></i> Qorshe cusub</button><button class="btn btn-sm" onclick="MKT.campAct(\'' + c.id + '\',\'' + (c.on ? 'stop' : 'start') + '\')">' + (c.on ? '⏸️ Jooji' : '▶️ Bilow') + '</button>' + (S.role !== 'maamul' ? '<button class="btn btn-sm" onclick="MKT.campAct(\'' + c.id + '\',\'del\')"><i class="bi bi-trash"></i></button>' : '') + '</div></div>'; }).join('')
+      : '<small>Weli olole ma jiro. Qor hadafka (tus. "Dr. Yaxye kor u qaad"), dooro dhakhtarka, kadib "Bilow ololaha". Bot-ku wuxuu qorshaynayaa sida shirkadaha caanka ah u sameeyeen, kadibna isagaa fulinaya.</small>';
+    const M = S.metrics || {};
+    const sel = document.getElementById('mkGm'); if (!sel.options.length) sel.innerHTML = Object.entries(M).map(([k, v]) => '<option value="' + k + '">' + E(v) + '</option>').join('');
+    const GL = S.goals || [];
+    document.getElementById('mkGoals').innerHTML = GL.length ? GL.map(g => '<div class="mk-goal"><button class="x" title="Ka saar" onclick="MKT.goalDel(\'' + g.id + '\')"><i class="bi bi-x-lg"></i></button><b>🎯 ' + E(g.label) + '</b><div class="v">' + F(g.cur) + ' / <b>' + F(g.target) + '</b>' + (g.by ? ' · ilaa ' + E(g.by) : '') + (g.pct != null ? ' · ' + g.pct + '%' : '') + (g.metric === 'custom' ? ' <a href="#" onclick="MKT.goalCur(\'' + g.id + '\');return false">beddel</a>' : '') + '</div><div class="mk-bar"><i style="width:' + (g.pct || 0) + '%"></i></div></div>').join('')
+      : '<small>Weli hadaf lama dejin. Tusaale: "Booqasho 7-dii maalmood" → 500 ilaa dhammaadka Janaayo. Talooyinka bot-ku hadafyadan ayay u adeegayaan.</small>';
+    document.getElementById('mkN').textContent = '(' + R.length + ')';
+    const RG = R.filter(r => r.growth || (r.tiktok && r.tiktok.followers != null)).sort((a, b) => ((b.growth && b.growth.pct) || -1e9) - ((a.growth && a.growth.pct) || -1e9) || ((b.tiktok && b.tiktok.followers) || 0) - ((a.tiktok && a.tiktok.followers) || 0));
+    document.getElementById('mkRank').innerHTML = RG.length ? '<table class="mk-rk"><thead><tr><th>#</th><th>Isbitaal</th><th>Followers</th><th>Koror</th><th>Post / 7m</th><th>Falgal</th></tr></thead><tbody>' + RG.slice(0, 20).map((r, i) => '<tr><td>' + (i + 1) + '</td><td><b>' + E(r.name) + '</b></td><td>' + F(r.tiktok && r.tiktok.followers) + '</td><td>' + (r.growth ? '<span class="' + (r.growth.add >= 0 ? 'up' : 'dn') + '">' + (r.growth.add >= 0 ? '+' : '') + F(r.growth.add) + (r.growth.pct != null ? ' (' + r.growth.pct + '%)' : '') + '</span> <small>' + r.growth.days + 'm</small>' : '<small>akhriska 2aad kadib</small>') + '</td><td>' + (r.posts7 || '—') + '</td><td>' + (r.eng != null ? r.eng + '%' : '—') + '</td></tr>').join('') + '</tbody></table>' : '<small>Kala horreynta hormarka waxay soo muuqan doontaa marka laptop-ku bogagga akhriyo.</small>';
+    document.getElementById('mkRiv').innerHTML = R.length ? R.map(r => { const t = r.tiktok;
+      return '<div class="mk-rc"><div class="t"><b>' + E(r.name) + '</b>' + (r.from === 'agaasimaha' ? '<small title="Agaasimaha ayaa soo diray">👔 agaasimaha</small>' : '') + '</div>' + (r.note ? '<small>' + E(r.note) + '</small>' : '') +
+        '<div class="mk-chips">' + (t ? '<span class="mk-chip tt">TikTok ' + F(t.followers) + (t.dF != null ? ' <span class="' + (t.dF >= 0 ? 'up' : 'dn') + '">' + (t.dF >= 0 ? '+' : '') + t.dF + '</span>' : '') + '</span>' + (t.likes != null ? '<span class="mk-chip">❤️ ' + F(t.likes) + '</span>' : '') : (r.err ? '<span class="mk-chip" title="' + E(r.err) + '">⚠️ TikTok weli lama akhrin — laptop-ka ayaa akhrin doona</span>' : '<span class="mk-chip">weli lama akhrin</span>')) + (r.fb ? '<span class="mk-chip fb">Facebook ' + E(r.fb.followers || '—') + '</span>' : '') + (r.growth ? '<span class="mk-chip" title="Kororka followers">📈 ' + (r.growth.add >= 0 ? '+' : '') + F(r.growth.add) + (r.growth.pct != null ? ' (' + r.growth.pct + '%)' : '') + ' / ' + r.growth.days + 'm</span>' : '') + (r.posts7 ? '<span class="mk-chip">🆕 ' + r.posts7 + ' post/7m</span>' : '') + (r.eng != null ? '<span class="mk-chip" title="Dadka la falgala (likes, faallo, wadaag) / views">💬 ' + r.eng + '%</span>' : '') + '</div>' +
+        (r.news && r.news.length ? '<div class="nw">🆕 ' + r.news.length + ' cusub' + (r.news.filter(x => x.imp === 'muhiim').length ? ' · 🔴 ' + r.news.filter(x => x.imp === 'muhiim').length + ' muhiim' : '') + ' — ' + E(r.news[0].what || String(r.news[0].text || '').slice(0, 70)) + '</div>' : r.quiet ? '<div class="nw" style="color:#6a7b8d">💤 wax cusub muddo ma soo dhigin</div>' : '') + (r.top ? '<div class="top">🔥 <b>' + F(r.top.views) + '</b> views · <a href="' + E(r.top.url) + '" target="_blank" rel="noopener">' + E(String(r.top.desc || 'video').slice(0, 80)) + '</a></div>' : '') +
+        '<div class="ac">' + r.links.map(l => '<a href="' + E(l.url) + '" target="_blank" rel="noopener">' + E(l.site) + '</a>').join(' · ') + '<span style="flex:1"></span><button class="btn btn-sm" onclick="MKT.note(\'' + r.id + '\')" title="Qoraal"><i class="bi bi-pencil"></i></button>' + (S.role !== 'maamul' ? '<button class="btn btn-sm" onclick="MKT.del(\'' + r.id + '\')" title="Ka saar"><i class="bi bi-trash"></i></button>' : '') + '</div></div>'; }).join('')
+      : '<small>Weli isbitaal lama darin. Link-yada agaasimaha soo diro si toos ah ayay halkan u imanayaan.</small>';
+    const P = S.reports || [];
+    document.getElementById('mkReps').innerHTML = P.length ? P.slice(0, 6).map(p => '<div class="mk-rep"><h5>' + (p.kind === 'gold' ? '💡 Fikrad dahabi ah' : p.kind === 'week' ? '🗓️ Toddobaadka' : '☀️ Maanta') + ' · ' + E(p.day) + (p.title ? ' — ' + E(p.title) : '') + '</h5><p>' + E(p.insight || '') + '</p>' + (p.rivals || []).map(x => '<p>• <b>' + E(x.name) + ':</b> ' + E(x.what) + '</p>').join('') +
+      (p.tasks || []).map(t => '<div class="mk-task' + (t.done ? ' done' : '') + '"><div style="flex:1"><b>' + t.n + ') ' + E(t.t) + '</b> <small>(' + E(t.kind) + ')</small>' + (t.why ? '<br><small>' + E(t.why) + '</small>' : '') + (t.draft ? '<div class="d">' + E(t.draft) + '</div>' : '') + '</div><div class="bt">' + (t.draft ? '<button class="btn btn-sm" onclick="MKT.copy(\'' + p.id + '\',' + t.n + ')"><i class="bi bi-clipboard"></i> Koobi</button>' : '') + (t.draft && !t.done ? '<button class="btn btn-sm btn-primary" onclick="MKT.task(\'' + p.id + '\',' + t.n + ',\'status\')"><i class="bi bi-whatsapp"></i> Status</button>' : '') + (!t.done ? '<button class="btn btn-sm" onclick="MKT.task(\'' + p.id + '\',' + t.n + ',\'done\')"><i class="bi bi-check2"></i> La sameeyay</button>' : '<small>✅</small>') + '</div></div>').join('') + '</div>').join('')
+      : '<small>Weli talo lama samayn. Riix "Talo maanta". Subax kasta 9:40 (Jimcaha maahee) iyo Sabtida warbixin toddobaad + fikrad dahabi ah ayaa WhatsApp-ka loo soo diraa.</small>';
+    const SC = S.school || [], SL = S.slessons || [];
+    document.getElementById('mkSchool').innerHTML = '<div class="mk-sch">' + SC.map(b => '<div><span class="mk-bar"><i style="width:' + Math.round(100 * b.done / b.parts) + '%"></i></span>' + (b.kind === 'case' ? '🏢 ' : '📘 ') + E(b.title.split(':')[0]) + ' <small>— ' + E(b.author) + '</small></div>').join('') + '</div>' +
+      (SL.length ? SL.slice(0, 4).map(x => '<div class="mk-ls"><b>' + E(x.topic || x.src) + '</b>' + E(x.idea) + (x.act ? '<br>👉 ' + E(x.act) : '') + '<br><small>' + E(x.src) + '</small></div>').join('') : '<small>Maalin kasta 14:00 kadib hal cashar ayaa la akhriyaa (buug ama shirkad caan ah).</small>') +
+      (S.sdigest ? '<div class="mk-h" style="margin-top:10px"><h4 style="font-size:14px">Mabaadi\'da la bartay</h4></div><pre class="mk-dg">' + E(S.sdigest) + '</pre>' : '');
+    document.getElementById('mkLearn').innerHTML = S.learn && S.learn.text ? '<pre class="mk-dg">' + E(S.learn.text) + '</pre><small>' + this.when(S.learn.at) + '</small>' : '<small>Marka laptop-ku bogagga akhriyo, bot-ku halkan ayuu ku qorayaa waxa uu ka bartay (video-yada la daawado iyo sababta).</small>';
+    const T = S.top || [];
+    document.getElementById('mkTop').innerHTML = T.length ? '<div class="mk-h" style="margin-top:10px"><h4 style="font-size:14px">🔥 Waxa ugu daawashada badan</h4></div>' + T.slice(0, 6).map(x => '<div class="mk-ls" style="border-left-color:#f2b705;background:#fffaf0"><b>' + E(x.who) + (x.views != null ? ' · ' + F(x.views) + ' views' : x.reactions ? ' · ' + E(x.reactions) + ' reactions' : '') + '</b>' + E(String(x.desc || x.text || '').slice(0, 140)) + '</div>').join('') : '';
+  },
+  async add() { const v = document.getElementById('mkUrl').value.trim(); if (!v) return; try { const r = await this.api('/add', { url: v }); this.msg(r.ok ? '✅ ' + r.n + ' link ayaa la daray' : 'Link sax ah lama helin', !r.ok); document.getElementById('mkUrl').value = ''; this.render(); } catch (e) { if (e.message !== 'auth') this.msg(e.message, true); } },
+  async del(id) { if (!confirm('Isbitaalkan liiska ka saar?')) return; try { await this.api('/del', { id }); this.render(); } catch (e) { if (e.message !== 'auth') this.msg(e.message, true); } },
+  async note(id) { const r = (this.st.rivals || []).find(x => x.id === id); const v = prompt('Qoraal ku saabsan ' + (r ? r.name : '') + ' (tusaale: adeegyadooda, qiimaha, goobta):', r && r.note || ''); if (v == null) return; try { await this.api('/note', { id, note: v }); this.render(); } catch (e) { if (e.message !== 'auth') this.msg(e.message, true); } },
+  async check() { this.msg('TikTok-ka isbitaalada ayaa la eegayaa… (dhowr daqiiqo)'); try { const r = await this.api('/check', {}); this.msg('✅ ' + r.ok + ' la akhriyay' + (r.bad ? ' · ⚠️ ' + r.bad + ' lama akhrin karin (laptop-ka ayaa akhrin doona)' : ''), !!r.bad && !r.ok); this.render(); } catch (e) { if (e.message !== 'auth') this.msg(e.message, true); } },
+  async report(kind) { this.msg(kind === 'gold' ? 'Fikradda dahabiga ah ayaa la diyaarinayaa…' : 'Talada ayaa la diyaarinayaa…'); try { await this.api('/report', { kind }); this.msg('✅ Diyaar'); this.render(); } catch (e) { if (e.message !== 'auth') this.msg(e.message, true); } },
+  async task(rep, n, act) { if (act === 'status' && !confirm('Qoraalkan WhatsApp Status-ka ayaa la dhigayaa. Ma hubtaa?')) return; try { await this.api('/task', { rep, n, act }); this.msg(act === 'status' ? '✅ Status-ka waa la dhigay' : '✅ Waa la calaamadiyay'); this.render(); } catch (e) { if (e.message !== 'auth') this.msg(e.message, true); } },
+  async goal() { const b = { metric: document.getElementById('mkGm').value, t: document.getElementById('mkGt').value.trim(), target: document.getElementById('mkGv').value, cur: document.getElementById('mkGc').value, by: document.getElementById('mkGd').value }; try { await this.api('/goal', b); ['mkGt', 'mkGv', 'mkGc', 'mkGd'].forEach(i => { document.getElementById(i).value = ''; }); this.msg('🎯 Hadafka waa la dejiyay'); this.render(); } catch (e) { if (e.message !== 'auth') this.msg(e.message, true); } },
+  async goalDel(id) { if (!confirm('Hadafkan ka saar?')) return; try { await this.api('/goal', { del: id }); this.render(); } catch (e) { if (e.message !== 'auth') this.msg(e.message, true); } },
+  async goalCur(id) { const g = (this.st.goals || []).find(x => x.id === id); const v = prompt('Hadda imisa ayuu marayaa? (' + (g ? g.label : '') + ')', g && g.cur != null ? g.cur : ''); if (v == null || v === '') return; try { await this.api('/goal', { id, cur: v, target: g.target, metric: g.metric }); this.render(); } catch (e) { if (e.message !== 'auth') this.msg(e.message, true); } },
+  fd(v) { this._fd = v; this.render(); },
+  async camp() { const b = { title: document.getElementById('mkCt').value.trim(), dr: document.getElementById('mkCd').value, target: document.getElementById('mkCv').value, end: document.getElementById('mkCe').value }; if (b.title.length < 4 && !b.dr) { this.msg('Qor hadafka ololaha', true); return; } this.msg('🚀 Qorshaha ololaha ayaa la diyaarinayaa… (daqiiqad)'); try { await this.api('/camp', b); ['mkCt', 'mkCv', 'mkCe'].forEach(i => { document.getElementById(i).value = ''; }); this.msg('🚀 Ololaha waa bilaabmay — bot-ku hawsha ayuu qabanayaa'); this.render(); } catch (e) { if (e.message !== 'auth') this.msg(e.message, true); } },
+  async campAct(id, act) { if (act === 'status' && !confirm('Status-ka xiga ee ololahan hadda WhatsApp-ka ayaa la dhigayaa. Ma hubtaa?')) return; if (act === 'del' && !confirm('Ololahan tirtir?')) return; try { if (act === 'replan') this.msg('Qorshe cusub…'); await this.api('/camp', { id, act }); this.msg('✅ Waa la sameeyay'); this.render(); } catch (e) { if (e.message !== 'auth') this.msg(e.message, true); } },
+  copyT(id, i) { const c = (this.st.camps || []).find(x => x.id === id), d = c && c.plan && c.plan.drafts[i]; if (!d) return; navigator.clipboard.writeText(d.draft).then(() => this.msg('✅ Waa la koobiyay'), () => this.msg('Koobi lama samayn karin', true)); },
+  async school() { this.msg('Cashar ayaa la akhrinayaa…'); try { const r = await this.api('/school', {}); this.msg(r.ok ? '🎓 Cashar cusub: ' + (r.lesson.topic || r.lesson.src) : r.error, !r.ok); this.render(); } catch (e) { if (e.message !== 'auth') this.msg(e.message, true); } },
+  // bax460 (Ciise 2 Jan: "qayb kasta PDF qurxan ha laga daabici karo"): a 📄 PDF button on every part; the part opens alone, branded, ready to print / save as PDF
+  pdfBtns() { const root = document.getElementById('mkMain'); if (!root) return;
+    root.querySelectorAll('.mk-card, .mk-bc, .mk-gold').forEach((sec, i) => { if (sec.querySelector(':scope > .mk-pdf')) return; if (!sec.id) sec.id = 'mkSec' + i; const b = document.createElement('button'); b.className = 'btn btn-sm mk-pdf'; b.type = 'button'; b.innerHTML = '📄 PDF'; b.setAttribute('onclick', "MKT.pdf('" + sec.id + "')"); sec.prepend(b); });
+    if (!document.getElementById('mkPdfAll')) { const hb = root.querySelector('.mk-btns'); if (hb) { const b = document.createElement('button'); b.id = 'mkPdfAll'; b.className = 'btn'; b.type = 'button'; b.innerHTML = '📄 PDF oo dhan'; b.setAttribute('onclick', "MKT.pdf('mkMain')"); hb.appendChild(b); } } },
+  pdf(id) { const src = document.getElementById(id); if (!src) return;
+    const title = id === 'mkMain' ? 'Warbixinta Suuqgeynta oo dhan' : ((src.querySelector('h4, h3, h2') || {}).innerText || 'Suuqgeyn').replace(/📄 PDF/g, '').trim();
+    const c = src.cloneNode(true); c.querySelectorAll('.mk-pdf, button, input, select, textarea, .mk-add, .mk-gadd, .mk-cadd, #mkLock, #mkMsg').forEach(x => x.remove()); c.querySelectorAll('details').forEach(d => d.setAttribute('open', '')); c.querySelectorAll('[style*="display: none"], [style*="display:none"]').forEach(x => x.removeAttribute('style'));
+    const css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n').replace(/#hv-mkt|#mk\b/g, '#pr');
+    const d = new Date(Date.now() + 3 * 3600e3), when = d.getUTCDate() + '/' + (d.getUTCMonth() + 1) + '/' + d.getUTCFullYear() + ' · ' + String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+    const html = '<!doctype html><html lang="so"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + this.esc(title) + ' · Baxnaano Hospital</title><style>' + css +
+      '\n@page{size:A4;margin:14mm 12mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;background:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#16283b}' +
+      '.pr-h{display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:14px;background:linear-gradient(120deg,#10304f,#1f5fbf 60%,#3a9b5c);color:#fff;margin:0 0 14px}.pr-h .lg{width:46px;height:46px;border-radius:12px;background:#fff;color:#10304f;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px}.pr-h b{display:block;font-size:19px}.pr-h small{opacity:.85}' +
+      '#pr{max-width:900px;margin:0 auto;padding:12px}#pr .mk-card,#pr .mk-bc{break-inside:avoid;page-break-inside:avoid;box-shadow:none;border:1px solid #dfe6ee}#pr .mk-more>summary{display:none}#pr .mk-hero{break-inside:avoid}' +
+      '.pr-f{margin-top:16px;padding-top:8px;border-top:1px solid #dfe6ee;font-size:11px;color:#6b7a8c;text-align:center}.pr-bar{position:sticky;top:0;background:#fff;padding:10px;text-align:center;border-bottom:1px solid #eee}.pr-bar button{padding:10px 22px;font-size:16px;border-radius:10px;border:0;background:#1f5fbf;color:#fff}@media print{.pr-bar{display:none}}</style></head><body>' +
+      '<div class="pr-bar"><button onclick="print()">🖨️ Daabac / PDF ahaan u keydi</button></div><div id="pr"><div class="pr-h"><div class="lg">B</div><div><b>Baxnaano Hospital — ' + this.esc(title) + '</b><small>Suuqgeyn · ' + when + '</small></div></div>' + c.outerHTML + '<div class="pr-f">Baxnaano Hospital · Zoobe, Muqdisho · warbixin gudaha ah (suuqgeyn)</div></div><script>setTimeout(function(){try{print()}catch(e){}},700)<\/script></body></html>';
+    const w = window.open('', '_blank'); if (!w) { this.msg('Daaqadda PDF-ka lama furin - browser-ka u oggolow pop-up', true); return; } w.document.open(); w.document.write(html); w.document.close(); },
+  copyB(i) { const t = ((this.st.brief || {}).todo || [])[i]; if (!t) return; navigator.clipboard.writeText(t.draft).then(() => this.msg('✅ Waa la koobiyay'), () => this.msg('Koobi lama samayn karin', true)); },
+  copy(rep, n) { const p = (this.st.reports || []).find(x => x.id === rep), t = p && p.tasks.find(x => x.n === n); if (!t) return; navigator.clipboard.writeText(t.draft).then(() => this.msg('✅ Waa la koobiyay'), () => this.msg('Koobi lama samayn karin', true)); },
+};
+
+document.body.classList.add('ro');
+const RO_K = new URLSearchParams(location.search).get('k') || '';
+BOTP.pin = 'link';
+MKT.lock = function () {};
+MKT.api = async function (p, body) {
+  if (body !== undefined) throw new Error('Link-gan waa akhris keliya - isbeddelka waxaa sameeya mulkiilaha.');
+  const r = await fetch('https://tpmsyyhrnciqqcxlfamr.supabase.co/rest/v1/rpc/mkt_lite_get', { method: 'POST', headers: { apikey: 'sb_publishable_exzgU4lfqJpzI89f8Jjl7w_5vT2d4NR', 'Content-Type': 'application/json' }, body: JSON.stringify({ p_key: RO_K }), cache: 'no-store' });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j || j.error) throw new Error((j && (j.error || j.message)) || 'khalad');
+  if (!j.full) throw new Error(j.waiting ? 'Xogta ugu horreysa weli ma iman - dhawaan ayey imanaysaa.' : 'Bot-ka weli lama cusboonaysiin (bax460) - dhawaan.');
+  try { const a = Math.round((Date.now() - (j.pushedAt || 0)) / 60e3); document.getElementById('roSub').textContent = 'Agaasimaha · la cusboonaysiiyay ' + (a < 60 ? a + ' daqiiqo' : Math.round(a / 60) + ' saac') + ' ka hor'; } catch (e) {}
+  return j.full;
+};
+MKT.render(); setInterval(() => MKT.render(), 10 * 60e3);
 </script></body></html>
